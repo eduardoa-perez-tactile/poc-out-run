@@ -5,6 +5,7 @@ import {loadMap01,sourcePlayerSample} from '../content/biome.ts';
 import {nearestTerrainRoad} from './terrain-math.ts';
 import {resetTrafficPool,rebaseTrafficPool,advanceTrafficPool,finalizeTrafficPool,type TrafficPlayerSample} from './traffic-math.ts';
 import {evaluateCollisionDriver} from './collision-state.ts';
+import {minorBumpSpeed} from './collision-response.ts';
 import {commitRouteActors} from './route-transaction.ts';
 import {originalRouteSources} from '../content/route-boot.ts';
 
@@ -109,6 +110,11 @@ export const AdvanceTraffic=defineSystem({
         },advanced,data,ctx.step,lifecycle);
         contacts.set(CollisionDriver,index,evaluation.driver);eligibilityMask=evaluation.eligibilityMask;
         if(evaluation.hit){
+          if(evaluation.bump){
+            const speed=minorBumpSpeed(driving.legacySpeed[0]!);
+            ctx.set(DrivingState,{legacySpeed:speed});
+            ctx.set(RoadProofState,{speed:math.fround(speed*60)});
+          }
           // Event commands become visible at end of step. Publish the actual
           // accepted physical operands immediately so the separate crash RNG
           // owner can latch recovery after this producer on the SAME hit tick.
@@ -117,7 +123,8 @@ export const AdvanceTraffic=defineSystem({
             const crash=recovery.col(CrashDriver),hit=evaluation.hit;
             if(crash.mapId[crashIndex]!==hit.mapId||crash.phase[crashIndex]!==0||evaluation.driver.locked)
               throw new Error('Incoherent crash producer owner');
-            recovery.set(CrashDriver,crashIndex,{pendingStep:ctx.step,kind:hit.kind,impactSpeed:hit.impactSpeed,
+            if(evaluation.bump)recovery.set(CrashDriver,crashIndex,{consumedAcceptedCount:evaluation.driver.acceptedCount,pendingStep:0});
+            else recovery.set(CrashDriver,crashIndex,{pendingStep:ctx.step,kind:hit.kind,impactSpeed:hit.impactSpeed,
               handlingCap:hit.handlingCap,collisionDir:hit.collisionDir,curve:hit.curve});
           }
           ctx.events.emit(ContactAccepted,evaluation.hit);

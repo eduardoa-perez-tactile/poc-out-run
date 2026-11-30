@@ -1,17 +1,20 @@
 import {math} from '@gameengine/runtime';
 import type {CrashDriverValue,ContactAcceptedValue,TerrainDriverValue,ReadonlySourceBiomeData} from '../schema.gen.ts';
-import {nearestTerrainRoad,terrainWheelContact,terrainCentrifugalDelta,boundTerrainLateral,RECENTER_RATE,RECENTER_TOLERANCE,
+import {nearestTerrainRoad,terrainWheelContact,terrainCentrifugalDelta,boundTerrainLateral,RECENTER_TOLERANCE,
   type TerrainDrivingSample,type TerrainDrivingResult,type TerrainMotionTrace} from './terrain-math.ts';
 
 const q=math.fround;
+// Hard crashes retain the original poses, with a shorter interruption to driving.
+export const CRASH_REACTION_TICKS=30;
+export const CRASH_RECENTER_RATE=q(1.8);
 export interface CrashRecoveryResult {
   crash:CrashDriverValue;driving:TerrainDrivingResult['driving'];driver:TerrainDriverValue;
   motion?:TerrainMotionTrace;lockedThisTick:boolean;
 }
 function require(ok:boolean,message:string):asserts ok{if(!ok)throw new Error(`Crash recovery: ${message}`);}
 function speed(value:number){require(Number.isFinite(value)&&value>=0&&value<=200,'speed outside0..200');return q(value);}
-export function crashLapCount(value:number):1|2|3|4{
-  const v=speed(value);return v<=20?1:v<=60?2:v<=120?3:4;
+export function crashLapCount(value:number):1|2{
+  const v=speed(value);return v<=60?1:2;
 }
 export function crashCadence(value:number):3|4|5|6{
   const v=speed(value);require(v>0,'spin cadence requires positive speed');return v>=100?3:v>=60?4:v>=20?5:6;
@@ -132,10 +135,10 @@ function advanceRecovery(previous:CrashDriverValue,source:TerrainDrivingSample,t
       driving.legacySpeed=0;driving.gear=0;crash.phase=2;crash.reactionTick=0;crash.collisionDir=0;crash.curve=0;
     }
   }else if(previous.phase===2){
-    require(Number.isInteger(previous.reactionTick)&&previous.reactionTick>=0&&previous.reactionTick<105,'invalid reaction counter');
+    require(Number.isInteger(previous.reactionTick)&&previous.reactionTick>=0&&previous.reactionTick<CRASH_REACTION_TICKS,'invalid reaction counter');
     driving.legacySpeed=0;driving.gear=0;crash.collisionDir=0;crash.curve=0;
     crash.reactionTick++;
-    if(crash.reactionTick===105){
+    if(crash.reactionTick===CRASH_REACTION_TICKS){
       const {row}=point(driving.distance);crash.phase=3;
       crash.recenterTarget=nearestTerrainRoad(driving.lateral,row.gap)===0?0:q(row.gap/1600);
     }
@@ -143,7 +146,7 @@ function advanceRecovery(previous:CrashDriverValue,source:TerrainDrivingSample,t
     driving.legacySpeed=0;driving.gear=0;
     const error=q(driving.lateral-crash.recenterTarget);
     if(Math.abs(error)<=RECENTER_TOLERANCE)crash.phase=0;
-    else driving.lateral=q(driving.lateral+(error<0?1:-1)*Math.min(Math.abs(error),q(RECENTER_RATE*dt)));
+    else driving.lateral=q(driving.lateral+(error<0?1:-1)*Math.min(Math.abs(error),q(CRASH_RECENTER_RATE*dt)));
     ls=driving.lateral;lc=ls;lr=ls;
   }
   if(previous.phase!==1){ls=driving.lateral;lc=ls;lr=ls;}
