@@ -40,7 +40,8 @@
         "pc_previous",
         "pc_next",
         "pc_rankings",
-        "pc_help"
+        "pc_help",
+        "pc_hint"
       ]
     },
     "pc_heading": {
@@ -59,15 +60,15 @@
           0
         ],
         "w": "90%",
-        "h": 100,
+        "h": 88,
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
         "fontSize": 68,
-        "color": "#ffffffff",
+        "color": "#f7f700ff",
         "textAlign": "center",
-        "shadowX": 3,
-        "shadowY": 3,
+        "shadowX": 2,
+        "shadowY": 2,
         "shadowColor": "#000000ff"
       },
       "property": "heading"
@@ -109,19 +110,22 @@
         "position": "anchored",
         "anchor": [
           0.5,
-          0.58
+          0.55
         ],
         "pivot": "centre",
         "offset": [
           0,
           0
         ],
-        "w": 900,
-        "h": 100
+        "w": 820,
+        "h": 96
       },
       "props": {
         "label": {
           "property": "primaryLabel"
+        },
+        "selected": {
+          "property": "primarySelected"
         }
       }
     },
@@ -133,19 +137,22 @@
         "position": "anchored",
         "anchor": [
           0.5,
-          0.68
+          0.66
         ],
         "pivot": "centre",
         "offset": [
           0,
           0
         ],
-        "w": 900,
-        "h": 100
+        "w": 820,
+        "h": 96
       },
       "props": {
         "label": {
           "property": "secondaryLabel"
+        },
+        "selected": {
+          "property": "secondarySelected"
         }
       }
     },
@@ -157,19 +164,22 @@
         "position": "anchored",
         "anchor": [
           0.5,
-          0.78
+          0.77
         ],
         "pivot": "centre",
         "offset": [
           0,
           0
         ],
-        "w": 900,
-        "h": 100
+        "w": 820,
+        "h": 96
       },
       "props": {
         "label": {
           "property": "detailLabel"
+        },
+        "selected": {
+          "property": "tertiarySelected"
         }
       }
     },
@@ -193,10 +203,13 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 56,
+        "fontSize": 52,
         "color": "#f7f700ff",
         "textAlign": "center",
-        "hide": true
+        "hide": true,
+        "shadowX": 2,
+        "shadowY": 2,
+        "shadowColor": "#000000ff"
       },
       "property": "primaryLabel"
     },
@@ -221,7 +234,8 @@
         "w": 72,
         "h": 54,
         "fit": "contain",
-        "attach": true
+        "attach": true,
+        "hide": true
       }
     },
     "pc_back": {
@@ -239,11 +253,11 @@
           1
         ],
         "offset": [
-          24,
+          32,
           -24
         ],
-        "w": 270,
-        "h": 120
+        "w": 280,
+        "h": 104
       },
       "props": {
         "label": "BACK"
@@ -264,11 +278,11 @@
           1
         ],
         "offset": [
-          -24,
+          -32,
           -24
         ],
-        "w": 390,
-        "h": 120
+        "w": 360,
+        "h": 104
       },
       "props": {
         "label": "CONTINUE"
@@ -281,7 +295,7 @@
       "style": {
         "position": "anchored",
         "anchor": [
-          0.41,
+          0.43,
           1
         ],
         "pivot": [
@@ -292,8 +306,8 @@
           0,
           -24
         ],
-        "w": 170,
-        "h": 120
+        "w": 160,
+        "h": 104
       },
       "props": {
         "label": "<"
@@ -306,7 +320,7 @@
       "style": {
         "position": "anchored",
         "anchor": [
-          0.59,
+          0.57,
           1
         ],
         "pivot": [
@@ -317,8 +331,8 @@
           0,
           -24
         ],
-        "w": 170,
-        "h": 120
+        "w": 160,
+        "h": 104
       },
       "props": {
         "label": ">"
@@ -332,20 +346,20 @@
         "position": "anchored",
         "anchor": [
           0.5,
-          0.79
+          0.77
         ],
         "pivot": "centre",
         "offset": [
           0,
           0
         ],
-        "w": 900,
-        "h": 100,
-        "hide": true
+        "w": 820,
+        "h": 96
       },
       "props": {
         "label": "RANKINGS (R)"
-      }
+      },
+      "show": "showHomeLinks"
     },
     "pc_help": {
       "type": "use",
@@ -358,12 +372,43 @@
         "position": "anchored",
         "anchor": [
           0.5,
-          0.9
+          0.88
         ],
         "pivot": "centre",
-        "w": 900,
-        "h": 100,
-        "hide": true
+        "w": 820,
+        "h": 96
+      },
+      "show": "showHomeLinks"
+    },
+    "pc_hint": {
+      "type": "label",
+      "name": "Menu keyboard hint",
+      "text": "CLICK TO FOCUS · ARROWS / ENTER / ESC",
+      "style": {
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 30,
+        "color": "#00c594ff",
+        "textAlign": "center",
+        "shadowX": 2,
+        "shadowY": 2,
+        "shadowColor": "#000000ff",
+        "position": "anchored",
+        "anchor": [
+          0.5,
+          1
+        ],
+        "pivot": [
+          0.5,
+          1
+        ],
+        "offset": [
+          0,
+          -140
+        ],
+        "w": "90%",
+        "h": 40
       }
     }
   },
@@ -420,7 +465,7 @@
               "hide": true
             },
             "pc_heading": {
-              "ty": 64
+              "ty": -64
             }
           }
         },
@@ -435,11 +480,17 @@
             "pc_next": {
               "hide": true
             },
-            "pc_rankings": {
-              "hide": false
+            "pc_back": {
+              "hide": true
             },
-            "pc_help": {
-              "hide": false
+            "pc_accept": {
+              "hide": true
+            },
+            "pc_hint": {
+              "offset": [
+                0,
+                -12
+              ]
             }
           }
         },
@@ -507,6 +558,22 @@
           }
         }
       ]
+    },
+    "primarySelected": {
+      "type": "yesno",
+      "default": true
+    },
+    "secondarySelected": {
+      "type": "yesno",
+      "default": false
+    },
+    "tertiarySelected": {
+      "type": "yesno",
+      "default": false
+    },
+    "showHomeLinks": {
+      "type": "yesno",
+      "default": true
     }
   }
 }

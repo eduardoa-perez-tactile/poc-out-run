@@ -16,6 +16,8 @@ export const ControlsHelpView=defineView<ControlsHelpModel>({
     <Widget id="controls-help-text" doc="controls-help-screen" props={{
       left:()=>model().left,right:()=>model().right,throttle:()=>model().throttle,brake:()=>model().brake,
       up:()=>model().up,down:()=>model().down,status:()=>model().status,selected:()=>model().selected,capturing:()=>model().capturing,
+      selected0:()=>model().selected===0,selected1:()=>model().selected===1,selected2:()=>model().selected===2,
+      selected3:()=>model().selected===3,selected4:()=>model().selected===4,selected5:()=>model().selected===5,
     }} onIntent={(_,event)=>{const name=event.path.at(-1);if(name)intent(name);}}/>
   </View>,
 });

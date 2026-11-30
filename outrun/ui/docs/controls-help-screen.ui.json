@@ -14,9 +14,9 @@
         "h": "100%",
         "pad": [
           44,
-          120,
+          96,
           44,
-          120
+          96
         ],
         "dir": "column",
         "gap": 16,
@@ -40,7 +40,7 @@
         "hc_intro",
         "hc_columns",
         "hc_menu",
-        "hc_back"
+        "hc_footer"
       ]
     },
     "hc_title": {
@@ -51,10 +51,10 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 76,
+        "fontSize": 68,
         "h": 90,
         "w": "100%",
-        "color": "#ff3030ff",
+        "color": "#f7f700ff",
         "fitMin": 26,
         "shadowX": 2,
         "shadowY": 2,
@@ -70,10 +70,10 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 34,
+        "fontSize": 32,
         "h": 44,
         "w": "100%",
-        "color": "#0ac9ebff",
+        "color": "#00c594ff",
         "fitMin": 26,
         "shadowX": 2,
         "shadowY": 2,
@@ -149,10 +149,10 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 52,
+        "fontSize": 44,
         "h": 62,
         "w": "100%",
-        "color": "#ffff00ff",
+        "color": "#00c594ff",
         "fitMin": 26,
         "shadowX": 2,
         "shadowY": 2,
@@ -167,10 +167,10 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 52,
+        "fontSize": 44,
         "h": 62,
         "w": "100%",
-        "color": "#ffff00ff",
+        "color": "#00c594ff",
         "fitMin": 26,
         "shadowX": 2,
         "shadowY": 2,
@@ -185,10 +185,10 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 44,
+        "fontSize": 40,
         "h": 68,
         "w": "100%",
-        "color": "#0ac9ebff",
+        "color": "#ffffffff",
         "fitMin": 26,
         "shadowX": 2,
         "shadowY": 2,
@@ -203,10 +203,10 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 44,
+        "fontSize": 40,
         "h": 68,
         "w": "100%",
-        "color": "#0ac9ebff",
+        "color": "#ffffffff",
         "fitMin": 26,
         "shadowX": 2,
         "shadowY": 2,
@@ -221,10 +221,10 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 44,
+        "fontSize": 40,
         "h": 68,
         "w": "100%",
-        "color": "#0ac9ebff",
+        "color": "#ffffffff",
         "fitMin": 26,
         "shadowX": 2,
         "shadowY": 2,
@@ -239,10 +239,10 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 44,
+        "fontSize": 40,
         "h": 68,
         "w": "100%",
-        "color": "#0ac9ebff",
+        "color": "#ffffffff",
         "fitMin": 26,
         "shadowX": 2,
         "shadowY": 2,
@@ -257,10 +257,10 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 34,
+        "fontSize": 30,
         "h": 62,
         "w": "100%",
-        "color": "#ffff00ff",
+        "color": "#00c594ff",
         "fitMin": 26,
         "shadowX": 2,
         "shadowY": 2,
@@ -278,7 +278,7 @@
         "fontSize": 30,
         "h": 52,
         "w": "100%",
-        "color": "#0ac9ebff",
+        "color": "#00c594ff",
         "fitMin": 26,
         "shadowX": 2,
         "shadowY": 2,
@@ -288,7 +288,7 @@
     "hc_menu": {
       "type": "label",
       "name": "Label",
-      "text": "UP / DOWN: SELECT   ENTER: REBIND   ESC: BACK / CANCEL",
+      "text": "CLICK TO FOCUS · ARROWS SELECT · ENTER REBIND · ESC BACK",
       "style": {
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
@@ -296,7 +296,7 @@
         "fontSize": 30,
         "h": 48,
         "w": "100%",
-        "color": "#0ac9ebff",
+        "color": "#00c594ff",
         "fitMin": 26,
         "shadowX": 2,
         "shadowY": 2,
@@ -309,11 +309,11 @@
       "doc": "menu-choice",
       "key": "back",
       "props": {
-        "label": "BACK TO MENU"
+        "label": "BACK"
       },
       "style": {
-        "w": 620,
-        "h": 128
+        "w": 280,
+        "h": 104
       }
     },
     "hc_key_0": {
@@ -327,6 +327,9 @@
       "props": {
         "label": {
           "property": "left"
+        },
+        "selected": {
+          "property": "selected0"
         }
       }
     },
@@ -341,6 +344,9 @@
       "props": {
         "label": {
           "property": "right"
+        },
+        "selected": {
+          "property": "selected1"
         }
       }
     },
@@ -355,6 +361,9 @@
       "props": {
         "label": {
           "property": "throttle"
+        },
+        "selected": {
+          "property": "selected2"
         }
       }
     },
@@ -369,6 +378,9 @@
       "props": {
         "label": {
           "property": "brake"
+        },
+        "selected": {
+          "property": "selected3"
         }
       }
     },
@@ -383,6 +395,9 @@
       "props": {
         "label": {
           "property": "up"
+        },
+        "selected": {
+          "property": "selected4"
         }
       }
     },
@@ -397,6 +412,9 @@
       "props": {
         "label": {
           "property": "down"
+        },
+        "selected": {
+          "property": "selected5"
         }
       }
     },
@@ -424,10 +442,52 @@
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
         "fontSize": 64,
-        "color": "#ffff00ff",
+        "color": "#ffffffff",
         "shadowX": 2,
         "shadowY": 2,
-        "shadowColor": "#000000ff"
+        "shadowColor": "#000000ff",
+        "hide": true
+      }
+    },
+    "hc_footer": {
+      "type": "element",
+      "name": "Menu footer",
+      "children": [
+        "hc_back",
+        "hc_footer_space",
+        "hc_defaults"
+      ],
+      "style": {
+        "w": "100%",
+        "h": 104,
+        "dir": "row",
+        "pad": 0,
+        "gap": 20,
+        "align": "center"
+      }
+    },
+    "hc_footer_space": {
+      "type": "element",
+      "name": "Footer space",
+      "children": [],
+      "style": {
+        "w": 0,
+        "grow": 1,
+        "h": 104,
+        "pad": 0
+      }
+    },
+    "hc_defaults": {
+      "type": "use",
+      "name": "Reset keys",
+      "doc": "menu-choice",
+      "key": "defaults",
+      "props": {
+        "label": "RESET KEYS"
+      },
+      "style": {
+        "w": 360,
+        "h": 104
       }
     }
   },
@@ -501,6 +561,30 @@
           }
         }
       }
+    },
+    "selected0": {
+      "type": "yesno",
+      "default": true
+    },
+    "selected1": {
+      "type": "yesno",
+      "default": false
+    },
+    "selected2": {
+      "type": "yesno",
+      "default": false
+    },
+    "selected3": {
+      "type": "yesno",
+      "default": false
+    },
+    "selected4": {
+      "type": "yesno",
+      "default": false
+    },
+    "selected5": {
+      "type": "yesno",
+      "default": false
     }
   }
 }

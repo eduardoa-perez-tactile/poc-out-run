@@ -10,14 +10,14 @@
       "type": "element",
       "name": "Driving pause",
       "style": {
-        "w": 1160,
-        "h": 700,
-        "pad": 24,
-        "bg": "#15283dff",
-        "radius": 24,
+        "w": 1080,
+        "h": 720,
+        "pad": 48,
+        "bg": "#101820f5",
+        "radius": 0,
         "align": "center",
         "justify": "center",
-        "gap": 12,
+        "gap": 24,
         "position": "anchored",
         "anchor": [
           0.5,
@@ -27,13 +27,15 @@
         "offset": [
           0,
           0
-        ]
+        ],
+        "dir": "column"
       },
       "children": [
         "dp_title",
         "dp_volume_row",
         "dp_mute",
-        "dp_resume"
+        "dp_resume",
+        "dp_hint"
       ]
     },
     "dp_title": {
@@ -41,39 +43,26 @@
       "name": "Label",
       "text": "PAUSED",
       "style": {
-        "fontSize": 44,
-        "weight": 800,
-        "color": "#ffffffff",
-        "h": 64,
-        "position": "anchored",
-        "anchor": [
-          0.5,
-          0.5
-        ],
-        "pivot": "centre",
-        "offset": [
-          0,
-          -250
-        ]
+        "fontSize": 68,
+        "color": "#f7f700ff",
+        "h": 88,
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "shadowX": 2,
+        "shadowY": 2,
+        "shadowColor": "#000000ff",
+        "w": "100%",
+        "textAlign": "center"
       }
     },
     "dp_resume": {
       "type": "use",
-      "doc": "driving-action",
+      "doc": "menu-choice",
       "key": "resume",
       "style": {
-        "w": 320,
-        "h": 176,
-        "position": "anchored",
-        "anchor": [
-          0.5,
-          0.5
-        ],
-        "pivot": "centre",
-        "offset": [
-          0,
-          -60
-        ]
+        "w": "100%",
+        "h": 104
       },
       "props": {
         "label": "RESUME"
@@ -89,29 +78,19 @@
       "style": {
         "pad": 0,
         "dir": "row",
-        "w": 1112,
-        "h": 140,
-        "gap": 12,
-        "position": "anchored",
-        "anchor": [
-          0.5,
-          0.5
-        ],
-        "pivot": "centre",
-        "offset": [
-          0,
-          120
-        ]
+        "w": "100%",
+        "h": 104,
+        "gap": 20
       }
     },
     "dp_music": {
       "type": "use",
-      "doc": "driving-action",
+      "doc": "menu-choice",
       "key": "music-volume",
       "style": {
         "w": 0,
         "grow": 1,
-        "h": 140
+        "h": 104
       },
       "props": {
         "label": {
@@ -121,12 +100,12 @@
     },
     "dp_sfx": {
       "type": "use",
-      "doc": "driving-action",
+      "doc": "menu-choice",
       "key": "sfx-volume",
       "style": {
         "w": 0,
         "grow": 1,
-        "h": 140
+        "h": 104
       },
       "props": {
         "label": {
@@ -136,26 +115,34 @@
     },
     "dp_mute": {
       "type": "use",
-      "doc": "driving-action",
+      "doc": "menu-choice",
       "key": "mute",
       "style": {
-        "w": 1112,
-        "h": 140,
-        "position": "anchored",
-        "anchor": [
-          0.5,
-          0.5
-        ],
-        "pivot": "centre",
-        "offset": [
-          0,
-          270
-        ]
+        "w": "100%",
+        "h": 104
       },
       "props": {
         "label": {
           "property": "muteLabel"
         }
+      }
+    },
+    "dp_hint": {
+      "type": "label",
+      "name": "Pause keyboard hint",
+      "text": "SPACE: RESUME",
+      "style": {
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 30,
+        "color": "#00c594ff",
+        "textAlign": "center",
+        "shadowX": 2,
+        "shadowY": 2,
+        "shadowColor": "#000000ff",
+        "w": "100%",
+        "h": 44
       }
     }
   },

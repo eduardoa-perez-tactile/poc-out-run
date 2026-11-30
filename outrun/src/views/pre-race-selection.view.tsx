@@ -33,7 +33,8 @@ export const PreRaceSelectionView=defineView<PreRaceSelectionModel>({
     <Widget id="pre-race-controls" doc="pre-race-controls" props={{
       screen:()=>model().screen,heading:()=>model().heading,primaryLabel:()=>model().primaryLabel,
       secondaryLabel:()=>model().secondaryLabel,detailLabel:()=>model().detailLabel,
-      availabilityLabel:()=>model().availabilityLabel,selectedRow:()=>model().selectedRow,
+      availabilityLabel:()=>model().availabilityLabel,selectedRow:()=>model().selectedRow,showHomeLinks:()=>model().screen==='home',
+      primarySelected:()=>model().selectedRow===0,secondarySelected:()=>model().selectedRow===1,tertiarySelected:()=>model().selectedRow===2,
     }} onIntent={(_,event)=>{const name=event.path.at(-1);if(name)intent(name);}}/>
   </View>,
 });

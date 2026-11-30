@@ -92,7 +92,7 @@
         "pa_inner"
       ],
       "style": {
-        "pad": 6,
+        "pad": 3,
         "position": "anchored",
         "anchor": [
           0.5054,
@@ -105,7 +105,7 @@
         ],
         "w": "77.09%",
         "h": "72.36%",
-        "bg": "#f7f700ff",
+        "bg": "#00c594ff",
         "hide": true,
         "attach": true
       }
@@ -268,7 +268,7 @@
           "set": {
             "pa_panel": {
               "hide": false,
-              "bg": "#00ff00ff"
+              "bg": "#00c594ff"
             }
           }
         },
@@ -276,7 +276,7 @@
           "set": {
             "pa_panel": {
               "hide": false,
-              "bg": "#f7f700ff"
+              "bg": "#00c594ff"
             },
             "pa_inner": {
               "bg": "#000000ff"
@@ -287,7 +287,7 @@
           "set": {
             "pa_panel": {
               "hide": false,
-              "bg": "#13bafbff"
+              "bg": "#00c594ff"
             },
             "pa_inner": {
               "image": {
