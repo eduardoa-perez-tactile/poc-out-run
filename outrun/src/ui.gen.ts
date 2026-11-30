@@ -68,12 +68,15 @@ declare module '@gameengine/ui' {
      *
      * Properties:
      *   - `manual`: yesno, default false
+     *   - `touch`: yesno, default true
+     *   - `desktop`: yesno, default false
+     *   - `keyboardHint`: text, default "UP ACCEL · DOWN BRAKE · LEFT/RIGHT STEER · Q/E SHIFT · SPACE PAUSE"
      * Events: `pause`
      * Code areas: `left`, `right`, `brake`, `throttle`, `gearDown`, `gearUp`
      * Refs: `pause`
      */
     'driving-controls': {
-      props: { manual: boolean };
+      props: { manual: boolean; touch: boolean; desktop: boolean; keyboardHint: string | { loc: string } | LocText };
       areas: 'left' | 'right' | 'brake' | 'throttle' | 'gearDown' | 'gearUp';
       refs: 'pause';
     };

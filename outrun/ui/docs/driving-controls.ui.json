@@ -18,7 +18,8 @@
         "dc_left",
         "dc_right",
         "dc_pause",
-        "dc_gears"
+        "dc_gears",
+        "dc_keyboard_hint"
       ]
     },
     "dc_left": {
@@ -43,7 +44,8 @@
         "gap": 24,
         "w": 376,
         "h": 176
-      }
+      },
+      "show": "touch"
     },
     "dri_codearea": {
       "type": "codeArea",
@@ -85,7 +87,8 @@
         "gap": 24,
         "w": 376,
         "h": 176
-      }
+      },
+      "show": "touch"
     },
     "dri_codearea3": {
       "type": "codeArea",
@@ -163,6 +166,44 @@
         "w": 176,
         "h": 176
       }
+    },
+    "dc_keyboard_hint": {
+      "type": "label",
+      "name": "Desktop keyboard controls",
+      "property": "keyboardHint",
+      "text": "UP ACCEL · DOWN BRAKE · LEFT/RIGHT STEER · Q/E SHIFT · SPACE PAUSE",
+      "show": "desktop",
+      "style": {
+        "position": "anchored",
+        "anchor": [
+          0.5,
+          1
+        ],
+        "pivot": [
+          0.5,
+          1
+        ],
+        "offset": [
+          0,
+          -32
+        ],
+        "w": 1450,
+        "h": 60,
+        "pad": [
+          8,
+          16,
+          8,
+          16
+        ],
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 30,
+        "fitMin": 22,
+        "color": "#ffffffff",
+        "textAlign": "center",
+        "bg": "#101820dd"
+      }
     }
   },
   "view": {
@@ -176,6 +217,18 @@
     "manual": {
       "type": "yesno",
       "default": false
+    },
+    "touch": {
+      "type": "yesno",
+      "default": true
+    },
+    "desktop": {
+      "type": "yesno",
+      "default": false
+    },
+    "keyboardHint": {
+      "type": "text",
+      "default": "UP ACCEL · DOWN BRAKE · LEFT/RIGHT STEER · Q/E SHIFT · SPACE PAUSE"
     }
   }
 }
