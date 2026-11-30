@@ -135,7 +135,11 @@ export function createEnvironmentBuffers(){
             const clipped=map01ClippedQuad(x,bottom,width,height,b.clip[n]!,image.atlasRectPx,page.sizePx);
             if(clipped.fraction===0){stats.hidden++;continue;}
             if(x+width<=-view.aspect||x>=view.aspect||top<=-1||bottom>=1){stats.outside++;continue;}
-            emit(clipped.left,clipped.right,clipped.bottom,clipped.top,.02+(VISIBLE_SEGMENTS-n)*.0001,clipped.u0,clipped.u1,clipped.v0,clipped.v1,image.page,segment,-1,placement.id,object.id,animated?object.id:0,clipped.fraction,height);
+            // Original snow is a sparse point-sampled cutout. Interpolating its
+            // transparent texels fills the gaps between flakes and merges patches.
+            // Keep the source dimensions, placements and painter order unchanged.
+            const snow=data.id===5&&!object.collision&&object.showTerrain===1;
+            emit(clipped.left,clipped.right,clipped.bottom,clipped.top,.02+(VISIBLE_SEGMENTS-n)*.0001,clipped.u0,clipped.u1,clipped.v0,clipped.v1,image.page+(snow?3:0),segment,-1,placement.id,object.id,animated?object.id:0,clipped.fraction,height);
             stats.props++;if(clipped.fraction<1)stats.partial++;
           }
         }
