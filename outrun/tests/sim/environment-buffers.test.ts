@@ -20,6 +20,35 @@ function manifest(data:ReadonlySourceBiomeData):EnvironmentArtManifest{
 function bytes(arrays:ReturnType<ReturnType<typeof createEnvironmentBuffers>['build']>){return arrays.positions.byteLength+arrays.normals!.byteLength+arrays.tangents!.byteLength+arrays.uvs!.byteLength+arrays.uvs1!.byteLength+arrays.colors!.byteLength+arrays.indices!.byteLength;}
 function rejected(fn:()=>unknown){let failed=false;try{fn();}catch{failed=true;}expect(failed).toBe(true);}
 
+worldTest('environment.snow original patch placements keep source scale and painter order with point sampling',()=>{
+  const data=loadSourceBiome(5),art=manifest(data),renderer=createEnvironmentBuffers();
+  const before=JSON.stringify(data);let snow0=0,snow1=0,other=0;
+  for(const cameraOriginZ of [55000,100000]){
+    const mesh=renderer.build(data,{...VIEW,cameraOriginZ},art,[]);
+    let previousRow=Infinity,previousId=-1;
+    for(let i=0;i<renderer.stats.total;i++){
+      const row=renderer.samples.segment[i]!,id=renderer.samples.objectId[i]!,placement=renderer.samples.placementId[i]!;
+      const object=data.objects[id-1]!,kind=renderer.samples.kind[i]!;
+      expect(row).toBeLessThanOrEqual(previousRow);
+      if(row===previousRow)expect(placement).toBeGreaterThan(previousId);
+      previousRow=row;previousId=placement;
+      const snow=id>=1&&id<=6;
+      expect(kind).toBe(id%2+(snow?3:0));
+      for(let vertex=0;vertex<4;vertex++)expect(mesh.uvs1![i*8+vertex*2]).toBe(kind);
+      if(snow){
+        expect(object.showTerrain).toBe(1);expect(object.collision).toBe(false);
+        const sourceScale=id===1||id===4?Math.fround(2.1):id===2||id===5?1.5:1;
+        expect(object.scale).toBe(sourceScale);
+        const sourceHeight=object.sourceSizePx[1]!*sourceProjectionBuffers.scale[row-Math.floor(cameraOriginZ/150)]!*VIEW.aspect*(.3/170*1600)*sourceScale*3.43;
+        expect(renderer.samples.fullHeight[i]!).toBeCloseTo(sourceHeight,5);
+        if(kind===3)snow0++;else snow1++;
+      }else other++;
+    }
+  }
+  expect(snow0).toBeGreaterThan(0);expect(snow1).toBeGreaterThan(0);expect(other).toBeGreaterThan(0);
+  expect(JSON.stringify(data)).toBe(before);
+},SCENE);
+
 worldTest('environment.geometry actual destination data reuse fixed storage and preserve source inputs',()=>{
   const renderer=createEnvironmentBuffers();let previous:Float32Array|undefined;
   for(let id=2;id<=16;id++){
