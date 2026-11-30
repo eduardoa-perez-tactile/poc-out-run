@@ -1,10 +1,12 @@
 import {createEffect,defineUI,defineView,emit,onCleanup,untrack,useResource,views,Widget,type ViewHandle} from '@gameengine/ui';
-import {scenes,gameengine} from '@gameengine/runtime';
+import {scenes,gameengine,defineSystem,KeyEvent,Keys} from '@gameengine/runtime';
 import {routeTreeArt} from '../content/race-hud-art.ts';
 import {showRankings} from './rankings.tsx';
 import {MenuAction} from '../sim/pre-race-selection.ts';
 import {RaceState,RaceMode,DrivingState,RaceRestartRequested,PreRaceAction} from '../schema.gen.ts';
 import {createRouteHudFeedback,raceHudModel,raceResultsModel,type RaceHudModel,type RaceResultsModel} from './race-hud-model.ts';
+
+let resultsKeyboardOwner:((keys:Iterable<{code:number;down:boolean}>)=>void)|null=null;
 
 const starting:RaceHudModel={routeTree:routeTreeArt(1),checkpointLap:'',showCheckpoint:false,time:'155',score:'0',lap:'00:00.00',speed:'0',gear:'AUTO · LOW',stage:'STAGE 1/5',notice:'READY',bonus:'',showNotice:true,showBonus:false,urgent:false};
 export const RaceHudView=defineView<RaceHudModel>({
@@ -20,7 +22,7 @@ export const RaceHudView=defineView<RaceHudModel>({
   }}/>,
 });
 export const RaceResultsView=defineView<RaceResultsModel>({
-  name:'RaceResults',blockInput:true,dims:true,
+  name:'RaceResults',layer:'overlay',blockInput:true,dims:true,
   description:'Final race score and a recorded restart action. Intent: restart.',
   samples:{win:{title:'FINISH!',score:'148,360,000',summary:'TIME BONUS 42 S'},timeout:{title:'TIME UP',score:'26,250,000',summary:'STAGE 3 · TRY AGAIN'}},
   render:(model,{intent})=><Widget id="race-results" doc="race-hud-results" props={{title:()=>model().title,score:()=>model().score,summary:()=>model().summary}}
@@ -34,6 +36,25 @@ export const RaceHudOverlay=defineUI({
     const routeFeedback=createRouteHudFeedback();
     const home=()=>{emit(PreRaceAction,{action:MenuAction.Home,value:0});scenes.enter('scenes/pre-race.scene.json');};
     let hud:ViewHandle<RaceHudModel>|null=null,results:ViewHandle<RaceResultsModel>|null=null;
+    const resultAction=(name:string)=>{
+      const current=race();if(!current)return;
+      if(name==='restart')emit(RaceRestartRequested,{});
+      else if(name==='home')home();
+      else if(name==='rankings')showRankings({mode:mode()?.value??0,difficulty:current.difficulty,population:current.population});
+    };
+    const held=new Set<number>();
+    const keyboard=(keys:Iterable<{code:number;down:boolean}>)=>{
+      for(const key of keys){
+        if(!key.down){held.delete(key.code);continue;}
+        if(held.has(key.code))continue;held.add(key.code);
+        // Ranking name entry owns its keys while it covers results.
+        if(!results||views.top()!=='RaceResults')continue;
+        if(key.code===Keys.Enter)resultAction('restart');
+        else if(key.code===Keys.Escape)resultAction('home');
+        else if(key.code===Keys.KeyR)resultAction('rankings');
+      }
+    };
+    resultsKeyboardOwner=keyboard;
     createEffect(()=>{
       const current=race(),driver=driving(),active=current?.initialized===true&&driver?.active===true;
       const model=active&&driver?raceHudModel(current,driver,mode()?.value??0,routeFeedback(current)):null;
@@ -41,11 +62,7 @@ export const RaceHudOverlay=defineUI({
       untrack(()=>{
         if(model&&!hud)hud=views.push(RaceHudView,model);else if(!model&&hud){hud.close({immediate:true});hud=null;}
         if(model)hud?.update(model);
-        if(result&&!results)results=views.push(RaceResultsView,result,{onIntent:name=>{
-          if(name==='restart')emit(RaceRestartRequested,{});
-          else if(name==='home')home();
-          else if(name==='rankings')showRankings({mode:mode()?.value??0,difficulty:current.difficulty,population:current.population});
-        }});
+        if(result&&!results)results=views.push(RaceResultsView,result,{onIntent:resultAction});
         else if(!result&&results){results.close({immediate:true});results=null;}
         if(result)results?.update(result);
         if(result&&current.outcome===1&&current.raceEpoch!==handledWin){
@@ -55,7 +72,13 @@ export const RaceHudOverlay=defineUI({
         }
       });
     });
-    onCleanup(()=>{hud?.close({immediate:true});results?.close({immediate:true});});
+    onCleanup(()=>{held.clear();if(resultsKeyboardOwner===keyboard)resultsKeyboardOwner=null;hud?.close({immediate:true});results?.close({immediate:true});});
     return null;
   },
+});
+
+/** Raw keyboard shortcuts stay explicit when automatic UI navigation is disabled. */
+export const RaceResultsKeyboard=defineSystem({
+  name:'RaceResultsKeyboard',stage:'LateUpdate',after:['RaceHudOverlay'],before:['RankingsPresentation'],events:[KeyEvent],
+  run(ctx){resultsKeyboardOwner?.(ctx.events.read(KeyEvent));},
 });

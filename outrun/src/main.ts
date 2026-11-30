@@ -29,7 +29,7 @@ export {CaptureEnvironmentReviewInput} from './input/environment-review-input.ts
 export {RoutePresentation} from './render/route-presentation.ts';
 
 export {AdmitRace,FinishRace} from './sim/race.ts';
-export {RaceHudOverlay} from './ui/race-hud.tsx';
+export {RaceHudOverlay,RaceResultsKeyboard} from './ui/race-hud.tsx';
 export {RaceAudioLifecycle,RaceAudioPresentation} from './audio/race-audio.ts';
 export {CaptureRadioSelectionInput,RadioSelectionOverlay} from './ui/radio-selection.tsx';
 export {CapturePreRaceSelection,ApplyPreRaceConfiguration} from './sim/pre-race-selection.ts';

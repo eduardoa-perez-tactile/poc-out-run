@@ -1,7 +1,9 @@
 import {TouchShift} from '../input/driving-input.ts';
-import { app } from '@gameengine/runtime';
+import { app,platform } from '@gameengine/runtime';
+import {touchDrivingControls} from './driving-controller-policy.ts';
+import {resolveBindings,keyLabel} from '../content/keyboard-bindings.ts';
 import { createEffect, createSignal, defineUI, emit, onCleanup, untrack, useResource, views, type ViewHandle } from '@gameengine/ui';
-import { DrivingState, DrivingInput, DrivingControlChanged, DrivingControlsCancelled, DrivingPauseRequested, RaceState } from '../schema.gen.ts';
+import { DrivingState, DrivingInput, DrivingBindings, DrivingControlChanged, DrivingControlsCancelled, DrivingPauseRequested, RaceState } from '../schema.gen.ts';
 import { DrivingControlsView, DrivingPauseView, type DrivingControlsModel, type DrivingPauseModel } from '../views/driving-controls.view.tsx';
 import {getRaceAudioSettings,subscribeRaceAudioSettings,toggleMute,setRaceAudioSettings} from '../audio/race-audio.ts';
 
@@ -11,6 +13,8 @@ export const DrivingControlsOverlay = defineUI({
     const state = useResource(DrivingState);
     const input = useResource(DrivingInput);
     const race = useResource(RaceState);
+    const bindings = useResource(DrivingBindings);
+    const touch = touchDrivingControls(platform.info());
     const [resetVersion, setResetVersion] = createSignal(0);
     let controls: ViewHandle<DrivingControlsModel> | null = null;
     let pause: ViewHandle<DrivingPauseModel> | null = null;
@@ -21,8 +25,11 @@ export const DrivingControlsOverlay = defineUI({
       setResetVersion((value) => value + 1);
       emit(DrivingControlsCancelled, {});
     };
-    const model = (): DrivingControlsModel => ({ enabled: state()?.playing === true || (race()?.initialized === true && race()?.phase === 0), heldMask: input()?.ui ?? 0, resetVersion: resetVersion(), manual:state()?.manual===true,
-      shiftEnabled:state()?.playing===true&&(!race()?.initialized||race()?.phase===1) });
+    const model = (): DrivingControlsModel => {
+      const keys=resolveBindings(bindings()??{});
+      return {touch,keyboardHint:`${keyLabel(keys.throttle)} ACCEL · ${keyLabel(keys.brake)} BRAKE · ${keyLabel(keys.left)}/${keyLabel(keys.right)} STEER · ${keyLabel(keys.down)}/${keyLabel(keys.up)} SHIFT · SPACE PAUSE`, enabled: state()?.playing === true || (race()?.initialized === true && race()?.phase === 0), heldMask: input()?.ui ?? 0, resetVersion: resetVersion(), manual:state()?.manual===true,
+      shiftEnabled:state()?.playing===true&&(!race()?.initialized||race()?.phase===1) };
+    };
     onCleanup(app.onLifecycle((lifecycle) => { if (lifecycle === 'background') cancel(); }));
     createEffect(() => {
       const active = state()?.active === true;
