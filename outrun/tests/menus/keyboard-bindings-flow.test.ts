@@ -1,10 +1,11 @@
 import {worldTest,expect} from '@gameengine/test';
 import {EnterScene,Keys} from '@gameengine/runtime';
-import {DrivingBindings,KeyboardBindingsRequested,PreRaceSelection,PreRaceAction,DrivingState,DrivingInput,RaceState} from '../../src/schema.gen.ts';
+import {DrivingBindings,KeyboardBindingsRequested,PreRaceSelection,PreRaceAction,DrivingState,DrivingInput,PendingDrivingKeyboard,DrivingControlsCancelled,RaceRestartRequested,RaceState} from '../../src/schema.gen.ts';
 import {DEFAULT_BINDINGS,resolveBindings,KeyboardBindingsStore} from '../../src/content/keyboard-bindings.ts';
 import {BindingsEditor,KeyboardBindingsSync} from '../../src/ui/keyboard-bindings-flow.ts';
 import {MenuAction,MenuPage,encodeGameSettings} from '../../src/sim/pre-race-selection.ts';
 import {recordedScene} from '../helpers/recorded-scene.ts';
+import preRaceScene from '../../scenes/pre-race.scene.json';
 
 worldTest('bindings.editor captures a key, rejects duplicates and reserved keys, saves and reopens',()=>{
   let saved:unknown=null,closed=false;
@@ -51,4 +52,41 @@ worldTest('bindings.help keyboard selection changes the live labels through reco
   await key('ArrowDown');await key('ArrowDown');await key('Enter');await key('KeyW');
   expect(resolveBindings(world.resource(DrivingBindings)).throttle).toBe(Keys.KeyW);
   await key('Escape');expect(world.resource(PreRaceSelection).page).toBe(MenuPage.Home);
+},{scene:'scenes/pre-race.scene.json'});
+
+worldTest('bindings.handoff movement held before radio launch survives scene reset and cancels cleanly',async({world,input,step})=>{
+  const custom={...DEFAULT_BINDINGS,left:Keys.KeyA,right:Keys.KeyD,throttle:Keys.KeyW,brake:Keys.KeyS};
+  const cases=[{bindings:DEFAULT_BINDINGS,key:'ArrowUp',release:false},
+    {bindings:custom,key:'KeyW',release:false},{bindings:DEFAULT_BINDINGS,key:'ArrowUp',release:true}] as const;
+  for(let index=0;index<cases.length;index++){
+    const sample=cases[index]!;
+    input.emit(EnterScene,{scene:preRaceScene.guid,release:''});await step(2);
+    input.emit(PreRaceAction,{action:MenuAction.Home,value:0});await step(1);
+    input.emit(KeyboardBindingsRequested,{...sample.bindings});await step(1);
+    for(const action of [MenuAction.Accept,MenuAction.Accept,MenuAction.Accept,MenuAction.Accept])input.emit(PreRaceAction,{action,value:0});
+    await step(1);expect(world.resource(PreRaceSelection).page).toBe(MenuPage.Radio);
+    input.key(sample.key,true);await step(1);
+    expect(world.resource(PendingDrivingKeyboard).keyboard).toBe(1);
+    if(sample.release){input.key(sample.key,false);await step(1);}
+    input.emit(PreRaceAction,{action:MenuAction.Launch,value:0});
+    await step(1);input.emit(EnterScene,{scene:recordedScene('scenes/original-race.scene.json'),release:''});await step(3);
+    expect(world.resource(PendingDrivingKeyboard).keyboard).toBe(0);
+    expect(world.resource(DrivingInput).keyboard).toBe(sample.release?0:1);
+    world.setResource(RaceState,{countdownTicks:1});await step(4);
+    expect(world.resource(DrivingState).legacySpeed>0).toBe(!sample.release);
+    input.key(sample.key,false);await step(1);expect(world.resource(DrivingInput).keyboard).toBe(0);
+    if(index===0){
+      input.key(sample.key,true);await step(1);input.emit(DrivingControlsCancelled,{});await step(1);
+      expect(world.resource(DrivingInput).keyboard).toBe(0);expect(world.resource(PendingDrivingKeyboard).keyboard).toBe(0);
+      input.key(sample.key,false);await step(1);input.key('Space',true);await step(1);input.key('Space',false);await step(1);
+      expect(world.resource(RaceState).phase).toBe(8);
+      input.key(sample.key,true);await step(1);input.key('Space',true);await step(1);input.key('Space',false);await step(2);
+      expect(world.resource(DrivingInput).keyboard).toBe(0);
+      world.setResource(RaceState,{phase:7,outcome:2,remainingTicks:0});
+      input.emit(RaceRestartRequested,{});await step(3);
+      expect(world.resource(RaceState).phase).toBe(0);
+      expect(world.resource(PendingDrivingKeyboard).keyboard).toBe(0);expect(world.resource(DrivingInput).keyboard).toBe(0);
+      input.key(sample.key,false);await step(1);
+    }
+  }
 },{scene:'scenes/pre-race.scene.json'});

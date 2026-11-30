@@ -718,6 +718,20 @@
       "package": "OutRun"
     },
     {
+      "name": "PendingDrivingKeyboard",
+      "kind": "resource",
+      "sim": true,
+      "fields": [
+        {
+          "name": "keyboard",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        }
+      ],
+      "package": "OutRun"
+    },
+    {
       "name": "EnvironmentResidency",
       "kind": "resource",
       "sim": false,
