@@ -44,9 +44,9 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 68,
+        "fontSize": 64,
         "fitMin": 48,
-        "color": "#f7f700ff",
+        "color": "#ffffffff",
         "textAlign": "center",
         "shadowX": 2,
         "shadowY": 2,
@@ -373,7 +373,7 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 30,
+        "fontSize": 32,
         "fitMin": 24,
         "color": "#00c594ff",
         "textAlign": "center",
