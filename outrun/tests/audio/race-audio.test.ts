@@ -3,6 +3,20 @@ import type {AudioVoice} from '@gameengine/runtime';
 import {RaceAudioController,type RaceAudioBackend,type RaceAudioSample,type RaceAudioSettings} from '../../src/audio/race-audio.ts';
 import {RACE_SOUNDS,RADIO_TRACKS} from '../../src/content/audio-catalog.ts';
 
+worldTest('audio.bump gives one quiet impact without a passenger crash reaction',()=>{
+  const started:{key:string;volume:number}[]=[];
+  const backend:RaceAudioBackend={voice(key,options){started.push({key,volume:options.volume??1});return {set(){},stop(){}} as AudioVoice;},music(){},stopMusic(){}};
+  const controller=new RaceAudioController(backend,()=>({radio:0,muted:false,musicVolume:0.6,sfxVolume:1}));
+  const sample:RaceAudioSample={active:true,raceEpoch:1,phase:1,resumePhase:0,countdownTicks:0,remainingTicks:9600,
+    checkpoints:0,passes:0,speed:150,gear:1,held:1,crashPhase:0,impacts:0,skidding:false,offRoad:false,traffic:0,trafficPan:0};
+  controller.sample(sample,0);
+  controller.sample({...sample,speed:135,impacts:1},0.1);
+  controller.sample({...sample,speed:135,impacts:1},0.2);
+  expect(started.filter(x=>x.key===RACE_SOUNDS.crash)).toEqual([{key:RACE_SOUNDS.crash,volume:0.25}]);
+  expect(started.filter(x=>x.key===RACE_SOUNDS.womanCrash).length).toBe(0);
+  controller.deactivate();
+});
+
 worldTest('audio.race cues once, holds bounded loops, pauses without repeating GO and changes streamed radio without changing sim',({world})=>{
   const before=world.hash();
   const started:{key:string;loop:boolean;stopped:boolean;volume:number}[]=[],tracks:{key:string;volume:number}[]=[];

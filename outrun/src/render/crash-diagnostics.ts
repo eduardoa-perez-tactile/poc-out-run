@@ -1,3 +1,4 @@
+import {CRASH_REACTION_TICKS} from '../sim/crash-recovery-math.ts';
 import {DEV} from '@gameengine/runtime';
 import type {CrashDriverValue,ContactAcceptedValue} from '../schema.gen.ts';
 
@@ -62,7 +63,7 @@ export function buildCrashDiagnosticsSnapshot(input:CrashDiagnosticsInput):Crash
   for(const field of ['mapId','consumedAcceptedCount','pendingStep','kind','totalAdvances','cadenceTick'] as const)
     integer(input.crash[field],'crash.'+field);
   integer(input.crash.phase,'phase',3);integer(input.crash.variant,'variant',1);
-  integer(input.crash.advances,'advances',32);integer(input.crash.reactionTick,'reactionTick',105);
+  integer(input.crash.advances,'advances',32);integer(input.crash.reactionTick,'reactionTick',CRASH_REACTION_TICKS);
   integer(input.collision.acceptedCount,'acceptedCount');integer(input.collision.ledgerCount,'ledgerCount',64);
   integer(input.visual.pose,'pose',22);integer(input.visual.sample,'sample');integer(input.visual.sourceFrame,'sourceFrame',148);
   if(input.visual.sourceFrame<1)throw new Error('Crash diagnostics source frame must be one-based');

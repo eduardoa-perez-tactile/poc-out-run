@@ -103,9 +103,9 @@ worldTest('routes.driving traffic crash retreat truncates before zero clamp with
 },SCENE);
 
 worldTest('routes.driving reaction recenter completion stays locked then held throttle regains control next tick',()=>{
-  const waiting={...spin(),phase:2,reactionTick:104},source={...START,legacySpeed:0,gear:0,lateral:0};
+  const waiting={...spin(),phase:2,reactionTick:29},source={...START,legacySpeed:0,gear:0,lateral:0};
   const ready=finishRoutePlayerTick(prepareRoutePlayerTick(source,terrain(),waiting,{...NONE,throttle:true},DT,data()),data(),null);
-  expect(ready.crash.phase).toBe(3);expect(ready.crash.reactionTick).toBe(105);expect(ready.lockedThisTick).toBe(true);
+  expect(ready.crash.phase).toBe(3);expect(ready.crash.reactionTick).toBe(30);expect(ready.lockedThisTick).toBe(true);
   expect(ready.driver.recentering).toBe(true);expect(ready.driver.leftEffect).toBe(0);expect(ready.driver.rightEffect).toBe(0);
   const complete=finishRoutePlayerTick(prepareRoutePlayerTick({...source,...ready.driving},ready.driver,ready.crash,{...NONE,throttle:true},DT,data()),data(),null);
   expect(complete.crash.phase).toBe(0);expect(complete.lockedThisTick).toBe(true);expect(complete.driving.legacySpeed).toBe(0);

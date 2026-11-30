@@ -7,6 +7,7 @@ import {visitCollisionRoadside,collisionContactEarlier,pruneCollisionLedger,armC
 import {readCollisionLedger,writeCollisionLedger,type CollisionEvaluation} from './collision-state.ts';
 import {sweptRouteContact,routeCollisionPose} from './route-collision-motion.ts';
 import {sampleRouteZ} from './route-space.ts';
+import {isMinorCollision} from './collision-response.ts';
 import type {TrafficPassCandidate} from './traffic-math.ts';
 
 const q=math.fround;
@@ -17,6 +18,8 @@ export interface RouteCollisionHandoff {
 export interface RouteCollisionOptions {
   readonly mode:'sweep'|'endpoint';readonly locked?:boolean;readonly goal?:boolean;
   readonly handoff?:RouteCollisionHandoff;readonly lifecycle?:boolean;
+  /** Accepted old-life movement survives endpoint history synchronization on handoff. */
+  readonly contactSpeeds?:readonly number[];
 }
 function need(value:boolean,message:string):asserts value {if(!value)throw new Error('Route contacts: '+message);}
 function u32(value:number):boolean{return Number.isInteger(value)&&value>=0&&value<=0xffffffff;}
@@ -115,6 +118,7 @@ const STAGES={'continuous':0,'pre-jump':1,'post-jump':2,'final-bound':3} as cons
 export function evaluateRouteCollisionDriver(previous:CollisionDriverValue,driving:DrivingStateValue,player:CollisionPlayerMotion,
   pool:Readonly<TrafficPoolValue>,data:ReadonlySourceBiomeData,step:number,options:RouteCollisionOptions):CollisionEvaluation {
   need(u32(step),'invalid step');
+  need(!options.contactSpeeds||(options.contactSpeeds.length===32&&options.contactSpeeds.every(Number.isFinite)),'invalid old-life contact speeds');
   if(previous.mapId!==data.id)need(options.handoff!==undefined&&previous.mapId===options.handoff.oldMapId,'unexplained collision map change');
   const transferred=options.handoff!==undefined;
   let driver={...previous,mapId:data.id,locked:options.locked??false};
@@ -134,5 +138,5 @@ export function evaluateRouteCollisionDriver(previous:CollisionDriverValue,drivi
     generation:contact.generation,slot:contact.slot,toi:contact.witness.toi,stage:STAGES[contact.witness.stage],
     playerX:contact.witness.a.x,playerZ:contact.witness.a.z,otherX:contact.witness.b.x,otherZ:contact.witness.b.z,
     impactSpeed:driving.legacySpeed,handlingCap:driver.handlingCap,collisionDir:driving.lateral,curve};
-  return {driver,eligibilityMask:result.eligibilityMask,hit};
+  return {driver,eligibilityMask:result.eligibilityMask,hit,bump:isMinorCollision(contact,driving.legacySpeed,options.contactSpeeds?.[contact.slot]??q(pool.z[contact.slot]!-pool.previousZ[contact.slot]!))};
 }

@@ -7,7 +7,7 @@ worldTest('routes.crash physical acceptance starts the same exact phase on every
   for(let mapId=1;mapId<=15;mapId++){
     const initial=resetRouteCrashRecovery(mapId),contact={mapId,kind:2,impactSpeed:100,handlingCap:200,collisionDir:.5,curve:0};
     const crash=beginRouteCrashRecovery(initial,contact,1,1);
-    expect(crash.mapId).toBe(mapId);expect(crash.phase).toBe(1);expect(crash.totalAdvances).toBe(24);
+    expect(crash.mapId).toBe(mapId);expect(crash.phase).toBe(1);expect(crash.totalAdvances).toBe(16);
     expect(crash.consumedAcceptedCount).toBe(1);expect(crash.variant).toBe(1);expect(crash.advances).toBe(0);
     expect(()=>beginRouteCrashRecovery(initial,{...contact,mapId:mapId===15?1:mapId+1},1,1)).toThrow();
     expect(()=>beginRouteCrashRecovery(initial,contact,1,2)).toThrow();
