@@ -1,6 +1,6 @@
 import { createEffect, createSignal, defineView, onCleanup, untrack, View, Widget } from '@gameengine/ui';
 
-export interface DrivingControlsModel { enabled: boolean; heldMask: number; resetVersion: number; manual?: boolean; shiftEnabled?: boolean }
+export interface DrivingControlsModel { enabled: boolean; heldMask: number; resetVersion: number; manual?: boolean; shiftEnabled?: boolean; touch?: boolean; keyboardHint?: string }
 export const DrivingControlsView = defineView<DrivingControlsModel>({
   name: 'DrivingControls',
   description: 'Held steering and pedals, manual gear buttons. Intents: control {control,down}, shift {up}, pause.',
@@ -8,6 +8,7 @@ export const DrivingControlsView = defineView<DrivingControlsModel>({
     driving: { enabled: true, heldMask: 0, resetVersion: 0 },
     steeringAndThrottle: { enabled: true, heldMask: 5, resetVersion: 0 },
     paused: { enabled: false, heldMask: 0, resetVersion: 0 },
+    desktop: { enabled:true,heldMask:0,resetVersion:0,touch:false,keyboardHint:'UP ACCEL · DOWN BRAKE · LEFT/RIGHT STEER · Q/E SHIFT · SPACE PAUSE' },
     manual: { enabled: true, heldMask: 1, resetVersion: 0, manual: true, shiftEnabled: true },
   },
   render(model, { intent }) {
@@ -55,7 +56,7 @@ export const DrivingControlsView = defineView<DrivingControlsModel>({
         children: Widget({doc: 'driving-hold', props: {label, held: () => pressed()}}),
       });
     };
-    return <Widget id="driving-controls" doc="driving-controls" props={{manual: () => model().manual === true}} codeAreas={{
+    return <Widget id="driving-controls" doc="driving-controls" props={{manual: () => model().manual === true&&model().touch!==false,touch:()=>model().touch!==false,desktop:()=>model().touch===false,keyboardHint:()=>model().keyboardHint??'UP ACCEL · DOWN BRAKE · LEFT/RIGHT STEER · Q/E SHIFT · SPACE PAUSE'}} codeAreas={{
       left: hold(2, 'left', 'LEFT'), right: hold(3, 'right', 'RIGHT'),
       brake: hold(1, 'brake', 'BRAKE'), throttle: hold(0, 'throttle', 'ACCEL'),
       gearDown: shift(false, 'gear-down', 'GEAR -'), gearUp: shift(true, 'gear-up', 'GEAR +'),

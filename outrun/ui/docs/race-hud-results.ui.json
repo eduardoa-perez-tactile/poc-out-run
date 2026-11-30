@@ -28,7 +28,8 @@
         "rh_result_score_title",
         "rh_result_score",
         "rh_result_summary",
-        "rh_actions"
+        "rh_actions",
+        "rh_result_keyboard"
       ],
       "style": {
         "pad": [
@@ -38,7 +39,7 @@
           48
         ],
         "w": 1080,
-        "h": 720,
+        "h": 790,
         "dir": "column",
         "align": "center",
         "gap": 24,
@@ -175,6 +176,22 @@
       },
       "props": {
         "label": "MAIN MENU"
+      }
+    },
+    "rh_result_keyboard": {
+      "type": "label",
+      "name": "Results keyboard controls",
+      "text": "ENTER: RACE AGAIN · R: RANKINGS · ESC: MAIN MENU",
+      "style": {
+        "w": "100%",
+        "h": 44,
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 28,
+        "fitMin": 22,
+        "color": "#00c594ff",
+        "textAlign": "center"
       }
     }
   },
