@@ -12,6 +12,7 @@ import {resetTrafficPool,advanceTrafficPool,finalizeOwnedTrafficPool,rebaseTraff
 import {hydrateRouteTrafficPool,packRouteTrafficPool} from './route-traffic-state.ts';
 import {evaluateRouteCollisionDriver,queryRouteCollisionContacts} from './route-collision-contacts.ts';
 import {readCollisionLedger} from './collision-state.ts';
+import {minorBumpSpeed} from './collision-response.ts';
 import type {DrivingControls} from './driving-math.ts';
 import type {CollisionPlayerMotion} from './collision-motion.ts';
 import type {SourceBiomeId} from '../content/biome.ts';
@@ -98,6 +99,7 @@ export function commitRouteActors(before:RouteActorSnapshot,controls:DrivingCont
     ...motion,handlingCap:motion.handlingCap};
   const evaluation=evaluateRouteCollisionDriver(collision,driving,trace,transferred,destination,step,{
     mode:route.pendingHandoff?'endpoint':'sweep',locked:physical.lockedThisTick,goal:route.goalEntered,
+    ...(route.pendingHandoff?{contactSpeeds:advanced.pool.z.map((z,slot)=>math.fround(z-advanced.pool.previousZ[slot]!))}:{}),
     ...(route.pendingHandoff?{handoff:{routeEpoch:route.routeEpoch,oldMapId:outgoing.id,
       oldMapEpoch:route.pendingOldMapEpoch,mapEpoch:route.mapEpoch,candidates:advanced.passCandidates}}:{}),
   });
@@ -105,7 +107,12 @@ export function commitRouteActors(before:RouteActorSnapshot,controls:DrivingCont
   if(evaluation.hit){
     const hit=evaluation.hit;
     need(crash.phase===0&&!physical.lockedThisTick&&crash.mapId===hit.mapId,'incoherent accepted crash');
-    crash={...crash,pendingStep:step,kind:hit.kind,impactSpeed:hit.impactSpeed,handlingCap:hit.handlingCap,
+    if(evaluation.bump){
+      // Contact/ledger still advance once, but this impact never enters recovery.
+      // Keep the completed movement and current steering/gear; only momentum changes.
+      driving.legacySpeed=minorBumpSpeed(driving.legacySpeed);
+      crash={...crash,consumedAcceptedCount:evaluation.driver.acceptedCount,pendingStep:0};
+    }else crash={...crash,pendingStep:step,kind:hit.kind,impactSpeed:hit.impactSpeed,handlingCap:hit.handlingCap,
       collisionDir:hit.collisionDir,curve:hit.curve};
   }
   // Both outgoing and destination collision reads are complete. Consume the

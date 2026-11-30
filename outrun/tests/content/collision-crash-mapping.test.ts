@@ -3,10 +3,11 @@ import {crashVehicleSample} from '../../src/render/crash-presentation-math.ts';
 import {frameForPose,WHEEL_ANCHORS_PX} from '../../src/content/vehicles/vehicle-poses.ts';
 import {FERRARI1} from '../../src/content/vehicles/ferrari1.manifest.ts';
 import {PLAYER_COLLIDER} from '../../src/sim/collision-metadata.ts';
+import {CRASH_REACTION_TICKS} from '../../src/sim/crash-recovery-math.ts';
 
 worldTest('collision.presentation.mapping idle releases override including retained completion counters',()=>{
   expect(crashVehicleSample({phase:0,variant:0,advances:0,reactionTick:0})).toBe(null);
-  expect(crashVehicleSample({phase:0,variant:1,advances:32,reactionTick:105})).toBe(null);
+  expect(crashVehicleSample({phase:0,variant:1,advances:32,reactionTick:CRASH_REACTION_TICKS})).toBe(null);
 });
 worldTest('collision.presentation.mapping every spin advance loops the exact eight source frames for both variants',()=>{
   for(const [variant,pose,sourceFrames] of [
@@ -22,22 +23,22 @@ worldTest('collision.presentation.mapping every spin advance loops the exact eig
     }
   }
 });
-worldTest('collision.presentation.mapping all105 reaction ticks hold five literal source frames for three cycles',()=>{
+worldTest('collision.presentation.mapping all30 reaction ticks hold the five original source frames once',()=>{
   for(const [variant,pose,sourceFrames] of [[0,19,[129,130,131,132,133]],[1,21,[142,143,144,145,146]]] as const){
     let checked=0;
-    for(let cycle=0;cycle<3;cycle++)for(let frame=0;frame<5;frame++)for(let held=0;held<7;held++){
-      const actual=crashVehicleSample({phase:2,variant,advances:32,reactionTick:cycle*35+frame*7+held})!;
+    for(let frame=0;frame<5;frame++)for(let held=0;held<6;held++){
+      const actual=crashVehicleSample({phase:2,variant,advances:32,reactionTick:frame*6+held})!;
       expect(actual).toEqual({pose,sample:frame,hidden:false});
       expect(frameForPose(actual.pose,actual.sample)).toBe(sourceFrames[frame]);checked++;
     }
-    expect(checked).toBe(105);
+    expect(checked).toBe(30);
     // Zero-speed impacts have no spin advances but use the same reaction family.
     expect(crashVehicleSample({phase:2,variant,advances:0,reactionTick:0})).toEqual({pose,sample:0,hidden:false});
   }
 });
 worldTest('collision.presentation.mapping recenter hides at deterministic last reaction sample without advancing caller state',()=>{
   for(const [variant,pose,sourceFrame] of [[0,19,133],[1,21,146]] as const){
-    const input=Object.freeze({phase:3,variant,advances:8,reactionTick:105}),before=JSON.stringify(input);
+    const input=Object.freeze({phase:3,variant,advances:8,reactionTick:CRASH_REACTION_TICKS}),before=JSON.stringify(input);
     const first=crashVehicleSample(input)!;
     expect(first).toEqual({pose,sample:4,hidden:true});expect(frameForPose(first.pose,first.sample)).toBe(sourceFrame);
     first.sample=0;
@@ -63,8 +64,8 @@ worldTest('collision.presentation.mapping rejects malformed phase variant and im
     {...valid,variant:2},{...valid,variant:-1},{...valid,variant:.5},
     {...valid,advances:-1},{...valid,advances:32},{...valid,advances:33},{...valid,advances:NaN},{...valid,advances:.5},
     {...valid,reactionTick:1},{...valid,reactionTick:Infinity},{...valid,reactionTick:-1},
-    {...valid,phase:2,reactionTick:105},{...valid,phase:2,reactionTick:106},{...valid,phase:2,reactionTick:.5},
-    {...valid,phase:3,reactionTick:104},
+    {...valid,phase:2,reactionTick:CRASH_REACTION_TICKS},{...valid,phase:2,reactionTick:CRASH_REACTION_TICKS+1},{...valid,phase:2,reactionTick:.5},
+    {...valid,phase:3,reactionTick:CRASH_REACTION_TICKS-1},
   ]){
     let failed=false;try{crashVehicleSample(input);}catch{failed=true;}expect(failed).toBe(true);
   }

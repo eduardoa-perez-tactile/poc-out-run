@@ -6,7 +6,7 @@ import {buildCrashDiagnosticsSnapshot,crashDiagnosticsEnabled,publishCrashDiagno
 function sample():CrashDiagnosticsInput{
   return {step:200,frame:800,ready:true,placeholder:false,viewport:{width:1280,height:720},
     driver:{distance:45000,previousDistance:45000,lateral:.2,previousLateral:.2,legacySpeed:0,playing:true},
-    crash:{...resetCrashRecovery(),phase:2,variant:1,kind:2,consumedAcceptedCount:1,impactSpeed:120,handlingCap:200,totalAdvances:24,advances:24,decrement:5,reactionTick:70},
+    crash:{...resetCrashRecovery(),phase:2,variant:1,kind:2,consumedAcceptedCount:1,impactSpeed:120,handlingCap:200,totalAdvances:16,advances:16,decrement:7.5,reactionTick:0},
     collision:{acceptedCount:1,locked:true,ledgerCount:1},
     visual:{pose:21,sample:0,sourceFrame:142,hidden:false,leftEffect:0,rightEffect:0},
     contacts:[{kind:2,mapId:1,id:31,epoch:7,generation:3,slot:31,toi:.5,stage:0,playerX:320,playerZ:45702,otherX:300,otherZ:45740,

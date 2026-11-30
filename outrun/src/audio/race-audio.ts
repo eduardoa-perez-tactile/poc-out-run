@@ -145,6 +145,8 @@ export class RaceAudioController {
     if(previous&&sample.gear!==previous.gear&&sample.speed>0&&sample.crashPhase===0)this.cue(sample.gear>previous.gear?'gearUp':'gearDown',35,0.4);
     if(sample.crashPhase!==0&&(!previous||previous.crashPhase===0||sample.impacts>previous.impacts)){
       this.cue('crash',90,0.9);this.cue('womanCrash',75,0.7);
+    }else if(previous&&sample.crashPhase===0&&sample.impacts>previous.impacts){
+      this.cue('crash',35,0.25);
     }
     if(previous&&sample.passes>previous.passes)this.cue('horn1',25,0.25,sample.trafficPan);
     if(phase>=2&&phase<=4&&previousPhase<2){
