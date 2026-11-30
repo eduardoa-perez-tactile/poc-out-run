@@ -725,6 +725,20 @@ export const schemaIr = {
       "package": "OutRun"
     },
     {
+      "name": "PendingDrivingKeyboard",
+      "kind": "resource",
+      "sim": true,
+      "fields": [
+        {
+          "name": "keyboard",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        }
+      ],
+      "package": "OutRun"
+    },
+    {
       "name": "EnvironmentResidency",
       "kind": "resource",
       "sim": false,
@@ -4470,6 +4484,15 @@ export interface KeyboardBindingsRequestedValue {
 }
 /** KeyboardBindingsRequested (event, sim) */
 export const KeyboardBindingsRequested = typeToken<KeyboardBindingsRequestedViews, KeyboardBindingsRequestedValue>('KeyboardBindingsRequested', 'event', { sig: 'left:u32:1,right:u32:1,throttle:u32:1,brake:u32:1,up:u32:1,down:u32:1', read: (v: KeyboardBindingsRequestedViews, i: number, o: Record<string, unknown>) => { o.left = v.left[i]; o.right = v.right[i]; o.throttle = v.throttle[i]; o.brake = v.brake[i]; o.up = v.up[i]; o.down = v.down[i]; return o; } });
+
+export interface PendingDrivingKeyboardViews {
+  keyboard: Uint32Array;
+}
+export interface PendingDrivingKeyboardValue {
+  keyboard: number;
+}
+/** PendingDrivingKeyboard (resource, sim) */
+export const PendingDrivingKeyboard = typeToken<PendingDrivingKeyboardViews, PendingDrivingKeyboardValue>('PendingDrivingKeyboard', 'resource', { sig: 'keyboard:u32:1', read: (v: PendingDrivingKeyboardViews, i: number, o: Record<string, unknown>) => { o.keyboard = v.keyboard[i]; return o; } });
 
 export interface EnvironmentResidencyViews {
   epoch: Uint32Array;

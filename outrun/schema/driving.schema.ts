@@ -30,3 +30,7 @@ export const DrivingBindings=resource('DrivingBindings',{
 export const KeyboardBindingsRequested=event('KeyboardBindingsRequested',{
   left:u32(),right:u32(),throttle:u32(),brake:u32(),up:u32(),down:u32(),
 },{sim:true});
+
+// Movement keys held before the race scene can start. Consumed once during the
+// first countdown; separate from scene-reset DrivingInput and inert afterward.
+export const PendingDrivingKeyboard=resource('PendingDrivingKeyboard',{keyboard:u32()},{sim:true});
