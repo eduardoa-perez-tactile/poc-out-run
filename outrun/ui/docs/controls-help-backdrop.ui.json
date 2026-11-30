@@ -43,7 +43,7 @@
         "hb_panel"
       ],
       "style": {
-        "pad": 6,
+        "pad": 3,
         "position": "anchored",
         "anchor": [
           0.5,
@@ -51,8 +51,8 @@
         ],
         "pivot": "centre",
         "w": "94%",
-        "h": "92%",
-        "bg": "#13bafbff"
+        "h": "96%",
+        "bg": "#f7f700ff"
       }
     },
     "hb_panel": {
@@ -63,10 +63,8 @@
         "pad": 0,
         "w": "100%",
         "h": "100%",
-        "image": {
-          "guid": "8456429f-a6bb-5fc1-85af-192a7b034c6c"
-        },
-        "tile": true
+        "tile": false,
+        "bg": "#000000ff"
       }
     }
   },

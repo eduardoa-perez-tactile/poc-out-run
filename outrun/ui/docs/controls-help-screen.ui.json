@@ -51,10 +51,10 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 68,
-        "h": 90,
+        "fontSize": 64,
+        "h": 84,
         "w": "100%",
-        "color": "#f7f700ff",
+        "color": "#ffffffff",
         "fitMin": 26,
         "shadowX": 2,
         "shadowY": 2,
@@ -288,12 +288,12 @@
     "hc_menu": {
       "type": "label",
       "name": "Label",
-      "text": "CLICK TO FOCUS · ARROWS SELECT · ENTER REBIND · ESC BACK",
+      "text": "ARROWS SELECT · ENTER REBIND · ESC BACK",
       "style": {
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 30,
+        "fontSize": 32,
         "h": 48,
         "w": "100%",
         "color": "#00c594ff",

@@ -64,8 +64,8 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 68,
-        "color": "#f7f700ff",
+        "fontSize": 64,
+        "color": "#ffffffff",
         "textAlign": "center",
         "shadowX": 2,
         "shadowY": 2,
@@ -203,7 +203,7 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 52,
+        "fontSize": 48,
         "color": "#f7f700ff",
         "textAlign": "center",
         "hide": true,
@@ -256,7 +256,7 @@
           32,
           -24
         ],
-        "w": 280,
+        "w": "20%",
         "h": 104
       },
       "props": {
@@ -281,7 +281,7 @@
           -32,
           -24
         ],
-        "w": 360,
+        "w": "24%",
         "h": 104
       },
       "props": {
@@ -306,7 +306,7 @@
           0,
           -24
         ],
-        "w": 160,
+        "w": "10%",
         "h": 104
       },
       "props": {
@@ -331,7 +331,7 @@
           0,
           -24
         ],
-        "w": 160,
+        "w": "10%",
         "h": 104
       },
       "props": {
@@ -383,12 +383,12 @@
     "pc_hint": {
       "type": "label",
       "name": "Menu keyboard hint",
-      "text": "CLICK TO FOCUS · ARROWS / ENTER / ESC",
+      "text": "ARROWS SELECT · ENTER CONFIRM · ESC BACK",
       "style": {
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 30,
+        "fontSize": 32,
         "color": "#00c594ff",
         "textAlign": "center",
         "shadowX": 2,
@@ -408,7 +408,8 @@
           -140
         ],
         "w": "90%",
-        "h": 40
+        "h": 44,
+        "bg": "#000000d9"
       }
     }
   },
@@ -444,6 +445,9 @@
             },
             "pc_selector": {
               "hide": true
+            },
+            "pc_heading": {
+              "ty": 64
             }
           }
         },
@@ -465,7 +469,7 @@
               "hide": true
             },
             "pc_heading": {
-              "ty": -64
+              "ty": 64
             }
           }
         },
@@ -498,6 +502,9 @@
           "set": {
             "pc_tertiary": {
               "hide": true
+            },
+            "pc_heading": {
+              "ty": 64
             }
           }
         },
