@@ -13,13 +13,13 @@
         "w": "100%",
         "h": "100%",
         "pad": [
-          26,
-          66,
-          26,
-          66
+          44,
+          96,
+          44,
+          96
         ],
         "dir": "column",
-        "gap": 6,
+        "gap": 8,
         "align": "center",
         "fit": "cover"
       },
@@ -44,12 +44,12 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 76,
+        "fontSize": 68,
         "fitMin": 48,
-        "color": "#ffff00ff",
+        "color": "#f7f700ff",
         "textAlign": "center",
-        "shadowX": 3,
-        "shadowY": 3,
+        "shadowX": 2,
+        "shadowY": 2,
         "shadowColor": "#000000ff"
       }
     },
@@ -63,10 +63,13 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 38,
+        "fontSize": 32,
         "fitMin": 28,
-        "color": "#ffffffff",
-        "textAlign": "center"
+        "color": "#00c594ff",
+        "textAlign": "center",
+        "shadowX": 2,
+        "shadowY": 2,
+        "shadowColor": "#000000ff"
       },
       "property": "subtitle"
     },
@@ -97,9 +100,9 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 46,
+        "fontSize": 40,
         "fitMin": 28,
-        "color": "#92c2baff",
+        "color": "#00c594ff",
         "textAlign": "center",
         "shadowX": 2,
         "shadowY": 2,
@@ -116,9 +119,9 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 46,
+        "fontSize": 40,
         "fitMin": 28,
-        "color": "#92c2baff",
+        "color": "#00c594ff",
         "textAlign": "center",
         "shadowX": 2,
         "shadowY": 2,
@@ -135,9 +138,9 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 46,
+        "fontSize": 40,
         "fitMin": 28,
-        "color": "#92c2baff",
+        "color": "#00c594ff",
         "textAlign": "center",
         "shadowX": 2,
         "shadowY": 2,
@@ -154,9 +157,9 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 46,
+        "fontSize": 40,
         "fitMin": 28,
-        "color": "#92c2baff",
+        "color": "#00c594ff",
         "textAlign": "center",
         "shadowX": 2,
         "shadowY": 2,
@@ -197,9 +200,9 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 46,
+        "fontSize": 44,
         "fitMin": 30,
-        "color": "#ffff00ff",
+        "color": "#f7f700ff",
         "textAlign": "center",
         "shadowX": 2,
         "shadowY": 2,
@@ -221,7 +224,7 @@
       "style": {
         "pad": 0,
         "w": "100%",
-        "h": 108,
+        "h": 104,
         "dir": "row",
         "gap": 10,
         "align": "center",
@@ -231,11 +234,11 @@
     },
     "rs_previousLetter": {
       "type": "use",
-      "doc": "rankings-action",
+      "doc": "menu-choice",
       "key": "previous-letter",
       "style": {
         "w": "19%",
-        "h": 108
+        "h": 104
       },
       "props": {
         "label": "<"
@@ -243,11 +246,11 @@
     },
     "rs_nextLetter": {
       "type": "use",
-      "doc": "rankings-action",
+      "doc": "menu-choice",
       "key": "next-letter",
       "style": {
         "w": "19%",
-        "h": 108
+        "h": 104
       },
       "props": {
         "label": ">"
@@ -255,11 +258,11 @@
     },
     "rs_addLetter": {
       "type": "use",
-      "doc": "rankings-action",
+      "doc": "menu-choice",
       "key": "add-letter",
       "style": {
         "w": "19%",
-        "h": 108
+        "h": 104
       },
       "props": {
         "label": "ADD"
@@ -267,11 +270,11 @@
     },
     "rs_erase": {
       "type": "use",
-      "doc": "rankings-action",
+      "doc": "menu-choice",
       "key": "erase",
       "style": {
         "w": "19%",
-        "h": 108
+        "h": 104
       },
       "props": {
         "label": "DELETE"
@@ -279,11 +282,11 @@
     },
     "rs_confirm": {
       "type": "use",
-      "doc": "rankings-action",
+      "doc": "menu-choice",
       "key": "confirm",
       "style": {
         "w": "19%",
-        "h": 108
+        "h": 104
       },
       "props": {
         "label": "SAVE"
@@ -300,7 +303,7 @@
       "style": {
         "pad": 0,
         "w": "100%",
-        "h": 108,
+        "h": 104,
         "dir": "row",
         "gap": 12,
         "justify": "center"
@@ -308,11 +311,11 @@
     },
     "rs_nextMode": {
       "type": "use",
-      "doc": "rankings-action",
+      "doc": "menu-choice",
       "key": "next-mode",
       "style": {
         "w": "31%",
-        "h": 108
+        "h": 104
       },
       "props": {
         "label": "MODE >"
@@ -320,11 +323,11 @@
     },
     "rs_nextDifficulty": {
       "type": "use",
-      "doc": "rankings-action",
+      "doc": "menu-choice",
       "key": "next-difficulty",
       "style": {
         "w": "31%",
-        "h": 108
+        "h": 104
       },
       "props": {
         "label": "DIFFICULTY >"
@@ -332,11 +335,11 @@
     },
     "rs_nextTraffic": {
       "type": "use",
-      "doc": "rankings-action",
+      "doc": "menu-choice",
       "key": "next-traffic",
       "style": {
         "w": "31%",
-        "h": 108
+        "h": 104
       },
       "props": {
         "label": "TRAFFIC >"
@@ -346,14 +349,14 @@
       "type": "element",
       "name": "Element",
       "children": [
+        "rs_close",
         "rs_status",
-        "rs_countdown",
-        "rs_close"
+        "rs_countdown"
       ],
       "style": {
         "pad": 0,
         "w": "100%",
-        "h": 100,
+        "h": 104,
         "dir": "row",
         "align": "center",
         "gap": 20
@@ -370,10 +373,13 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 34,
+        "fontSize": 30,
         "fitMin": 24,
-        "color": "#ffffffff",
-        "textAlign": "center"
+        "color": "#00c594ff",
+        "textAlign": "center",
+        "shadowX": 2,
+        "shadowY": 2,
+        "shadowColor": "#000000ff"
       },
       "property": "status"
     },
@@ -387,20 +393,23 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 48,
+        "fontSize": 44,
         "fitMin": 32,
-        "color": "#ff5555ff",
-        "textAlign": "center"
+        "color": "#f7f700ff",
+        "textAlign": "center",
+        "shadowX": 2,
+        "shadowY": 2,
+        "shadowColor": "#000000ff"
       },
       "property": "countdown"
     },
     "rs_close": {
       "type": "use",
-      "doc": "rankings-action",
+      "doc": "menu-choice",
       "key": "close",
       "style": {
-        "w": 260,
-        "h": 100
+        "w": 280,
+        "h": 104
       },
       "props": {
         "label": "BACK"

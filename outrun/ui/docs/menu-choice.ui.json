@@ -11,15 +11,16 @@
       "name": "Menu choice",
       "style": {
         "dir": "row",
-        "pad": 0,
+        "pad": 3,
         "align": "center",
         "radius": 0,
         "w": 720,
-        "h": 100,
-        "justify": "center"
+        "h": 104,
+        "justify": "center",
+        "bg": "#00c594ff"
       },
       "children": [
-        "mc_label"
+        "mc_face"
       ]
     },
     "mc_label": {
@@ -30,11 +31,36 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 64,
-        "color": "#00ff00ff",
-        "shadowX": 3,
-        "shadowY": 3,
-        "shadowColor": "#000000ff"
+        "fontSize": 44,
+        "color": "#ffffffff",
+        "shadowX": 2,
+        "shadowY": 2,
+        "shadowColor": "#000000ff",
+        "w": "100%",
+        "h": "auto",
+        "fitMin": 28,
+        "textAlign": "center"
+      }
+    },
+    "mc_face": {
+      "type": "element",
+      "name": "Button face",
+      "children": [
+        "mc_label"
+      ],
+      "style": {
+        "w": "100%",
+        "h": "100%",
+        "pad": [
+          8,
+          18,
+          8,
+          18
+        ],
+        "dir": "row",
+        "align": "center",
+        "justify": "center",
+        "bg": "#142c3fff"
       }
     }
   },
@@ -46,13 +72,45 @@
     "label": {
       "type": "text",
       "default": "CHOOSE"
+    },
+    "selected": {
+      "type": "yesno",
+      "default": false,
+      "poses": {
+        "yes": {
+          "set": {
+            "root": {
+              "bg": "#f7f700ff"
+            },
+            "mc_face": {
+              "bg": "#254858ff"
+            },
+            "mc_label": {
+              "color": "#f7f700ff"
+            }
+          }
+        }
+      }
     }
   },
   "states": {
     "pressed": {
       "set": {
         "root": {
-          "bg": "#ffffff33"
+          "bg": "#ffffffff"
+        },
+        "mc_face": {
+          "bg": "#284b60ff"
+        },
+        "mc_label": {
+          "color": "#f7f700ff"
+        }
+      }
+    },
+    "disabled": {
+      "set": {
+        "root": {
+          "opacity": 0.45
         }
       }
     }
