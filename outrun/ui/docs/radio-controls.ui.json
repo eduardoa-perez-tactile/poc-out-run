@@ -31,107 +31,140 @@
         "rc_previous",
         "rc_next",
         "rc_start",
-        "rc_back"
+        "rc_back",
+        "rc_hint"
       ]
     },
     "rc_previous": {
       "type": "use",
-      "doc": "driving-action",
+      "doc": "menu-choice",
       "key": "previous",
       "style": {
         "position": "anchored",
         "anchor": [
-          0,
+          0.43,
           1
         ],
         "pivot": [
-          0,
+          0.5,
           1
         ],
         "offset": [
-          24,
+          0,
           -24
         ],
-        "w": 320,
-        "h": 176
+        "w": 160,
+        "h": 104
       },
       "props": {
-        "label": "< PREV"
+        "label": "<"
       }
     },
     "rc_next": {
       "type": "use",
-      "doc": "driving-action",
+      "doc": "menu-choice",
       "key": "next",
       "style": {
         "position": "anchored",
         "anchor": [
-          1,
+          0.57,
           1
         ],
         "pivot": [
-          1,
+          0.5,
           1
         ],
         "offset": [
-          -24,
+          0,
           -24
         ],
-        "w": 320,
-        "h": 176
+        "w": 160,
+        "h": 104
       },
       "props": {
-        "label": "NEXT >"
+        "label": ">"
       }
     },
     "rc_start": {
       "type": "use",
-      "doc": "driving-action",
+      "doc": "menu-choice",
       "key": "start",
       "style": {
         "position": "anchored",
         "anchor": [
           1,
-          0
+          1
         ],
         "pivot": [
           1,
-          0
+          1
         ],
         "offset": [
-          -24,
-          24
+          -32,
+          -24
         ],
-        "w": 320,
-        "h": 176
+        "w": 360,
+        "h": 104
       },
       "props": {
-        "label": "START"
+        "label": "START RACE"
       }
     },
     "rc_back": {
       "type": "use",
-      "doc": "driving-action",
+      "doc": "menu-choice",
       "key": "back",
       "style": {
         "position": "anchored",
         "anchor": [
           0,
-          0
+          1
         ],
         "pivot": [
           0,
-          0
+          1
         ],
         "offset": [
-          24,
-          24
+          32,
+          -24
         ],
         "w": 280,
-        "h": 176
+        "h": 104
       },
       "props": {
         "label": "BACK"
+      }
+    },
+    "rc_hint": {
+      "type": "label",
+      "name": "Radio keyboard hint",
+      "text": "CLICK TO FOCUS · ARROWS / ENTER / ESC",
+      "style": {
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 30,
+        "color": "#00c594ff",
+        "textAlign": "center",
+        "shadowX": 2,
+        "shadowY": 2,
+        "shadowColor": "#000000ff",
+        "position": "anchored",
+        "anchor": [
+          0.5,
+          1
+        ],
+        "pivot": [
+          0.5,
+          1
+        ],
+        "offset": [
+          0,
+          -140
+        ],
+        "w": "90%",
+        "h": 40,
+        "bg": "#101820f5"
       }
     }
   },

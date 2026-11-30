@@ -32,18 +32,18 @@
       ],
       "style": {
         "pad": [
-          36,
-          56,
-          36,
-          56
+          44,
+          48,
+          44,
+          48
         ],
-        "w": 980,
-        "h": 640,
+        "w": 1080,
+        "h": 720,
         "dir": "column",
         "align": "center",
-        "gap": 20,
-        "bg": "#101820fa",
-        "radius": 4
+        "gap": 24,
+        "bg": "#101820f5",
+        "radius": 0
       }
     },
     "rh_result_title": {
@@ -51,13 +51,18 @@
       "name": "Label",
       "text": "Label",
       "style": {
-        "fontSize": 74,
+        "fontSize": 68,
         "fitMin": 58,
-        "weight": 800,
         "color": "#f7f700ff",
         "w": "100%",
         "h": 94,
-        "textAlign": "center"
+        "textAlign": "center",
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "shadowX": 2,
+        "shadowY": 2,
+        "shadowColor": "#000000ff"
       },
       "property": "title"
     },
@@ -66,12 +71,17 @@
       "name": "Label",
       "text": "FINAL SCORE",
       "style": {
-        "fontSize": 30,
-        "weight": 800,
-        "color": "#f763e8ff",
+        "fontSize": 32,
+        "color": "#00c594ff",
         "w": "100%",
         "h": 44,
-        "textAlign": "center"
+        "textAlign": "center",
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "shadowX": 2,
+        "shadowY": 2,
+        "shadowColor": "#000000ff"
       }
     },
     "rh_result_score": {
@@ -79,13 +89,18 @@
       "name": "Label",
       "text": "Label",
       "style": {
-        "fontSize": 66,
+        "fontSize": 64,
         "fitMin": 44,
-        "weight": 800,
         "color": "#ffffffff",
         "w": "100%",
         "h": 92,
-        "textAlign": "center"
+        "textAlign": "center",
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "shadowX": 2,
+        "shadowY": 2,
+        "shadowColor": "#000000ff"
       },
       "property": "score"
     },
@@ -94,23 +109,31 @@
       "name": "Label",
       "text": "Label",
       "style": {
-        "fontSize": 34,
+        "fontSize": 32,
         "fitMin": 28,
-        "weight": 700,
         "color": "#00c594ff",
         "w": "100%",
         "h": 56,
-        "textAlign": "center"
+        "textAlign": "center",
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "shadowX": 2,
+        "shadowY": 2,
+        "shadowColor": "#000000ff"
       },
       "property": "summary"
     },
     "rh_restart": {
       "type": "use",
-      "doc": "race-hud-action",
+      "doc": "menu-choice",
       "key": "restart",
       "style": {
         "w": "32%",
-        "h": 150
+        "h": 104
+      },
+      "props": {
+        "label": "RACE AGAIN"
       }
     },
     "rh_actions": {
@@ -124,19 +147,19 @@
       "style": {
         "pad": 0,
         "w": "100%",
-        "h": 150,
+        "h": 104,
         "dir": "row",
-        "gap": 12,
+        "gap": 20,
         "justify": "center"
       }
     },
     "rh_rankings": {
       "type": "use",
-      "doc": "rankings-action",
+      "doc": "menu-choice",
       "key": "rankings",
       "style": {
         "w": "32%",
-        "h": 150
+        "h": 104
       },
       "props": {
         "label": "RANKINGS"
@@ -144,11 +167,11 @@
     },
     "rh_home": {
       "type": "use",
-      "doc": "rankings-action",
+      "doc": "menu-choice",
       "key": "home",
       "style": {
         "w": "32%",
-        "h": 150
+        "h": 104
       },
       "props": {
         "label": "MAIN MENU"

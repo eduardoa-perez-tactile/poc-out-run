@@ -34,14 +34,20 @@ declare module '@gameengine/ui' {
      *   - `status`: text, default "SELECT A CONTROL, PRESS ENTER, THEN PRESS A KEY"
      *   - `selected`: number, default 0
      *   - `capturing`: yesno, default false
-     * Events: `bind-left`, `bind-right`, `bind-throttle`, `bind-brake`, `bind-up`, `bind-down`, `back`
+     *   - `selected0`: yesno, default true
+     *   - `selected1`: yesno, default false
+     *   - `selected2`: yesno, default false
+     *   - `selected3`: yesno, default false
+     *   - `selected4`: yesno, default false
+     *   - `selected5`: yesno, default false
+     * Events: `bind-left`, `bind-right`, `bind-throttle`, `bind-brake`, `bind-up`, `bind-down`, `back`, `defaults`
      * Code areas: none
-     * Refs: `bind-left`, `bind-right`, `bind-throttle`, `bind-brake`, `bind-up`, `bind-down`, `back`
+     * Refs: `bind-left`, `bind-right`, `bind-throttle`, `bind-brake`, `bind-up`, `bind-down`, `back`, `defaults`
      */
     'controls-help-screen': {
-      props: { left: string | { loc: string } | LocText; right: string | { loc: string } | LocText; throttle: string | { loc: string } | LocText; brake: string | { loc: string } | LocText; up: string | { loc: string } | LocText; down: string | { loc: string } | LocText; status: string | { loc: string } | LocText; selected: number; capturing: boolean };
+      props: { left: string | { loc: string } | LocText; right: string | { loc: string } | LocText; throttle: string | { loc: string } | LocText; brake: string | { loc: string } | LocText; up: string | { loc: string } | LocText; down: string | { loc: string } | LocText; status: string | { loc: string } | LocText; selected: number; capturing: boolean; selected0: boolean; selected1: boolean; selected2: boolean; selected3: boolean; selected4: boolean; selected5: boolean };
       areas: never;
-      refs: 'bind-left' | 'bind-right' | 'bind-throttle' | 'bind-brake' | 'bind-up' | 'bind-down' | 'back';
+      refs: 'bind-left' | 'bind-right' | 'bind-throttle' | 'bind-brake' | 'bind-up' | 'bind-down' | 'back' | 'defaults';
     };
     /**
      * Driving action: a widget, button (ui/docs/driving-action.ui.json)
@@ -120,12 +126,13 @@ declare module '@gameengine/ui' {
      *
      * Properties:
      *   - `label`: text, default "CHOOSE"
+     *   - `selected`: yesno, default false
      * Events: `<id>`
      * Code areas: none
      * Refs: none
      */
     'menu-choice': {
-      props: { label: string | { loc: string } | LocText };
+      props: { label: string | { loc: string } | LocText; selected: boolean };
       areas: never;
       refs: never;
     };
@@ -162,12 +169,16 @@ declare module '@gameengine/ui' {
      *   - `detailLabel`: text, default ""
      *   - `availabilityLabel`: text, default ""
      *   - `selectedRow`: number, default 0
+     *   - `primarySelected`: yesno, default true
+     *   - `secondarySelected`: yesno, default false
+     *   - `tertiarySelected`: yesno, default false
+     *   - `showHomeLinks`: yesno, default true
      * Events: `primary`, `secondary`, `tertiary`, `back`, `accept`, `previous`, `next`, `rankings`, `help`
      * Code areas: none
      * Refs: `primary`, `secondary`, `tertiary`, `back`, `accept`, `previous`, `next`, `rankings`, `help`
      */
     'pre-race-controls': {
-      props: { screen: 'home' | 'options' | 'mode' | 'gears' | 'car'; heading: string | { loc: string } | LocText; primaryLabel: string | { loc: string } | LocText; secondaryLabel: string | { loc: string } | LocText; detailLabel: string | { loc: string } | LocText; availabilityLabel: string | { loc: string } | LocText; selectedRow: number };
+      props: { screen: 'home' | 'options' | 'mode' | 'gears' | 'car'; heading: string | { loc: string } | LocText; primaryLabel: string | { loc: string } | LocText; secondaryLabel: string | { loc: string } | LocText; detailLabel: string | { loc: string } | LocText; availabilityLabel: string | { loc: string } | LocText; selectedRow: number; primarySelected: boolean; secondarySelected: boolean; tertiarySelected: boolean; showHomeLinks: boolean };
       areas: never;
       refs: 'primary' | 'secondary' | 'tertiary' | 'back' | 'accept' | 'previous' | 'next' | 'rankings' | 'help';
     };

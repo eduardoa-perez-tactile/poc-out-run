@@ -35,9 +35,9 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 50,
+        "fontSize": 44,
         "fitMin": 32,
-        "color": "#b482d3ff",
+        "color": "#f7f700ff",
         "shadowX": 2,
         "shadowY": 2,
         "shadowColor": "#000000ff",
@@ -55,9 +55,9 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 50,
+        "fontSize": 44,
         "fitMin": 32,
-        "color": "#92c2baff",
+        "color": "#ffffffff",
         "shadowX": 2,
         "shadowY": 2,
         "shadowColor": "#000000ff",
@@ -75,9 +75,9 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 50,
+        "fontSize": 44,
         "fitMin": 32,
-        "color": "#92c2baff",
+        "color": "#ffffffff",
         "shadowX": 2,
         "shadowY": 2,
         "shadowColor": "#000000ff",
@@ -95,9 +95,9 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 50,
+        "fontSize": 44,
         "fitMin": 32,
-        "color": "#92c2baff",
+        "color": "#ffffffff",
         "shadowX": 2,
         "shadowY": 2,
         "shadowColor": "#000000ff",
