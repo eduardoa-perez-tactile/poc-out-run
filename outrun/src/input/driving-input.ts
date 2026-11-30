@@ -1,5 +1,5 @@
 import { defineSystem, write, read, query, math, KeyEvent, Keys } from '@gameengine/runtime';
-import { DrivingState, DrivingInput, DrivingBindings, DrivingControlChanged, DrivingControlsCancelled, DrivingResetRequested, DrivingPauseRequested, TerrainDriver, RaceOwner, RaceState } from '../schema.gen.ts';
+import { DrivingState, DrivingInput, DrivingBindings, PendingDrivingKeyboard, DrivingControlChanged, DrivingControlsCancelled, DrivingResetRequested, DrivingPauseRequested, TerrainDriver, RouteDriver, RouteResetRequested, RaceRestartRequested, RaceOwner, RaceState } from '../schema.gen.ts';
 
 import {resolveBindings} from '../content/keyboard-bindings.ts';
 import {loadMap01} from '../content/biome.ts';
@@ -8,16 +8,28 @@ export const TouchShift={Down:4,Up:5} as const;
 
 export const CaptureDrivingInput = defineSystem({
   name: 'CaptureDrivingInput',
-  queries:{sourceDrivers:query(read(TerrainDriver)),raceOwners:query(read(RaceOwner))},
-  events: [KeyEvent, DrivingControlChanged, DrivingControlsCancelled, DrivingResetRequested, DrivingPauseRequested],
-  resources: [write(DrivingState), write(DrivingInput), read(RaceState), read(DrivingBindings)],
-  run(ctx,{sourceDrivers,raceOwners}) {
+  queries:{sourceDrivers:query(read(TerrainDriver)),raceOwners:query(read(RaceOwner)),routes:query(read(RouteDriver))},
+  events: [KeyEvent, DrivingControlChanged, DrivingControlsCancelled, DrivingResetRequested, DrivingPauseRequested, RouteResetRequested, RaceRestartRequested],
+  resources: [write(DrivingState), write(DrivingInput), write(PendingDrivingKeyboard), read(RaceState), read(DrivingBindings)],
+  run(ctx,{sourceDrivers,raceOwners,routes}) {
     const state = ctx.resource(DrivingState);
-    if (!state.active[0]) return;
     const held = ctx.resource(DrivingInput);
+    const pending = ctx.resource(PendingDrivingKeyboard);
     const bindings=resolveBindings(ctx.get(DrivingBindings));
     const race = ctx.resource(RaceState);
     const countdown = raceOwners.count===1 && race.initialized[0]!==0 && race.phase[0]===0;
+    // The editor sends one physical keydown and suppresses repeats. Preserve a
+    // key held on the radio screen while the race scene resets DrivingInput.
+    const waiting = state.active[0]===0 || (raceOwners.count===1 && race.initialized[0]===0) ||
+      (countdown && pending.keyboard[0]!==0);
+    let pendingKeys = waiting ? pending.keyboard[0]! : 0;
+    if(waiting)for(const key of ctx.events.read(KeyEvent)){
+      const control=key.code===bindings.throttle?0:key.code===bindings.brake?1:key.code===bindings.left?2:key.code===bindings.right?3:-1;
+      if(control>=0){const bit=1<<control;pendingKeys=key.down?pendingKeys|bit:pendingKeys&~bit;}
+    }
+    if(ctx.events.count(DrivingControlsCancelled)>0 || ctx.events.count(DrivingResetRequested)>0 || ctx.events.count(DrivingPauseRequested)>0 || ctx.events.count(RouteResetRequested)>0 || ctx.events.count(RaceRestartRequested)>0)pendingKeys=0;
+    if(pendingKeys!==pending.keyboard[0])ctx.setField(PendingDrivingKeyboard,'keyboard',pendingKeys);
+    if(!state.active[0])return;
     const acceptsControls = () => state.playing[0]!==0 || countdown;
     const setPaused = (paused: boolean) => {
       ctx.setField(DrivingState, 'playing', !paused);
@@ -42,6 +54,10 @@ export const CaptureDrivingInput = defineSystem({
         distance, previousDistance: distance, lateral, previousLateral: lateral, playing: true,
       });
       ctx.set(DrivingInput, { keyboard: 0, ui: 0, shiftUp: false, shiftDown: false, upHeld: false, downHeld: false, pauseHeld: false, modeHeld: false });
+    }
+    if(countdown && pendingKeys!==0 && routes.count===1 && routes.chunks().some(chunk=>chunk.length>0 && chunk.col(RouteDriver).initialized[0]!==0)){
+      ctx.setField(DrivingInput,'keyboard',held.keyboard[0]!|pendingKeys);
+      ctx.setField(PendingDrivingKeyboard,'keyboard',0);
     }
     for (const key of ctx.events.read(KeyEvent)) {
       if (key.code === Keys.Space) {
