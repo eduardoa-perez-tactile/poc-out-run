@@ -24,26 +24,16 @@
       "type": "element",
       "name": "Element",
       "children": [
-        "rh_result_title",
-        "rh_result_score_title",
-        "rh_result_score",
-        "rh_result_summary",
-        "rh_actions",
-        "rh_result_keyboard"
+        "rh_result_face"
       ],
       "style": {
-        "pad": [
-          44,
-          48,
-          44,
-          48
-        ],
+        "pad": 3,
         "w": 1080,
         "h": 790,
         "dir": "column",
         "align": "center",
-        "gap": 24,
-        "bg": "#101820f5",
+        "gap": 0,
+        "bg": "#f7f700ff",
         "radius": 0
       }
     },
@@ -52,11 +42,11 @@
       "name": "Label",
       "text": "Label",
       "style": {
-        "fontSize": 68,
-        "fitMin": 58,
-        "color": "#f7f700ff",
+        "fontSize": 64,
+        "fitMin": 48,
+        "color": "#ffffffff",
         "w": "100%",
-        "h": 94,
+        "h": 84,
         "textAlign": "center",
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
@@ -188,10 +178,36 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 28,
-        "fitMin": 22,
+        "fontSize": 32,
+        "fitMin": 24,
         "color": "#00c594ff",
         "textAlign": "center"
+      }
+    },
+    "rh_result_face": {
+      "type": "element",
+      "name": "Element",
+      "children": [
+        "rh_result_title",
+        "rh_result_score_title",
+        "rh_result_score",
+        "rh_result_summary",
+        "rh_actions",
+        "rh_result_keyboard"
+      ],
+      "style": {
+        "pad": [
+          44,
+          48,
+          44,
+          48
+        ],
+        "bg": "#000000ff",
+        "w": "100%",
+        "h": "100%",
+        "dir": "column",
+        "align": "center",
+        "gap": 24
       }
     }
   },

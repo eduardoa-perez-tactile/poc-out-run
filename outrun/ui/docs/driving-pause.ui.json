@@ -12,12 +12,12 @@
       "style": {
         "w": 1080,
         "h": 720,
-        "pad": 48,
-        "bg": "#101820f5",
+        "pad": 3,
+        "bg": "#f7f700ff",
         "radius": 0,
         "align": "center",
         "justify": "center",
-        "gap": 24,
+        "gap": 0,
         "position": "anchored",
         "anchor": [
           0.5,
@@ -31,11 +31,7 @@
         "dir": "column"
       },
       "children": [
-        "dp_title",
-        "dp_volume_row",
-        "dp_mute",
-        "dp_resume",
-        "dp_hint"
+        "dp_face"
       ]
     },
     "dp_title": {
@@ -43,9 +39,9 @@
       "name": "Label",
       "text": "PAUSED",
       "style": {
-        "fontSize": 68,
-        "color": "#f7f700ff",
-        "h": 88,
+        "fontSize": 64,
+        "color": "#ffffffff",
+        "h": 84,
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
@@ -135,7 +131,7 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 30,
+        "fontSize": 32,
         "color": "#00c594ff",
         "textAlign": "center",
         "shadowX": 2,
@@ -143,6 +139,32 @@
         "shadowColor": "#000000ff",
         "w": "100%",
         "h": 44
+      }
+    },
+    "dp_face": {
+      "type": "element",
+      "name": "Element",
+      "children": [
+        "dp_title",
+        "dp_volume_row",
+        "dp_mute",
+        "dp_resume",
+        "dp_hint"
+      ],
+      "style": {
+        "pad": [
+          44,
+          48,
+          44,
+          48
+        ],
+        "bg": "#000000ff",
+        "w": "100%",
+        "h": "100%",
+        "dir": "column",
+        "align": "center",
+        "justify": "center",
+        "gap": 24
       }
     }
   },

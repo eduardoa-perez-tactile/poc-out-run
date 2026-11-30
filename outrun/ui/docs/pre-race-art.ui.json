@@ -118,7 +118,7 @@
         "pad": 0,
         "w": "100%",
         "h": "100%",
-        "bg": "#000000ef"
+        "bg": "#000000ff"
       }
     },
     "pa_gear_left": {
@@ -268,7 +268,7 @@
           "set": {
             "pa_panel": {
               "hide": false,
-              "bg": "#00c594ff"
+              "bg": "#f7f700ff"
             }
           }
         },
@@ -276,7 +276,7 @@
           "set": {
             "pa_panel": {
               "hide": false,
-              "bg": "#00c594ff"
+              "bg": "#f7f700ff"
             },
             "pa_inner": {
               "bg": "#000000ff"
@@ -287,7 +287,7 @@
           "set": {
             "pa_panel": {
               "hide": false,
-              "bg": "#00c594ff"
+              "bg": "#f7f700ff"
             },
             "pa_inner": {
               "image": {

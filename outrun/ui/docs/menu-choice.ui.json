@@ -17,7 +17,7 @@
         "w": 720,
         "h": 104,
         "justify": "center",
-        "bg": "#00c594ff"
+        "bg": "#f7f700ff"
       },
       "children": [
         "mc_face"
@@ -32,7 +32,7 @@
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
         "fontSize": 44,
-        "color": "#ffffffff",
+        "color": "#5df44bff",
         "shadowX": 2,
         "shadowY": 2,
         "shadowColor": "#000000ff",
@@ -49,7 +49,7 @@
         "mc_label"
       ],
       "style": {
-        "w": "100%",
+        "w": 0,
         "h": "100%",
         "pad": [
           8,
@@ -60,7 +60,8 @@
         "dir": "row",
         "align": "center",
         "justify": "center",
-        "bg": "#142c3fff"
+        "bg": "#000000ff",
+        "grow": 1
       }
     }
   },
@@ -83,7 +84,7 @@
               "bg": "#f7f700ff"
             },
             "mc_face": {
-              "bg": "#254858ff"
+              "bg": "#182010ff"
             },
             "mc_label": {
               "color": "#f7f700ff"
@@ -100,7 +101,7 @@
           "bg": "#ffffffff"
         },
         "mc_face": {
-          "bg": "#284b60ff"
+          "bg": "#263016ff"
         },
         "mc_label": {
           "color": "#f7f700ff"

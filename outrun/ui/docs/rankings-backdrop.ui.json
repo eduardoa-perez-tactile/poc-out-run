@@ -32,7 +32,39 @@
           0
         ]
       },
-      "children": []
+      "children": [
+        "rb_border"
+      ]
+    },
+    "rb_border": {
+      "type": "element",
+      "name": "Element",
+      "children": [
+        "rb_panel"
+      ],
+      "style": {
+        "pad": 3,
+        "bg": "#f7f700ff",
+        "position": "anchored",
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "pivot": "centre",
+        "w": "94%",
+        "h": "96%"
+      }
+    },
+    "rb_panel": {
+      "type": "element",
+      "name": "Element",
+      "children": [],
+      "style": {
+        "pad": 0,
+        "bg": "#000000ff",
+        "w": "100%",
+        "h": "100%"
+      }
     }
   },
   "view": {
