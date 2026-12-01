@@ -1,0 +1,55 @@
+/** Original art is moved gently around its ground anchor; no driving state is written. */
+export interface CarFeedbackState {
+  enabled:boolean;initialized:boolean;lastStep:number;routeEpoch:number;acceptedCount:number;speed:number;
+  lean:number;lift:number;kick:number;impactTime:number;impactDir:number;
+  leftAge:number;rightAge:number;leftType:number;rightType:number;leftClock:number;rightClock:number;
+}
+export interface CarFeedbackInput {
+  step:number;routeEpoch:number;acceptedCount:number;active:boolean;paused:boolean;crashing:boolean;
+  speed:number;steering:number;braking:boolean;skidding:boolean;leftEffect:number;rightEffect:number;
+  impactDirection:number;
+}
+export const WHEEL_PUFF_SECONDS=.28;
+export const BUMP_FEEDBACK_SECONDS=.22;
+const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
+export function emptyCarFeedback():CarFeedbackState {
+  return {enabled:false,initialized:false,lastStep:0,routeEpoch:0,acceptedCount:0,speed:0,
+    lean:0,lift:0,kick:0,impactTime:0,impactDir:0,leftAge:1,rightAge:1,leftType:0,rightType:0,leftClock:0,rightClock:0};
+}
+/** More speed emits more frequently, without smoking on clean ordinary asphalt. */
+export function wheelPuffPeriod(speed:number):number{return .6-clamp(speed/200,0,1)*.34;}
+function puff(age:number,type:number,clock:number,wanted:number,dt:number,period:number,burst:boolean){
+  age=clamp(age+dt/WHEEL_PUFF_SECONDS,0,1);clock=Math.max(0,clock-dt);
+  if(age>=1)type=0;
+  if(burst||(wanted!==0&&clock===0)){age=0;type=burst?1:wanted;clock=period;}
+  return {age,type,clock};
+}
+export function advanceCarFeedback(previous:Readonly<CarFeedbackState>,input:Readonly<CarFeedbackInput>):CarFeedbackState {
+  const reset=!previous.initialized||previous.routeEpoch!==input.routeEpoch||input.step<previous.lastStep||input.acceptedCount<previous.acceptedCount;
+  const base=reset?{...emptyCarFeedback(),initialized:true,lastStep:input.step,routeEpoch:input.routeEpoch,
+    acceptedCount:input.acceptedCount,speed:input.speed}:previous;
+  const counters={initialized:true,lastStep:input.step,routeEpoch:input.routeEpoch,acceptedCount:input.acceptedCount,speed:input.speed};
+  if(!input.active||input.crashing)return {...emptyCarFeedback(),...counters};
+  // Pausing advances the observation bookmark only: no puff ageing or pose settling.
+  if(input.paused)return {...base,lastStep:input.step};
+  if(!reset&&input.step===previous.lastStep)return {...previous};
+  const dt=reset?1/60:clamp((input.step-base.lastStep)/60,0,1/15);
+  const blend=1-Math.exp(-12*dt);
+  const acceleration=reset?0:(input.speed-base.speed)/Math.max(dt,1/60);
+  const rollTarget=clamp(input.steering/Math.max(.5,input.speed/60),-1,1)*.035*clamp(input.speed/35,0,1);
+  const liftTarget=acceleration>=0?-clamp(acceleration/(100/6.5),0,1)*1.25:clamp(-acceleration/50,0,1)*1.5;
+  const bump=!reset&&input.acceptedCount>base.acceptedCount;
+  const impactTime=bump?BUMP_FEEDBACK_SECONDS:Math.max(0,base.impactTime-dt);
+  const impactDir=bump?(input.impactDirection<0?-1:1):base.impactDir;
+  const progress=1-impactTime/BUMP_FEEDBACK_SECONDS;
+  const kick=impactTime>0?impactDir*Math.sin(progress*Math.PI*3)*2.5*(1-progress):0;
+  const bounce=impactTime>0?Math.sin(progress*Math.PI)*.8:0;
+  const smoke=input.speed>12&&(input.braking||input.skidding)?1:0;
+  const wantedLeft=input.speed>2?(input.leftEffect||smoke):0,wantedRight=input.speed>2?(input.rightEffect||smoke):0;
+  const period=wheelPuffPeriod(input.speed);
+  const left=puff(base.leftAge,base.leftType,base.leftClock,wantedLeft,dt,period,bump);
+  const right=puff(base.rightAge,base.rightType,base.rightClock,wantedRight,dt,period,bump);
+  return {enabled:true,...counters,lean:base.lean+(rollTarget-base.lean)*blend,
+    lift:clamp(base.lift+(liftTarget-base.lift)*blend+bounce*dt*12,-1.5,1.5),kick,impactTime,impactDir,
+    leftAge:left.age,rightAge:right.age,leftType:left.type,rightType:right.type,leftClock:left.clock,rightClock:right.clock};
+}

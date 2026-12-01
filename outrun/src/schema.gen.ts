@@ -2983,6 +2983,118 @@ export const schemaIr = {
       "package": "OutRun"
     },
     {
+      "name": "VehicleFeedback",
+      "kind": "resource",
+      "sim": false,
+      "fields": [
+        {
+          "name": "enabled",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
+          "name": "initialized",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
+          "name": "lastStep",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "routeEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "acceptedCount",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "speed",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "lean",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "lift",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "kick",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "impactTime",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "impactDir",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "leftAge",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1,
+          "default": 1
+        },
+        {
+          "name": "rightAge",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1,
+          "default": 1
+        },
+        {
+          "name": "leftType",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "rightType",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "leftClock",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "rightClock",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        }
+      ],
+      "package": "OutRun"
+    },
+    {
       "name": "VehiclePreview",
       "kind": "resource",
       "sim": false,
@@ -5385,6 +5497,47 @@ export interface TrafficResetRequestedValue {
 }
 /** TrafficResetRequested (event, sim) */
 export const TrafficResetRequested = typeToken<TrafficResetRequestedViews, TrafficResetRequestedValue>('TrafficResetRequested', 'event', { sig: 'mapId:u32:1,population:u32:1,seedLo:u32:1,seedHi:u32:1,originZ:f32:1', read: (v: TrafficResetRequestedViews, i: number, o: Record<string, unknown>) => { o.mapId = v.mapId[i]; o.population = v.population[i]; o.seedLo = v.seedLo[i]; o.seedHi = v.seedHi[i]; o.originZ = v.originZ[i]; return o; } });
+
+export interface VehicleFeedbackViews {
+  enabled: Uint8Array;
+  initialized: Uint8Array;
+  lastStep: Uint32Array;
+  routeEpoch: Uint32Array;
+  acceptedCount: Uint32Array;
+  speed: Float32Array;
+  lean: Float32Array;
+  lift: Float32Array;
+  kick: Float32Array;
+  impactTime: Float32Array;
+  impactDir: Float32Array;
+  leftAge: Float32Array;
+  rightAge: Float32Array;
+  leftType: Uint32Array;
+  rightType: Uint32Array;
+  leftClock: Float32Array;
+  rightClock: Float32Array;
+}
+export interface VehicleFeedbackValue {
+  enabled: boolean;
+  initialized: boolean;
+  lastStep: number;
+  routeEpoch: number;
+  acceptedCount: number;
+  speed: number;
+  lean: number;
+  lift: number;
+  kick: number;
+  impactTime: number;
+  impactDir: number;
+  leftAge: number;
+  rightAge: number;
+  leftType: number;
+  rightType: number;
+  leftClock: number;
+  rightClock: number;
+}
+/** VehicleFeedback (resource, presentation-only) */
+export const VehicleFeedback = typeToken<VehicleFeedbackViews, VehicleFeedbackValue>('VehicleFeedback', 'resource', { sig: 'enabled:bool:1,initialized:bool:1,lastStep:u32:1,routeEpoch:u32:1,acceptedCount:u32:1,speed:f32:1,lean:f32:1,lift:f32:1,kick:f32:1,impactTime:f32:1,impactDir:f32:1,leftAge:f32:1,rightAge:f32:1,leftType:u32:1,rightType:u32:1,leftClock:f32:1,rightClock:f32:1', read: (v: VehicleFeedbackViews, i: number, o: Record<string, unknown>) => { o.enabled = v.enabled[i] !== 0; o.initialized = v.initialized[i] !== 0; o.lastStep = v.lastStep[i]; o.routeEpoch = v.routeEpoch[i]; o.acceptedCount = v.acceptedCount[i]; o.speed = v.speed[i]; o.lean = v.lean[i]; o.lift = v.lift[i]; o.kick = v.kick[i]; o.impactTime = v.impactTime[i]; o.impactDir = v.impactDir[i]; o.leftAge = v.leftAge[i]; o.rightAge = v.rightAge[i]; o.leftType = v.leftType[i]; o.rightType = v.rightType[i]; o.leftClock = v.leftClock[i]; o.rightClock = v.rightClock[i]; return o; } });
 
 export interface VehiclePreviewViews {
   enabled: Uint8Array;

@@ -1,5 +1,5 @@
 import { defineSystem,read,write,query,meshes,assets,MaterialOverrides } from '@gameengine/runtime';
-import { RoadProofState,VehiclePreview,VehicleVisualSlot,PreRaceSelection } from '../schema.gen.ts';
+import { RoadProofState,VehiclePreview,VehicleVisualSlot,PreRaceSelection,VehicleFeedback } from '../schema.gen.ts';
 import { PLAYER_COLORS } from '../content/vehicles/player-colors.ts';
 import { buildVehicleBuffers } from './vehicle-buffers.ts';
 import { VISUAL_FRAME_SECONDS } from '../content/vehicles/vehicle-poses.ts';
@@ -7,7 +7,7 @@ const wheelEffects:[number,number]=[0,0];
 export const VehiclePresentation=defineSystem({
   name:'VehiclePresentation',stage:'LateUpdate',
   query:query(read(VehicleVisualSlot),write(MaterialOverrides)),
-  resources:[read(RoadProofState),write(VehiclePreview),read(PreRaceSelection)],
+  resources:[read(RoadProofState),write(VehiclePreview),read(PreRaceSelection),read(VehicleFeedback)],
   run(ctx,q){
     if(ctx.step===0)return;
     const preview=ctx.resource(VehiclePreview);
@@ -50,7 +50,12 @@ export const VehiclePresentation=defineSystem({
     const pose=preview.pose[0]!;
     const placeholder=preview.placeholder[0]!==0 || assets.progress(color.group)<1;
     wheelEffects[0]=preview.leftEffect[0]!;wheelEffects[1]=preview.rightEffect[0]!;
-    const data=buildVehicleBuffers(pose,sample,preview.effect[0]!,preview.scale[0]!,placeholder,preview.useWheelEffects[0]!==0?wheelEffects:undefined,preview.hidden[0]!==0);
+    const feedback=ctx.resource(VehicleFeedback);
+    const transform=feedback.enabled[0]!==0?{
+      lean:feedback.lean[0]!,lift:feedback.lift[0]!,kick:feedback.kick[0]!,
+      leftAge:feedback.leftAge[0]!,rightAge:feedback.rightAge[0]!,leftType:feedback.leftType[0]!,rightType:feedback.rightType[0]!,
+    }:undefined;
+    const data=buildVehicleBuffers(pose,sample,preview.effect[0]!,preview.scale[0]!,placeholder,preview.useWheelEffects[0]!==0?wheelEffects:undefined,preview.hidden[0]!==0,transform);
     if(meshes.info('player-car')===null)meshes.create('player-car',data);
     else meshes.update('player-car',data);
   },
