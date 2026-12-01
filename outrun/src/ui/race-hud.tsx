@@ -3,7 +3,7 @@ import {scenes,gameengine,defineSystem,KeyEvent,Keys} from '@gameengine/runtime'
 import {routeTreeArt} from '../content/race-hud-art.ts';
 import {showRankings} from './rankings.tsx';
 import {MenuAction} from '../sim/pre-race-selection.ts';
-import {RaceState,RaceMode,DrivingState,RaceRestartRequested,PreRaceAction,NearMissCombo} from '../schema.gen.ts';
+import {RaceState,RaceMode,DrivingState,RaceRestartRequested,PreRaceAction,NearMissCombo,SlipstreamState} from '../schema.gen.ts';
 import {createRouteHudFeedback,raceHudModel,raceResultsModel,type RaceHudModel,type RaceResultsModel} from './race-hud-model.ts';
 
 let resultsKeyboardOwner:((keys:Iterable<{code:number;down:boolean}>)=>void)|null=null;
@@ -17,13 +17,16 @@ export const RaceHudView=defineView<RaceHudModel>({
     goal:{...starting,time:'42',score:'88,512,000',stage:'GOAL',notice:'GOAL!',bonus:'TIME BONUS 41.5 S',showBonus:true},
     combo:{...starting,notice:'',showNotice:false,showCombo:true,comboLabel:'COMBO x3 · 60%',comboFill:.6},
     nearMissLeft:{...starting,notice:'',showNotice:false,showCombo:true,comboLabel:'COMBO x2 · 100%',comboFill:1,showNearMiss:true,nearMissLabel:'NEAR MISS +20,000',nearLeft:true},
-    nearMissRight:{...starting,notice:'',showNotice:false,showCombo:true,comboLabel:'COMBO x5 · 90%',comboFill:.9,showNearMiss:true,nearMissLabel:'NEAR MISS +50,000',nearRight:true}},
+    nearMissRight:{...starting,notice:'',showNotice:false,showCombo:true,comboLabel:'COMBO x5 · 90%',comboFill:.9,showNearMiss:true,nearMissLabel:'NEAR MISS +50,000',nearRight:true},
+    drafting:{...starting,notice:'',showNotice:false,showCombo:true,comboLabel:'COMBO x2 · 80%',showDraft:true,slipstreamLabel:'DRAFT 67%'},
+    boosting:{...starting,notice:'',showNotice:false,speed:'363',showCombo:true,comboLabel:'COMBO x3 · 90%',showNearMiss:true,nearMissLabel:'NEAR MISS +30,000',nearLeft:true,showBoost:true,slipstreamLabel:'BOOST! · 1.5 S'}},
   render:model=><Widget id="race-hud" doc="race-hud" props={{
     routeTree:()=>model().routeTree,checkpointLap:()=>model().checkpointLap,showCheckpoint:()=>model().showCheckpoint,
     time:()=>model().time,score:()=>model().score,lap:()=>model().lap,speed:()=>model().speed,gear:()=>model().gear,stage:()=>model().stage,
     notice:()=>model().notice,bonus:()=>model().bonus,showNotice:()=>model().showNotice,showBonus:()=>model().showBonus,urgent:()=>model().urgent,
     comboLabel:()=>model().comboLabel??'COMBO x1 · 0%',showCombo:()=>model().showCombo===true,
     nearMissLabel:()=>model().nearMissLabel??'',showNearMiss:()=>model().showNearMiss===true,nearLeft:()=>model().nearLeft===true,nearRight:()=>model().nearRight===true,
+    slipstreamLabel:()=>model().slipstreamLabel??'',showDraft:()=>model().showDraft===true,showBoost:()=>model().showBoost===true,
   }}/>,
 });
 export const RaceResultsView=defineView<RaceResultsModel>({
@@ -36,7 +39,7 @@ export const RaceResultsView=defineView<RaceResultsModel>({
 export const RaceHudOverlay=defineUI({
   name:'RaceHudOverlay',
   root(){
-    const mode=useResource(RaceMode),race=useResource(RaceState),driving=useResource(DrivingState),combo=useResource(NearMissCombo);
+    const mode=useResource(RaceMode),race=useResource(RaceState),driving=useResource(DrivingState),combo=useResource(NearMissCombo),slipstream=useResource(SlipstreamState);
     let handledWin=0;
     const routeFeedback=createRouteHudFeedback();
     const home=()=>{emit(PreRaceAction,{action:MenuAction.Home,value:0});scenes.enter('scenes/pre-race.scene.json');};
@@ -62,7 +65,7 @@ export const RaceHudOverlay=defineUI({
     resultsKeyboardOwner=keyboard;
     createEffect(()=>{
       const current=race(),driver=driving(),active=current?.initialized===true&&driver?.active===true;
-      const model=active&&driver?raceHudModel(current,driver,mode()?.value??0,routeFeedback(current),combo()):null;
+      const model=active&&driver?raceHudModel(current,driver,mode()?.value??0,routeFeedback(current),combo(),slipstream()):null;
       const terminal=active&&(current.phase===6||current.phase===7),result=terminal?raceResultsModel(current,mode()?.value??0):null;
       untrack(()=>{
         if(model&&!hud)hud=views.push(RaceHudView,model);else if(!model&&hud){hud.close({immediate:true});hud=null;}
