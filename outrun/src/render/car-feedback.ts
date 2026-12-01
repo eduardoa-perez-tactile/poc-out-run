@@ -1,0 +1,31 @@
+import {defineSystem,query,read,write} from '@gameengine/runtime';
+import {VehicleFeedback,DrivingState,DrivingInput,RaceState,RaceOwner,RouteDriver,TerrainDriver,CrashDriver,ContactAccepted} from '../schema.gen.ts';
+import {RacePhase} from '../sim/race-flow-math.ts';
+import {advanceCarFeedback} from './car-feedback-math.ts';
+
+/** Observes the completed race tick. All outputs live in a sim:false resource. */
+export const CarFeedbackPresentation=defineSystem({
+  name:'CarFeedbackPresentation',stage:'LateUpdate',after:['RoutePresentation','TerrainPresentation'],before:['VehiclePresentation'],
+  query:query(read(RouteDriver),read(TerrainDriver),read(CrashDriver),read(RaceOwner)),events:[ContactAccepted],
+  resources:[write(VehicleFeedback),read(DrivingState),read(DrivingInput),read(RaceState)],
+  run(ctx,owners){
+    const previous=ctx.get(VehicleFeedback),driving=ctx.get(DrivingState),input=ctx.get(DrivingInput),race=ctx.get(RaceState);
+    const phase=race.phase===RacePhase.Paused?race.resumePhase:race.phase;
+    let active=false,epoch=race.routeEpoch,count=0,crashing=false,leftEffect=0,rightEffect=0,skidding=false,direction=-1;
+    if(owners.count===1){
+      for(const chunk of owners.chunks())for(let row=0;row<chunk.length;row++){
+        const route=chunk.get(RouteDriver,row),terrain=chunk.get(TerrainDriver,row),crash=chunk.get(CrashDriver,row);
+        active=chunk.get(RaceOwner,row).enabled&&race.initialized&&driving.active&&phase===RacePhase.Racing;
+        epoch=route.routeEpoch;count=crash.consumedAcceptedCount;
+        crashing=crash.phase!==0||terrain.recentering;
+        leftEffect=terrain.leftEffect;rightEffect=terrain.rightEffect;skidding=terrain.skidding;
+        for(const contact of ctx.events.read(ContactAccepted))if(contact.mapId===route.mapId){
+          const separation=contact.playerX-contact.otherX;if(separation!==0)direction=separation<0?-1:1;
+        }
+      }
+    }
+    ctx.set(VehicleFeedback,advanceCarFeedback(previous,{step:ctx.step,routeEpoch:epoch,acceptedCount:count,active,
+      paused:race.phase===RacePhase.Paused||!driving.playing,crashing,speed:driving.legacySpeed,steering:driving.steering,
+      braking:((input.keyboard|input.ui)&2)!==0,skidding,leftEffect,rightEffect,impactDirection:direction}));
+  },
+});
