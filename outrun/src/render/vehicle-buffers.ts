@@ -51,8 +51,8 @@ export function buildVehicleBuffers(pose:number,sample:number,effect:number,scal
     if(slot===0&&liveFeedback){
       const lean=Math.max(-.04,Math.min(.04,liveFeedback.lean));
       const c=Math.cos(lean),s=Math.sin(lean);
-      const lift=Math.max(-1.5,Math.min(1.5,liveFeedback.lift))*unit;
-      const kick=Math.max(-3,Math.min(3,liveFeedback.kick))*unit;
+      const lift=Math.max(-1.5,Math.min(3.5,liveFeedback.lift))*unit;
+      const kick=Math.max(-6,Math.min(6,liveFeedback.kick))*unit;
       // Rotate the complete source canvas rigidly about the rear-axle anchor.
       // Wheel puffs remain on the road and do not inherit body roll or lift.
       for(let n=0;n<4;n++){

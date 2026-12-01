@@ -54,7 +54,7 @@ worldTest('collision.bump route contact consumes once without recovery and prese
   expect(result.collision.acceptedCount).toBe(before.collision.acceptedCount+1);
   expect(result.crash.consumedAcceptedCount).toBe(result.collision.acceptedCount);
   expect(result.crash.phase).toBe(0);expect(result.crash.pendingStep).toBe(0);expect(result.collision.locked).toBe(false);
-  expect(result.driving.legacySpeed).toBe(minorBumpSpeed(physical.driving.legacySpeed));
+  expect(result.driving.legacySpeed).toBe(minorBumpSpeed(physical.driving.legacySpeed,result.bumpStrength));
   expect(result.driving.distance).toBe(physical.driving.distance);expect(result.driving.lateral).toBe(physical.driving.lateral);
   expect(result.driving.steering).toBe(physical.driving.steering);expect(result.driving.gear).toBe(physical.driving.gear);
   expect(result.terrain.recentering).toBe(false);

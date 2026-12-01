@@ -16,14 +16,15 @@ import {minorBumpSpeed} from './collision-response.ts';
 import {nearMissCandidates,eligibleNearMisses,type NearMissCandidate} from './near-miss-math.ts';
 import type {DrivingControls} from './driving-math.ts';
 import type {CollisionPlayerMotion} from './collision-motion.ts';
+import type {CollisionKey} from './collision-contacts.ts';
 import type {SourceBiomeId} from '../content/biome.ts';
 
 export interface RouteActorSnapshot {
   route:RouteDriverValue;coordinates:RouteTrafficCoordinatesValue;driving:DrivingStateValue;
-  terrain:TerrainDriverValue;crash:CrashDriverValue;collision:CollisionDriverValue;pool:TrafficPoolValue;boostSpeed?:number;slideDelta?:number;
+  terrain:TerrainDriverValue;crash:CrashDriverValue;collision:CollisionDriverValue;pool:TrafficPoolValue;boostSpeed?:number;slideDelta?:number;bumpDelta?:number;graceContact?:CollisionKey;
 }
 export interface RouteActorResult extends RouteActorSnapshot {
-  hit:ContactAcceptedValue|null;awards:TrafficPassCandidate[];nearMisses?:NearMissCandidate[];
+  hit:ContactAcceptedValue|null;bump?:boolean;bumpStrength?:number;awards:TrafficPassCandidate[];nearMisses?:NearMissCandidate[];
 }
 function need(value:boolean,message:string):asserts value{if(!value)throw new Error('Route transaction: '+message);}
 function gradient(value:number):RouteGradient {need(value===-1||value===0||value===1,'invalid selected gradient');return value;}
@@ -65,7 +66,7 @@ export function commitRouteActors(before:RouteActorSnapshot,controls:DrivingCont
   const rawPool=hydrateRouteTrafficPool(before.pool,before.coordinates,oldIdentity,outgoing);
   const prepared=endingMode!==null&&outgoing.id===16
     ?prepareGoalPlayerTick({...before.driving,distance:route.pendingPreviousCamera},before.terrain,before.crash,endingMode,dt,outgoing)
-    :prepareRoutePlayerTick({...before.driving,distance:route.pendingPreviousCamera},before.terrain,before.crash,controls,dt,outgoing,before.boostSpeed??0,before.slideDelta??0);
+    :prepareRoutePlayerTick({...before.driving,distance:route.pendingPreviousCamera},before.terrain,before.crash,controls,dt,outgoing,before.boostSpeed??0,before.slideDelta??0,before.bumpDelta??0);
   need(prepared.driving.distance===route.pendingOutgoingCamera&&prepared.unwrappedCamera===route.pendingRawCamera,'preparation differs from route intent');
   need(route.camera===(route.pendingHandoff?0:prepared.driving.distance),'route commit camera mismatch');
   const player={previousZ:route.pendingPreviousCamera+702,z:prepared.unwrappedCamera+702,
@@ -83,7 +84,7 @@ export function commitRouteActors(before:RouteActorSnapshot,controls:DrivingCont
       lr:prepared.driving.lateral,lf:prepared.driving.lateral,drift:0,
       previousGap:before.terrain.previousGap,carryApplied:false};
     outgoingMask=queryRouteCollisionContacts(controlTrace,advanced.pool,outgoing,
-      readCollisionLedger(before.collision),{mode:'sweep',locked:prepared.lockedThisTick}).eligibilityMask;
+      readCollisionLedger(before.collision),{mode:'sweep',locked:prepared.lockedThisTick,graceContact:before.graceContact}).eligibilityMask;
   }
   const physical=endingMode!==null&&outgoing.id===16
     ?finishGoalPlayerTick(prepared,destination,endingMode)
@@ -100,6 +101,7 @@ export function commitRouteActors(before:RouteActorSnapshot,controls:DrivingCont
     ...motion,handlingCap:motion.handlingCap};
   const evaluation=evaluateRouteCollisionDriver(collision,driving,trace,transferred,destination,step,{
     mode:route.pendingHandoff?'endpoint':'sweep',locked:physical.lockedThisTick,goal:route.goalEntered,
+    graceContact:before.graceContact,playerMovementSpeed:math.fround(prepared.unwrappedCamera-route.pendingPreviousCamera),
     ...(route.pendingHandoff?{contactSpeeds:advanced.pool.z.map((z,slot)=>math.fround(z-advanced.pool.previousZ[slot]!))}:{}),
     ...(route.pendingHandoff?{handoff:{routeEpoch:route.routeEpoch,oldMapId:outgoing.id,
       oldMapEpoch:route.pendingOldMapEpoch,mapEpoch:route.mapEpoch,candidates:advanced.passCandidates}}:{}),
@@ -111,7 +113,7 @@ export function commitRouteActors(before:RouteActorSnapshot,controls:DrivingCont
     if(evaluation.bump){
       // Contact/ledger still advance once, but this impact never enters recovery.
       // Keep the completed movement and current steering/gear; only momentum changes.
-      driving.legacySpeed=minorBumpSpeed(driving.legacySpeed);
+      driving.legacySpeed=minorBumpSpeed(driving.legacySpeed,evaluation.bumpStrength);
       crash={...crash,consumedAcceptedCount:evaluation.driver.acceptedCount,pendingStep:0};
     }else crash={...crash,pendingStep:step,kind:hit.kind,impactSpeed:hit.impactSpeed,handlingCap:hit.handlingCap,
       collisionDir:hit.collisionDir,curve:hit.curve};
@@ -129,7 +131,7 @@ export function commitRouteActors(before:RouteActorSnapshot,controls:DrivingCont
   let amount=0;for(const award of final.awards)amount+=award.points;
   const latched=publishRoutePassAwards({...route,gradient:gradient(route.gradient)} as RouteDriverState,route.pendingOldMapEpoch,amount,step);
   return {route:{...route,...latched,pending:false},...packed,driving,terrain:physical.driver,crash,
-    collision:evaluation.driver,hit:evaluation.hit,awards:final.awards,nearMisses};
+    collision:evaluation.driver,hit:evaluation.hit,bump:evaluation.bump,bumpStrength:evaluation.bumpStrength,awards:final.awards,nearMisses};
 }
 function identityDomain(identity:{routeEpoch:number;mapEpoch:number}){
   return {kind:'source-route' as const,routeEpoch:identity.routeEpoch,mapEpoch:identity.mapEpoch};
