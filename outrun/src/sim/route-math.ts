@@ -82,13 +82,15 @@ export function resetRouteDriver(previous:RouteDriverState,request:RouteReset,co
 }
 /** Source int assignment: FLOAT addition/subtraction rounds before truncation. */
 export interface RouteCameraAssignment {camera:number;assignedCamera:number}
-export function sourceRouteCameraAssignment(position:number,speed:number,trafficCrash:boolean,totalCount:number):RouteCameraAssignment {
+export function sourceRouteCameraAssignment(position:number,speed:number,trafficCrash:boolean,totalCount:number,boostSpeed=0):RouteCameraAssignment {
   integer(position,'camera');need(position>=0,'negative camera');
   need(Number.isFinite(speed)&&speed>=0&&speed<=200,'invalid player speed');
+  need(Number.isFinite(boostSpeed)&&boostSpeed>=0&&boostSpeed<=20&&!(!speed&&boostSpeed),'invalid boost speed');
+  need(!trafficCrash||boostSpeed===0,'recovery cannot boost');
   const length=integer(totalCount*150,'track length');need(length>0,'empty track');
   let next=position;
   if(speed>0){
-    next=integer(Math.trunc(trafficCrash?q(q(position)-q(q(speed)*q(.5))):q(q(position)+q(speed))),'camera assignment');
+    next=integer(Math.trunc(trafficCrash?q(q(position)-q(q(speed)*q(.5))):q(q(position)+q(q(speed)+q(boostSpeed)))),'camera assignment');
     if(trafficCrash&&next<=0)next=0;
   }
   // Equivalent to source repeated integer subtraction/addition, no raw NPC wrap.

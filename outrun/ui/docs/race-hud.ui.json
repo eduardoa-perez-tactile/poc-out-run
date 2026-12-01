@@ -25,7 +25,11 @@
         "rh_combo",
         "rh_near_miss",
         "rh_near_left",
-        "rh_near_right"
+        "rh_near_right",
+        "rh_draft",
+        "rh_boost",
+        "rh_boost_left",
+        "rh_boost_right"
       ]
     },
     "rh_top": {
@@ -655,6 +659,168 @@
         "bg": "#ffffffff",
         "attach": true
       }
+    },
+    "rh_draft": {
+      "type": "label",
+      "name": "Label",
+      "text": "DRAFT 0%",
+      "property": "slipstreamLabel",
+      "show": "showDraft",
+      "style": {
+        "position": "anchored",
+        "anchor": [
+          0.64,
+          0
+        ],
+        "pivot": [
+          0.5,
+          0
+        ],
+        "offset": [
+          0,
+          164
+        ],
+        "w": 500,
+        "h": 44,
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 32,
+        "fitMin": 28,
+        "color": "#00c594ff",
+        "textAlign": "center",
+        "shadowX": 2,
+        "shadowY": 2,
+        "shadowColor": "#000000ff"
+      }
+    },
+    "rh_boost": {
+      "type": "label",
+      "name": "Label",
+      "text": "DRAFT 0%",
+      "property": "slipstreamLabel",
+      "show": "showBoost",
+      "style": {
+        "position": "anchored",
+        "anchor": [
+          0.64,
+          0
+        ],
+        "pivot": [
+          0.5,
+          0
+        ],
+        "offset": [
+          0,
+          164
+        ],
+        "w": 500,
+        "h": 44,
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 32,
+        "fitMin": 28,
+        "color": "#f7f700ff",
+        "textAlign": "center",
+        "shadowX": 2,
+        "shadowY": 2,
+        "shadowColor": "#000000ff"
+      }
+    },
+    "rh_boost_left": {
+      "type": "element",
+      "name": "Element",
+      "children": [
+        "rh_boost_left_a",
+        "rh_boost_left_b"
+      ],
+      "style": {
+        "pad": 0,
+        "position": "anchored",
+        "anchor": [
+          0.08,
+          0.58
+        ],
+        "pivot": "centre",
+        "w": 130,
+        "h": 30,
+        "dir": "column",
+        "gap": 10,
+        "rotate": -24
+      },
+      "show": "showBoost"
+    },
+    "rh_boost_left_a": {
+      "type": "element",
+      "name": "Element",
+      "children": [],
+      "style": {
+        "pad": 0,
+        "w": "100%",
+        "h": 4,
+        "bg": "#f7f700ff",
+        "attach": true
+      }
+    },
+    "rh_boost_left_b": {
+      "type": "element",
+      "name": "Element",
+      "children": [],
+      "style": {
+        "pad": 0,
+        "w": "66%",
+        "h": 3,
+        "bg": "#ffffffff",
+        "attach": true
+      }
+    },
+    "rh_boost_right": {
+      "type": "element",
+      "name": "Element",
+      "children": [
+        "rh_boost_right_a",
+        "rh_boost_right_b"
+      ],
+      "style": {
+        "pad": 0,
+        "position": "anchored",
+        "anchor": [
+          0.92,
+          0.58
+        ],
+        "pivot": "centre",
+        "w": 130,
+        "h": 30,
+        "dir": "column",
+        "gap": 10,
+        "rotate": 24
+      },
+      "show": "showBoost"
+    },
+    "rh_boost_right_a": {
+      "type": "element",
+      "name": "Element",
+      "children": [],
+      "style": {
+        "pad": 0,
+        "w": "100%",
+        "h": 4,
+        "bg": "#f7f700ff",
+        "attach": true
+      }
+    },
+    "rh_boost_right_b": {
+      "type": "element",
+      "name": "Element",
+      "children": [],
+      "style": {
+        "pad": 0,
+        "w": "66%",
+        "h": 3,
+        "bg": "#ffffffff",
+        "attach": true
+      }
     }
   },
   "view": {
@@ -753,6 +919,18 @@
       "default": false
     },
     "nearRight": {
+      "type": "yesno",
+      "default": false
+    },
+    "slipstreamLabel": {
+      "type": "text",
+      "default": "DRAFT 0%"
+    },
+    "showDraft": {
+      "type": "yesno",
+      "default": false
+    },
+    "showBoost": {
       "type": "yesno",
       "default": false
     }
