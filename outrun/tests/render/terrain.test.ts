@@ -2,7 +2,7 @@ import {renderTest,expect,type WorldTestContext,type RenderContext} from '@gamee
 import {assets,meshes,EnterScene,RenderTime} from '@gameengine/runtime';
 import {DrivingState,DrivingResetRequested,DrivingPauseRequested,TerrainDriver,TerrainVisualState,Map01ArtPreview,VehiclePreview} from '../../src/schema.gen.ts';
 import {sourceProjectionStats} from '../../src/render/source-projection.ts';
-import {vehicleBufferStats} from '../../src/render/vehicle-buffers.ts';
+import {vehicleBufferStats,VEHICLE_QUAD_CAPACITY} from '../../src/render/vehicle-buffers.ts';
 import {FERRARI1} from '../../src/content/vehicles/ferrari1.manifest.ts';
 import {frameForPose,effectFrame} from '../../src/content/vehicles/vehicle-poses.ts';
 const SCENE={scene:'scenes/driving-terrain.scene.json',memory:'phone-low' as const};
@@ -71,7 +71,7 @@ for(const [name,lateral,left,right] of [['left wheel',-1.1,2,0],['right wheel',1
     expect(driver.leftEffect).toBe(left);expect(driver.rightEffect).toBe(right);
     expect(view.useWheelEffects).toBe(true);expect(view.leftEffect).toBe(left);expect(view.rightEffect).toBe(right);
     expect(view.hidden).toBe(false);expect(vehicleBufferStats.visible).toBe(left&&right?3:2);
-    expect(meshes.info('player-car')!.vertices).toBe(12);
+    expect(meshes.info('player-car')!.vertices).toBe(VEHICLE_QUAD_CAPACITY*4);
     render.expectScreenshot('feedback',{width:1280,height:720});
   },SCENE);
 }
@@ -90,7 +90,7 @@ renderTest('terrain.view recenter hides and restores fixed car geometry while it
   const owner=soleDriver(world);
   expect(world.get(owner,TerrainDriver).recentering).toBe(true);
   expect(world.resource(VehiclePreview).hidden).toBe(true);expect(world.resource(VehiclePreview).enabled).toBe(true);
-  expect(vehicleBufferStats.visible).toBe(0);expect(meshes.info('player-car')!.vertices).toBe(12);
+  expect(vehicleBufferStats.visible).toBe(0);expect(meshes.info('player-car')!.vertices).toBe(VEHICLE_QUAD_CAPACITY*4);
   expect(assets.stats().groups['player-ferrari1']!.status).toBe('loaded');
   render.expectScreenshot('hidden',{width:1280,height:720});
   for(let frames=0;frames<180&&world.get(owner,TerrainDriver).recentering;frames++){
@@ -98,7 +98,7 @@ renderTest('terrain.view recenter hides and restores fixed car geometry while it
   }
   expect(world.get(owner,TerrainDriver).recentering).toBe(false);
   expect(world.resource(VehiclePreview).hidden).toBe(false);expect(vehicleBufferStats.visible).toBe(1);
-  expect(meshes.info('player-car')!.vertices).toBe(12);expect(assets.stats().groups['player-ferrari1']!.status).toBe('loaded');
+  expect(meshes.info('player-car')!.vertices).toBe(VEHICLE_QUAD_CAPACITY*4);expect(assets.stats().groups['player-ferrari1']!.status).toBe('loaded');
   render.expectScreenshot('restored',{width:1280,height:720});
 },SCENE);
 renderTest('terrain.view leaving the driver preserves standalone review controls and releases driving flags',async({world,input,step,render})=>{

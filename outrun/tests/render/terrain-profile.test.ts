@@ -6,7 +6,7 @@ import {DrivingState,DrivingInput,DrivingResetRequested,DrivingPauseRequested,Te
   Map01ArtPreview,VehiclePreview} from '../../src/schema.gen.ts';
 import {sourceProjectionStats} from '../../src/render/source-projection.ts';
 import {map01ArtStats} from '../../src/render/map01-art-buffers.ts';
-import {vehicleBufferStats} from '../../src/render/vehicle-buffers.ts';
+import {vehicleBufferStats,VEHICLE_QUAD_CAPACITY} from '../../src/render/vehicle-buffers.ts';
 
 const MAP_MESHES=['map01-art-road','map01-art-props','map01-art-back','map01-art-front'];
 const OWNED_MESHES=[...MAP_MESHES,'player-car'];
@@ -66,7 +66,7 @@ renderTest('terrain.profile recorded source drive skid edge pause and recenter',
       transparent2d:frame.transparent2d,worldOccluded:frame.worldOccluded});
     const owned=OWNED_MESHES.map(name=>meshes.info(name)!);
     expect(owned.every(info=>info!==null)).toBe(true);
-    expect(owned.map(info=>info.vertices)).toEqual([7200,1024,4,4,12]);
+    expect(owned.map(info=>info.vertices)).toEqual([7200,1024,4,4,VEHICLE_QUAD_CAPACITY*4]);
     peakDraws=Math.max(peakDraws,frame.drawCalls);
     peakMapFrameBytes=Math.max(peakMapFrameBytes,map01ArtStats.frameSubmittedBytes);
     peakOwnedMeshCPUBytes=Math.max(peakOwnedMeshCPUBytes,owned.reduce((sum,info)=>sum+info.bytes,0));
@@ -111,7 +111,7 @@ renderTest('terrain.profile recorded source drive skid edge pause and recenter',
   input.emit(DrivingResetRequested,{manual:false,legacySpeed:0,distance:45000,lateral:-1.1});await step(1);
   expect(world.get(owner,TerrainDriver).recentering).toBe(true);
   expect(world.resource(VehiclePreview).hidden).toBe(true);expect(vehicleBufferStats.visible).toBe(0);
-  expect(meshes.info('player-car')!.vertices).toBe(12);chargedGroups();observeFrame('hidden');
+  expect(meshes.info('player-car')!.vertices).toBe(VEHICLE_QUAD_CAPACITY*4);chargedGroups();observeFrame('hidden');
   // -1.1 reaches within0.05 after88 nominal moves, then completes on its next
   // check. The first recorded reset step above already performed one move.
   await step(88);
@@ -119,7 +119,7 @@ renderTest('terrain.profile recorded source drive skid edge pause and recenter',
   expect(completed.recentering).toBe(false);expect(Math.abs(driving.lateral)).toBeLessThanOrEqual(.05);
   expect(driving.legacySpeed).toBe(0);expect(driving.distance).toBe(45000);
   expect(world.resource(VehiclePreview).hidden).toBe(false);expect(vehicleBufferStats.visible).toBe(1);
-  expect(meshes.info('player-car')!.vertices).toBe(12);
+  expect(meshes.info('player-car')!.vertices).toBe(VEHICLE_QUAD_CAPACITY*4);
   observeFrame('restored');const charges=chargedGroups();
   expect(peakOwnedMeshCPUBytes).toBeLessThanOrEqual(500*1024);
   console.log('Terrain combined canonical profile',{

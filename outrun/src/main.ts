@@ -9,6 +9,7 @@ export { HillProofOverlay } from './ui/hill-proof.tsx';
 export { DrivingControlsOverlay } from './ui/driving-controls.tsx';
 export { VehiclePresentation } from './render/vehicle-presentation.ts';
 export { CarFeedbackPresentation } from './render/car-feedback.ts';
+export { CollisionWarningPresentation } from './render/collision-warning.ts';
 export {AdvanceNearMissCombo} from './sim/near-miss.ts';
 export {BeginSlipstream,FinishSlipstream} from './sim/slipstream.ts';
 export {BeginCollisionBump,FinishCollisionBump} from './sim/collision-bump.ts';
