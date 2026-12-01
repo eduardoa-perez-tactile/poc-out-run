@@ -4,7 +4,7 @@ import {CrashDriver,CollisionDriver,ContactAccepted,TrafficPool,TrafficResetRequ
 import {FERRARI1} from '../../src/content/vehicles/ferrari1.manifest.ts';
 import {TRAFFIC_SOURCE} from '../../src/content/vehicles/traffic-source.manifest.ts';
 import {frameForPose} from '../../src/content/vehicles/vehicle-poses.ts';
-import {vehicleBufferStats} from '../../src/render/vehicle-buffers.ts';
+import {vehicleBufferStats,VEHICLE_QUAD_CAPACITY} from '../../src/render/vehicle-buffers.ts';
 import {trafficCompositeSamples} from '../../src/render/traffic-buffers.ts';
 
 const q=math.fround,SCENE={scene:'scenes/driving-crash.scene.json',memory:'phone-low' as const};
@@ -42,7 +42,7 @@ function resources(){
     expect(group.resident.textures).toBe(0);expect(group.resident.audio).toBe(0);
   }
   expect(s.resident.total).toBeLessThanOrEqual(s.budget.total!);
-  expect(meshes.info('player-car')!.vertices).toBe(12);expect(vehicleBufferStats.indices).toBe(18);
+  expect(meshes.info('player-car')!.vertices).toBe(VEHICLE_QUAD_CAPACITY*4);expect(vehicleBufferStats.indices).toBe(VEHICLE_QUAD_CAPACITY*6);
 }
 function sourceBody(ctx:Context,w:number,h:number){
   const stats=ctx.render.stats({width:w,height:h}),crash=ctx.world.get(owner(ctx),CrashDriver),view=ctx.world.resource(VehiclePreview);

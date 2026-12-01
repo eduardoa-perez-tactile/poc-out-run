@@ -12,6 +12,13 @@ export interface CarFeedbackInput {
 export const WHEEL_PUFF_SECONDS=.28;
 export const BUMP_FEEDBACK_SECONDS=.22;
 const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
+/** A two-tick attack followed by a short, much smaller suspension springback. */
+export function impactRecoil(progress:number):number {
+  if(progress<=0||progress>=1)return 0;
+  if(progress<.13)return progress/.13;
+  if(progress<.65){const settle=(.65-progress)/.52;return settle*settle;}
+  return -.12*Math.sin((progress-.65)/.35*Math.PI);
+}
 export function emptyCarFeedback():CarFeedbackState {
   return {enabled:false,initialized:false,lastStep:0,routeEpoch:0,acceptedCount:0,speed:0,
     lean:0,lift:0,kick:0,impactTime:0,impactDir:0,leftAge:1,rightAge:1,leftType:0,rightType:0,leftClock:0,rightClock:0};
@@ -40,22 +47,25 @@ export function advanceCarFeedback(previous:Readonly<CarFeedbackState>,input:Rea
   // Pausing advances the observation bookmark only: no puff ageing or pose settling.
   if(input.paused)return {...base,lastStep:input.step};
   if(!reset&&input.step===previous.lastStep)return {...previous};
-  const dt=reset?1/60:clamp((input.step-base.lastStep)/60,0,1/15);
+  const elapsed=reset?1/60:Math.max(0,(input.step-base.lastStep)/60);
+  // Pose smoothing limits a large observation jump, but transient lifetimes
+  // follow every elapsed simulation tick so skipped renders cannot prolong FX.
+  const dt=Math.min(elapsed,1/15);
   const blend=1-Math.exp(-12*dt);
   const acceleration=reset?0:(input.speed-base.speed)/Math.max(dt,1/60);
   const slide=clamp(input.slideSlip??0,-1,1),slideIntensity=Math.abs(slide);
   const rollTarget=clamp(clamp(input.steering/Math.max(.5,input.speed/60),-1,1)*.035*clamp(input.speed/35,0,1)-slide*.012,-.04,.04);
   const liftTarget=acceleration>=0?-clamp(acceleration/(100/6.5),0,1)*1.25:clamp(-acceleration/50,0,1)*1.5;
   const bump=!reset&&input.acceptedCount>base.acceptedCount;
-  const impactTime=bump?BUMP_FEEDBACK_SECONDS:Math.max(0,base.impactTime-dt);
+  const impactTime=bump?BUMP_FEEDBACK_SECONDS:Math.max(0,base.impactTime-elapsed);
   // Keep the accepted side and strength for the whole pulse, even if a later
   // presentation frame no longer contains the original contact event.
   const strength=clamp(input.impactStrength??1,.2,1);
   const impactDir=bump?(input.impactDirection<0?-1:1)*strength:base.impactDir;
   const progress=1-impactTime/BUMP_FEEDBACK_SECONDS;
-  // One outward deflection, not an oscillation through the obstacle. Physical
-  // separation belongs to SIM; these source-pixel offsets move the body only.
-  const kick=impactTime>0?impactDir*Math.sin(progress*Math.PI)*6*(1-progress*.4):0;
+  // Physical separation belongs to SIM. This fast, rigid-body recoil reaches
+  // its peak immediately, then has one small suspension springback.
+  const kick=impactTime>0?impactDir*impactRecoil(progress)*6:0;
   const bounce=impactTime>0?Math.sin(progress*Math.PI)*2*Math.abs(impactDir):0;
   const previousHop=base.impactTime>0?Math.sin((1-base.impactTime/BUMP_FEEDBACK_SECONDS)*Math.PI)*2*Math.abs(base.impactDir):0;
   const suspension=base.lift-previousHop;
@@ -64,8 +74,8 @@ export function advanceCarFeedback(previous:Readonly<CarFeedbackState>,input:Rea
   // Still the same two source puff slots; a slide only shortens their cadence.
   const period=wheelPuffPeriod(input.speed)*(1-slideIntensity*.25);
   // A light scrape puffs the struck wheel; firmer contact puffs both wheels.
-  const left=puff(base.leftAge,base.leftType,base.leftClock,wantedLeft,dt,period,bump&&(strength>=.5||impactDir>0));
-  const right=puff(base.rightAge,base.rightType,base.rightClock,wantedRight,dt,period,bump&&(strength>=.5||impactDir<0));
+  const left=puff(base.leftAge,base.leftType,base.leftClock,wantedLeft,elapsed,period,bump&&(strength>=.5||impactDir>0));
+  const right=puff(base.rightAge,base.rightType,base.rightClock,wantedRight,elapsed,period,bump&&(strength>=.5||impactDir<0));
   return {enabled:true,...counters,lean:base.lean+(rollTarget-base.lean)*blend,
     lift:clamp(suspension+(liftTarget-suspension)*blend+bounce,-1.5,3.5),kick,impactTime,impactDir,
     leftAge:left.age,rightAge:right.age,leftType:left.type,rightType:right.type,leftClock:left.clock,rightClock:right.clock};

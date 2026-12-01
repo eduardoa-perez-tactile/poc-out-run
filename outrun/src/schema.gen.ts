@@ -184,6 +184,80 @@ export const schemaIr = {
       "package": "OutRun"
     },
     {
+      "name": "CollisionWarningState",
+      "kind": "resource",
+      "sim": false,
+      "fields": [
+        {
+          "name": "active",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
+          "name": "level",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "slot",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "generation",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "seconds",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "left",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "right",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "bottom",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "top",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "raceEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "mapEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        }
+      ],
+      "package": "OutRun"
+    },
+    {
       "name": "CollisionDriver",
       "kind": "component",
       "sim": true,
@@ -4826,6 +4900,35 @@ export interface CollisionBumpStateValue {
 }
 /** CollisionBumpState (resource, sim) */
 export const CollisionBumpState = typeToken<CollisionBumpStateViews, CollisionBumpStateValue>('CollisionBumpState', 'resource', { sig: 'initialized:bool:1,raceEpoch:u32:1,mapEpoch:u32:1,lastStep:u32:1,impactCount:u32:1,ticks:u32:1,delta:f32:1,direction:f32:1,strength:f32:1,graceTicks:u32:1,heavy:bool:1,contactKind:u32:1,contactMapId:u32:1,contactId:u32:1,contactEpoch:u32:1,contactGeneration:u32:1', read: (v: CollisionBumpStateViews, i: number, o: Record<string, unknown>) => { o.initialized = v.initialized[i] !== 0; o.raceEpoch = v.raceEpoch[i]; o.mapEpoch = v.mapEpoch[i]; o.lastStep = v.lastStep[i]; o.impactCount = v.impactCount[i]; o.ticks = v.ticks[i]; o.delta = v.delta[i]; o.direction = v.direction[i]; o.strength = v.strength[i]; o.graceTicks = v.graceTicks[i]; o.heavy = v.heavy[i] !== 0; o.contactKind = v.contactKind[i]; o.contactMapId = v.contactMapId[i]; o.contactId = v.contactId[i]; o.contactEpoch = v.contactEpoch[i]; o.contactGeneration = v.contactGeneration[i]; return o; } });
+
+export interface CollisionWarningStateViews {
+  active: Uint8Array;
+  level: Uint32Array;
+  slot: Uint32Array;
+  generation: Uint32Array;
+  seconds: Float32Array;
+  left: Float32Array;
+  right: Float32Array;
+  bottom: Float32Array;
+  top: Float32Array;
+  raceEpoch: Uint32Array;
+  mapEpoch: Uint32Array;
+}
+export interface CollisionWarningStateValue {
+  active: boolean;
+  level: number;
+  slot: number;
+  generation: number;
+  seconds: number;
+  left: number;
+  right: number;
+  bottom: number;
+  top: number;
+  raceEpoch: number;
+  mapEpoch: number;
+}
+/** CollisionWarningState (resource, presentation-only) */
+export const CollisionWarningState = typeToken<CollisionWarningStateViews, CollisionWarningStateValue>('CollisionWarningState', 'resource', { sig: 'active:bool:1,level:u32:1,slot:u32:1,generation:u32:1,seconds:f32:1,left:f32:1,right:f32:1,bottom:f32:1,top:f32:1,raceEpoch:u32:1,mapEpoch:u32:1', read: (v: CollisionWarningStateViews, i: number, o: Record<string, unknown>) => { o.active = v.active[i] !== 0; o.level = v.level[i]; o.slot = v.slot[i]; o.generation = v.generation[i]; o.seconds = v.seconds[i]; o.left = v.left[i]; o.right = v.right[i]; o.bottom = v.bottom[i]; o.top = v.top[i]; o.raceEpoch = v.raceEpoch[i]; o.mapEpoch = v.mapEpoch[i]; return o; } });
 
 export interface CollisionDriverViews {
   mapId: Uint32Array;

@@ -24,11 +24,11 @@ export function collisionBumpStrength(playerSpeed:number,trafficSpeed=0):number 
   return q(Math.max(.35,Math.min(.9,q(.35+q(Math.max(0,q(playerSpeed-trafficSpeed))/350)))));
 }
 
-/** Heavy traffic impacts shed momentum, without stopping or locking controls. */
+/** Heavy traffic impacts shed35–45% of incoming momentum, without locking controls. */
 export function heavyImpactStrength(playerSpeed:number,trafficSpeed=0):number {
   return q(Math.max(.85,Math.min(1,q(.8+q(Math.max(0,q(playerSpeed-trafficSpeed))/500)))));
 }
 export function heavyImpactSpeed(speed:number,strength=1,incomingSpeed=speed):number {
-  const severity=q(Math.max(0,Math.min(1,q(q(strength-.8)/.2))));
-  return q(Math.max(0,Math.min(speed,q(incomingSpeed*q(.8-q(.1*severity))))));
+  const severity=q(Math.max(0,Math.min(1,q(q(strength-.85)/.15))));
+  return q(Math.max(0,Math.min(speed,q(incomingSpeed*q(.65-q(.1*severity))))));
 }

@@ -1,5 +1,5 @@
 import {worldTest,expect} from '@gameengine/test';
-import {buildVehicleBuffers,vehicleBufferStats,type VehicleFeedbackTransform} from '../../src/render/vehicle-buffers.ts';
+import {buildVehicleBuffers,vehicleBufferStats,VEHICLE_QUAD_CAPACITY,type VehicleFeedbackTransform} from '../../src/render/vehicle-buffers.ts';
 import {FERRARI1} from '../../src/content/vehicles/ferrari1.manifest.ts';
 import {effectFrame,VISUAL_POOL_CAPACITY} from '../../src/content/vehicles/vehicle-poses.ts';
 
@@ -21,7 +21,7 @@ worldTest('car.feedback.buffers body roll stays rigid and leaves wheel puffs gro
 worldTest('car.feedback.buffers puffs use original wheel frames and the fixed three slots',()=>{
   const before=JSON.stringify(FERRARI1.effects),b=capture(0,false,false,neutral);
   expect(VISUAL_POOL_CAPACITY).toBe(3);expect(vehicleBufferStats.visible).toBe(3);
-  expect(b.positions.length).toBe(36);expect(b.indices.length).toBe(18);
+  expect(b.positions.length).toBe(VEHICLE_QUAD_CAPACITY*12);expect(b.indices.length).toBe(VEHICLE_QUAD_CAPACITY*6);
   const smoke=FERRARI1.effects[effectFrame(1,1)!-1]!,snow=FERRARI1.effects[effectFrame(4,3)!-1]!;
   expect(b.uvs[8]).toBe(Math.fround(smoke.atlasRectPx[0]/1024));
   expect(b.uvs[16]).toBe(Math.fround(snow.atlasRectPx[0]/1024));

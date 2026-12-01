@@ -19,9 +19,12 @@ worldTest('collision.impact heavy traffic loses bounded momentum while light cli
   expect(isMinorCollision({...central,kind:'roadside'},200)).toBe(false);
   expect(isMinorCollision({...central,witness:{...central.witness,b:{x:-384,z:45900}}},200,100)).toBe(true);
   const severity=heavyImpactStrength(200,100),speed=heavyImpactSpeed(200,severity);
-  expect(speed>=140&&speed<=160).toBe(true);expect(speed<minorBumpSpeed(200,.65)).toBe(true);
-  expect(heavyImpactSpeed(200,heavyImpactStrength(220,0),220)>=154).toBe(true);
-  expect(heavyImpactSpeed(200,.85,220)<=200).toBe(true);
+  expect(speed>=110&&speed<=130).toBe(true);expect(speed<minorBumpSpeed(200,.65)).toBe(true);
+  for(const strength of [.85,.9,1]){
+    const boosted=heavyImpactSpeed(200,strength,220);
+    expect(boosted+1e-5>=220*.55&&boosted<=220*.65+1e-5).toBe(true);
+  }
+  expect(heavyImpactSpeed(100,.85,220)).toBe(100);
 });
 worldTest('collision.impact NPC deflection is swept bounded paused and isolated from replacement lifetimes',()=>{
   const pool={...createEmptyTrafficPool(),initialized:true,epoch:1};
@@ -65,7 +68,8 @@ worldTest('collision.impact actual race heavy contact retains steering and both 
   world.insert(owner,TrafficPool,packed.pool);world.insert(owner,RouteTrafficCoordinates,packed.coordinates);
   await step(1);
   const bump=world.resource(CollisionBumpState),hitPool=world.get(owner,TrafficPool),driving=world.resource(DrivingState);
-  expect(bump.heavy).toBe(true);expect(bump.graceTicks).toBe(36);expect(driving.legacySpeed>=140).toBe(true);
+  expect(bump.heavy).toBe(true);expect(bump.graceTicks).toBe(18);
+  expect(driving.legacySpeed>=110&&driving.legacySpeed<=130).toBe(true);
   expect([world.get(owner,CrashDriver).phase,world.get(owner,CrashDriver).pendingStep]).toEqual([0,0]);
   expect(hitPool.impactTicks[0]).toBe(18);expect(hitPool.speed[0]!<100).toBe(true);
   expect(hitPool.offset[0]).toBe(0);expect(hitPool.previousOffset[0]).toBe(0);
