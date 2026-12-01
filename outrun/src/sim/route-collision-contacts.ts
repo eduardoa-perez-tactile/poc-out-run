@@ -7,7 +7,7 @@ import {visitCollisionRoadside,collisionContactEarlier,pruneCollisionLedger,armC
 import {readCollisionLedger,writeCollisionLedger,type CollisionEvaluation} from './collision-state.ts';
 import {sweptRouteContact,routeCollisionPose} from './route-collision-motion.ts';
 import {sampleRouteZ} from './route-space.ts';
-import {isMinorCollision} from './collision-response.ts';
+import {isMinorCollision,collisionBumpStrength} from './collision-response.ts';
 import type {TrafficPassCandidate} from './traffic-math.ts';
 
 const q=math.fround;
@@ -20,6 +20,8 @@ export interface RouteCollisionOptions {
   readonly handoff?:RouteCollisionHandoff;readonly lifecycle?:boolean;
   /** Accepted old-life movement survives endpoint history synchronization on handoff. */
   readonly contactSpeeds?:readonly number[];
+  readonly playerMovementSpeed?:number;
+  readonly graceContact?:CollisionKey;
 }
 function need(value:boolean,message:string):asserts value {if(!value)throw new Error('Route contacts: '+message);}
 function u32(value:number):boolean{return Number.isInteger(value)&&value>=0&&value<=0xffffffff;}
@@ -95,14 +97,20 @@ export function queryRouteCollisionContacts(rawPlayer:CollisionPlayerMotion,pool
   need(overlaps.length<=COLLISION_MAX_START_OVERLAPS,'physical start-overlap bound exceeded');
   const pruned=pruneCollisionLedger(ledger,overlaps);
   if(options.locked||player.barrier)return {contact:null,ledger:pruned,eligibilityMask:0};
-  let contact:CollisionContact|null=null;
+  let contact:CollisionContact|null=null,graceMask=0xffffffff;
+  const grace=options.graceContact;
+  // A bumped lifetime cannot become a clean pass after the bounce separates it.
+  if(grace?.kind==='traffic'&&grace.mapId===pool.mapId&&grace.epoch===pool.epoch&&
+    Number.isInteger(grace.id)&&grace.id>=0&&grace.id<pool.population&&pool.generation[grace.id]===grace.generation)
+    graceMask=(graceMask&~(1<<grace.id))>>>0;
   const test=(key:CollisionKey,slot:number,motion:CollisionStaticMotion|CollisionTrafficMotion,hull:CollisionHull)=>{
     if(pruned.some(old=>same(old,key)))return;
     const witness=sweptRouteContact(player,PLAYER_COLLIDER,motion,hull,data);if(!witness)return;
+    if(options.graceContact&&same(options.graceContact,key))return;
     const candidate:CollisionContact={...key,slot,witness};if(collisionContactEarlier(candidate,contact))contact=candidate;
   };
   roadside(data,player,test);traffic(pool,test);
-  let mask=0xffffffff;
+  let mask=graceMask;
   // Shared source ordering: roadside wins; nonhandoff contact denies whole tick.
   if(contact){
     const hit=contact as CollisionContact;
@@ -137,6 +145,9 @@ export function evaluateRouteCollisionDriver(previous:CollisionDriverValue,drivi
   const hit:ContactAcceptedValue={kind:contact.kind==='roadside'?1:2,mapId:data.id,id:contact.id,epoch:contact.epoch,
     generation:contact.generation,slot:contact.slot,toi:contact.witness.toi,stage:STAGES[contact.witness.stage],
     playerX:contact.witness.a.x,playerZ:contact.witness.a.z,otherX:contact.witness.b.x,otherZ:contact.witness.b.z,
-    impactSpeed:driving.legacySpeed,handlingCap:driver.handlingCap,collisionDir:driving.lateral,curve};
-  return {driver,eligibilityMask:result.eligibilityMask,hit,bump:isMinorCollision(contact,driving.legacySpeed,options.contactSpeeds?.[contact.slot]??q(pool.z[contact.slot]!-pool.previousZ[contact.slot]!))};
+    impactSpeed:driving.legacySpeed,handlingCap:driver.handlingCap,collisionDir:q(q(contact.witness.b.x-contact.witness.a.x)/1600),curve};
+  const playerSpeed=options.playerMovementSpeed??(options.mode==='endpoint'?driving.legacySpeed:q(player.z1-player.z0));
+  const trafficSpeed=contact.kind==='traffic'?(options.contactSpeeds?.[contact.slot]??q(pool.z[contact.slot]!-pool.previousZ[contact.slot]!)):0;
+  return {driver,eligibilityMask:result.eligibilityMask,hit,bump:isMinorCollision(contact,playerSpeed,trafficSpeed),
+    bumpStrength:collisionBumpStrength(playerSpeed,trafficSpeed)};
 }
