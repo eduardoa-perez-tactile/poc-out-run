@@ -7,7 +7,7 @@ export interface CarFeedbackState {
 export interface CarFeedbackInput {
   step:number;routeEpoch:number;acceptedCount:number;active:boolean;paused:boolean;crashing:boolean;
   speed:number;steering:number;braking:boolean;skidding:boolean;leftEffect:number;rightEffect:number;
-  impactDirection:number;slideSlip?:number;
+  impactDirection:number;impactStrength?:number;slideSlip?:number;
 }
 export const WHEEL_PUFF_SECONDS=.28;
 export const BUMP_FEEDBACK_SECONDS=.22;
@@ -48,17 +48,25 @@ export function advanceCarFeedback(previous:Readonly<CarFeedbackState>,input:Rea
   const liftTarget=acceleration>=0?-clamp(acceleration/(100/6.5),0,1)*1.25:clamp(-acceleration/50,0,1)*1.5;
   const bump=!reset&&input.acceptedCount>base.acceptedCount;
   const impactTime=bump?BUMP_FEEDBACK_SECONDS:Math.max(0,base.impactTime-dt);
-  const impactDir=bump?(input.impactDirection<0?-1:1):base.impactDir;
+  // Keep the accepted side and strength for the whole pulse, even if a later
+  // presentation frame no longer contains the original contact event.
+  const strength=clamp(input.impactStrength??1,.2,1);
+  const impactDir=bump?(input.impactDirection<0?-1:1)*strength:base.impactDir;
   const progress=1-impactTime/BUMP_FEEDBACK_SECONDS;
-  const kick=impactTime>0?impactDir*Math.sin(progress*Math.PI*3)*2.5*(1-progress):0;
-  const bounce=impactTime>0?Math.sin(progress*Math.PI)*.8:0;
+  // One outward deflection, not an oscillation through the obstacle. Physical
+  // separation belongs to SIM; these source-pixel offsets move the body only.
+  const kick=impactTime>0?impactDir*Math.sin(progress*Math.PI)*6*(1-progress*.4):0;
+  const bounce=impactTime>0?Math.sin(progress*Math.PI)*2*Math.abs(impactDir):0;
+  const previousHop=base.impactTime>0?Math.sin((1-base.impactTime/BUMP_FEEDBACK_SECONDS)*Math.PI)*2*Math.abs(base.impactDir):0;
+  const suspension=base.lift-previousHop;
   const smoke=input.speed>12&&(input.braking||input.skidding||slideIntensity>=.12)?1:0;
   const wantedLeft=input.speed>2?(input.leftEffect||smoke):0,wantedRight=input.speed>2?(input.rightEffect||smoke):0;
   // Still the same two source puff slots; a slide only shortens their cadence.
   const period=wheelPuffPeriod(input.speed)*(1-slideIntensity*.25);
-  const left=puff(base.leftAge,base.leftType,base.leftClock,wantedLeft,dt,period,bump);
-  const right=puff(base.rightAge,base.rightType,base.rightClock,wantedRight,dt,period,bump);
+  // A light scrape puffs the struck wheel; firmer contact puffs both wheels.
+  const left=puff(base.leftAge,base.leftType,base.leftClock,wantedLeft,dt,period,bump&&(strength>=.5||impactDir>0));
+  const right=puff(base.rightAge,base.rightType,base.rightClock,wantedRight,dt,period,bump&&(strength>=.5||impactDir<0));
   return {enabled:true,...counters,lean:base.lean+(rollTarget-base.lean)*blend,
-    lift:clamp(base.lift+(liftTarget-base.lift)*blend+bounce*dt*12,-1.5,1.5),kick,impactTime,impactDir,
+    lift:clamp(suspension+(liftTarget-suspension)*blend+bounce,-1.5,3.5),kick,impactTime,impactDir,
     leftAge:left.age,rightAge:right.age,leftType:left.type,rightType:right.type,leftClock:left.clock,rightClock:right.clock};
 }
