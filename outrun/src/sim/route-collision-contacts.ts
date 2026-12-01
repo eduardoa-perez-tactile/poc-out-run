@@ -7,7 +7,7 @@ import {visitCollisionRoadside,collisionContactEarlier,pruneCollisionLedger,armC
 import {readCollisionLedger,writeCollisionLedger,type CollisionEvaluation} from './collision-state.ts';
 import {sweptRouteContact,routeCollisionPose} from './route-collision-motion.ts';
 import {sampleRouteZ} from './route-space.ts';
-import {isMinorCollision,collisionBumpStrength} from './collision-response.ts';
+import {isMinorCollision,collisionBumpStrength,heavyImpactStrength} from './collision-response.ts';
 import type {TrafficPassCandidate} from './traffic-math.ts';
 
 const q=math.fround;
@@ -148,6 +148,7 @@ export function evaluateRouteCollisionDriver(previous:CollisionDriverValue,drivi
     impactSpeed:driving.legacySpeed,handlingCap:driver.handlingCap,collisionDir:q(q(contact.witness.b.x-contact.witness.a.x)/1600),curve};
   const playerSpeed=options.playerMovementSpeed??(options.mode==='endpoint'?driving.legacySpeed:q(player.z1-player.z0));
   const trafficSpeed=contact.kind==='traffic'?(options.contactSpeeds?.[contact.slot]??q(pool.z[contact.slot]!-pool.previousZ[contact.slot]!)):0;
-  return {driver,eligibilityMask:result.eligibilityMask,hit,bump:isMinorCollision(contact,playerSpeed,trafficSpeed),
-    bumpStrength:collisionBumpStrength(playerSpeed,trafficSpeed)};
+  const minor=isMinorCollision(contact,playerSpeed,trafficSpeed),heavy=contact.kind==='traffic'&&!minor;
+  return {driver,eligibilityMask:result.eligibilityMask,hit,bump:contact.kind==='traffic'||minor,heavy,playerMovementSpeed:playerSpeed,
+    bumpStrength:heavy?heavyImpactStrength(playerSpeed,trafficSpeed):collisionBumpStrength(playerSpeed,trafficSpeed)};
 }

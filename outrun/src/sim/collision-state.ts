@@ -2,12 +2,12 @@ import {math} from '@gameengine/runtime';
 import type {CollisionDriverValue,ContactAcceptedValue,DrivingStateValue,ReadonlySourceBiomeData} from '../schema.gen.ts';
 import type {TrafficStep} from './traffic-math.ts';
 import {queryCollisionContacts,type CollisionKey} from './collision-contacts.ts';
-import {isMinorCollision} from './collision-response.ts';
+import {isMinorCollision,collisionBumpStrength,heavyImpactStrength} from './collision-response.ts';
 
 const f=math.fround;
 const STAGES=Object.freeze({'continuous':0,'pre-jump':1,'post-jump':2,'final-bound':3});
 export interface CollisionEvaluation {
-  driver:CollisionDriverValue;eligibilityMask:number;hit:ContactAcceptedValue|null;bump?:boolean;bumpStrength?:number;
+  driver:CollisionDriverValue;eligibilityMask:number;hit:ContactAcceptedValue|null;bump?:boolean;bumpStrength?:number;heavy?:boolean;playerMovementSpeed?:number;
 }
 function ledger(driver:CollisionDriverValue):CollisionKey[]{
   if(driver.ledgerCount>64)throw new Error('Collision ledger exceeds its64-key capacity');
@@ -55,7 +55,9 @@ export function evaluateCollisionDriver(previous:CollisionDriverValue,driving:Dr
   const curve=contact.kind==='traffic'?0:Math.abs(playerRow.curve)>=2?f(playerRow.curve*f(.3)):playerRow.curve;
   const departed=advanced.departures?.find(old=>old.slot===contact.slot);
   const otherSpeed=departed?f(departed.z1-departed.z0):f(advanced.pool.z[contact.slot]!-advanced.pool.previousZ[contact.slot]!);
-  return {driver:next,eligibilityMask:result.eligibilityMask,bump:isMinorCollision(contact,driving.legacySpeed,otherSpeed),hit:{
+  const minor=isMinorCollision(contact,driving.legacySpeed,otherSpeed),heavy=contact.kind==='traffic'&&!minor;
+  return {driver:next,eligibilityMask:result.eligibilityMask,bump:contact.kind==='traffic'||minor,heavy,
+    bumpStrength:heavy?heavyImpactStrength(driving.legacySpeed,otherSpeed):collisionBumpStrength(driving.legacySpeed,otherSpeed),hit:{
     kind:contact.kind==='roadside'?1:2,mapId:contact.mapId,id:contact.id,epoch:contact.epoch,
     generation:contact.generation,slot:contact.slot,toi:contact.witness.toi,stage:STAGES[contact.witness.stage],
     playerX:contact.witness.a.x,playerZ:contact.witness.a.z,otherX:contact.witness.b.x,otherZ:contact.witness.b.z,

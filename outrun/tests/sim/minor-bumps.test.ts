@@ -1,7 +1,7 @@
 import {worldTest,expect,type WorldTestContext} from '@gameengine/test';
 import {math} from '@gameengine/runtime';
 import {RouteDriver,RouteTrafficCoordinates,DrivingState,TerrainDriver,CrashDriver,CollisionDriver,TrafficPool} from '../../src/schema.gen.ts';
-import {isMinorCollision,minorBumpSpeed} from '../../src/sim/collision-response.ts';
+import {isMinorCollision,minorBumpSpeed,heavyImpactSpeed} from '../../src/sim/collision-response.ts';
 import {PLAYER_COLLIDER,collisionTrafficHull} from '../../src/sim/collision-metadata.ts';
 import type {CollisionContact} from '../../src/sim/collision-contacts.ts';
 import {originalRouteSources} from '../../src/content/route-boot.ts';
@@ -67,15 +67,15 @@ worldTest('collision.bump route contact consumes once without recovery and prese
   expect(again.hit).toBe(null);expect(again.collision.acceptedCount).toBe(result.collision.acceptedCount);
   expect(again.crash.phase).toBe(0);expect(again.driving.legacySpeed>result.driving.legacySpeed).toBe(true);
 },{scene:'scenes/original-route-sim.scene.json'});
-worldTest('collision.bump route sideswipe stays playable but fast central traffic still latches a crash',async ctx=>{
+worldTest('collision.bump route sideswipe and heavy central traffic both remain playable',async ctx=>{
   const width=q(PLAYER_COLLIDER.halfWidth+collisionTrafficHull(1).halfWidth);
   const side=await fixture(ctx,200,100,q(width*q(.85)));
   expect(side.result.hit?.kind).toBe(2);expect(side.result.crash.phase).toBe(0);
   expect(side.result.crash.consumedAcceptedCount).toBe(side.result.collision.acceptedCount);
   const hard=await fixture(ctx,200,100);
-  expect(hard.result.hit?.kind).toBe(2);expect(hard.result.crash.pendingStep).toBe(hard.step);
-  expect(hard.result.driving.legacySpeed).toBe(hard.physical.driving.legacySpeed);
-  expect(hasNewCrashImpact(hard.result.crash,hard.result.collision.acceptedCount,hard.step,1,false,true)).toBe(true);
+  expect(hard.result.hit?.kind).toBe(2);expect(hard.result.heavy).toBe(true);expect(hard.result.crash.pendingStep).toBe(0);
+  expect(hard.result.driving.legacySpeed).toBe(heavyImpactSpeed(hard.physical.driving.legacySpeed,hard.result.bumpStrength));
+  expect(hasNewCrashImpact(hard.result.crash,hard.result.collision.acceptedCount,hard.step,1,false,true)).toBe(false);
 },{scene:'scenes/original-route-sim.scene.json'});
 
 worldTest('collision.bump biome handoff keeps old traffic speed after endpoint histories synchronize',async ctx=>{
@@ -91,5 +91,5 @@ worldTest('collision.bump biome handoff keeps old traffic speed after endpoint h
   expect(close.hit?.kind).toBe(2);expect(close.bump).toBe(true);
   speeds[0]=10;
   const hard=evaluateRouteCollisionDriver(previous,before.driving,trace,raw,data,20,{mode:'endpoint',handoff,contactSpeeds:speeds});
-  expect(hard.hit?.kind).toBe(2);expect(hard.bump).toBe(false);
+  expect(hard.hit?.kind).toBe(2);expect(hard.bump).toBe(true);expect(hard.heavy).toBe(true);
 },{scene:'scenes/original-route-sim.scene.json'});

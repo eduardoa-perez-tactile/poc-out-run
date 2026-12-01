@@ -16,7 +16,7 @@ export const TRAFFIC_LANE_LIMIT=f(.9);
 export const TRAFFIC_SPAWN_LANE_LIMIT=f(6*f(.15));
 export const TRAFFIC_AI_RATE=f(.3);
 export const TRAFFIC_EVASIVE_COOLDOWN=200;
-const ARRAY_FIELDS=['z','previousZ','offset','previousOffset','speed','target','side','ai','active','generation','passed','moving','cooldown','parked','motionTicks'] as const;
+const ARRAY_FIELDS=['z','previousZ','offset','previousOffset','speed','target','side','ai','active','generation','passed','moving','cooldown','parked','motionTicks','impactTicks','impactDelta','impactRestoreSpeed'] as const;
 export type TrafficRandom=Pick<Rng,'range'>;
 export type TrafficResetRequest=TrafficResetRequestedValue;
 export interface TrafficPlayerSample {
@@ -37,7 +37,8 @@ export function createEmptyTrafficPool():TrafficPoolValue {
   return {mapId:1,initialized:false,population:20,seedLo:305419896,seedHi:2596069104,originZ:0,aiCursor:1,epoch:0,
     z:Array(32).fill(0),previousZ:Array(32).fill(0),offset:Array(32).fill(0),previousOffset:Array(32).fill(0),
     speed:Array(32).fill(0),target:Array(32).fill(0),side:Array(32).fill(0),ai:Array(32).fill(0),active:Array(32).fill(0),
-    generation:Array(32).fill(0),passed:Array(32).fill(0),moving:Array(32).fill(0),cooldown:Array(32).fill(0),parked:Array(32).fill(0),motionTicks:Array(32).fill(0)};
+    generation:Array(32).fill(0),passed:Array(32).fill(0),moving:Array(32).fill(0),cooldown:Array(32).fill(0),parked:Array(32).fill(0),motionTicks:Array(32).fill(0),
+    impactTicks:Array(32).fill(0),impactDelta:Array(32).fill(0),impactRestoreSpeed:Array(32).fill(0)};
 }
 function population(value:number):void {
   if(value!==9&&value!==20&&value!==32)throw new Error(`Traffic population must be9/20/32, got ${value}`);
@@ -79,9 +80,10 @@ function maxHundreds(count:number):number {return count===9?7:count===20?9:11;}
 function park(pool:TrafficPoolValue,slot:number,z:number,limit:number,route?:TrafficRouteDomain):void {
   pool.z[slot]=route?Math.max(0,routeTrafficInteger(z)):f(Math.max(0,Math.min(limit,z)));pool.previousZ[slot]=pool.z[slot]!;
   pool.previousOffset[slot]=pool.offset[slot]!;pool.active[slot]=0;pool.speed[slot]=0;pool.parked[slot]=1;
-  pool.target[slot]=0;pool.moving[slot]=0;pool.cooldown[slot]=0;
+  pool.target[slot]=0;pool.moving[slot]=0;pool.cooldown[slot]=0;clearImpact(pool,slot);
 }
-function clearPhase(pool:TrafficPoolValue,slot:number):void {pool.target[slot]=0;pool.moving[slot]=0;pool.cooldown[slot]=0;pool.motionTicks[slot]=0;}
+function clearImpact(pool:TrafficPoolValue,slot:number):void {pool.impactTicks[slot]=0;pool.impactDelta[slot]=0;pool.impactRestoreSpeed[slot]=0;}
+function clearPhase(pool:TrafficPoolValue,slot:number):void {pool.target[slot]=0;pool.moving[slot]=0;pool.cooldown[slot]=0;pool.motionTicks[slot]=0;clearImpact(pool,slot);}
 
 export function resetTrafficPool(previous:TrafficPoolValue,request:TrafficResetRequest,_player:TrafficPlayerSample,data:ReadonlySourceBiomeData,rng:TrafficRandom,route?:TrafficRouteDomain):TrafficPoolValue {
   population(request.population);sameMap(request.mapId,data);
@@ -204,13 +206,22 @@ export function advanceTrafficPool(pool:TrafficPoolValue,player:TrafficPlayerSam
     if(!wasActive&&index>playerIndex&&index<playerIndex+TRAFFIC_VIEW_SEGMENTS){
       next.active[slot]=1;next.speed[slot]=rng.range(10,17)*10;
       next.aiCursor=cycle(next.aiCursor);next.ai[slot]=next.aiCursor;clearPhase(next,slot);
-    }else if(wasActive&&(index<playerIndex||index>playerIndex+TRAFFIC_VIEW_SEGMENTS))recycleSlots.push(slot);
+    }else if(wasActive&&next.impactTicks[slot]===0&&(index<playerIndex||index>playerIndex+TRAFFIC_VIEW_SEGMENTS))recycleSlots.push(slot);
     if(wasActive&&next.passed[slot]===0&&!options.suppressPass&&(route?routeCanonicalOvertake(data,oldZ,next.z[slot]!,player.previousZ,player.z):f(oldZ-player.previousZ)>=0&&f(next.z[slot]!-player.z)<0)){
       const candidate:TrafficPassCandidate={epoch:next.epoch,slot,generation:next.generation[slot]!,points:TRAFFIC_PASS_POINTS};
       if(route)Object.assign(candidate,{mapId:next.mapId,routeEpoch:route.routeEpoch,mapEpoch:route.mapEpoch});
       passCandidates.push(candidate);
     }
-    moveAI(next,slot,player,data,dt,rng,route);
+    if(next.impactTicks[slot]!>0){
+      // Reaction changes only this next ordinary movement: previousOffset still
+      // describes the true start, so collision sweeps include the whole shove.
+      next.offset[slot]=f(Math.max(-TRAFFIC_LANE_LIMIT,Math.min(TRAFFIC_LANE_LIMIT,f(next.offset[slot]!+next.impactDelta[slot]!))));
+      next.impactDelta[slot]=f(next.impactDelta[slot]!*f(.8));
+      const remaining=next.impactTicks[slot]!;
+      next.speed[slot]=remaining===1?next.impactRestoreSpeed[slot]!:approach(next.speed[slot]!,next.impactRestoreSpeed[slot]!,f(next.impactRestoreSpeed[slot]!/60));
+      next.impactTicks[slot]=remaining-1;
+      if(remaining===1)clearImpact(next,slot);
+    }else moveAI(next,slot,player,data,dt,rng,route);
     // Publish the source two-frame/three-step cadence from fixed-step state.
     // Dropped renders and asset IO cannot lose pause or lifetime transitions.
     // This field is output-only: no physical or RNG decision reads it.
@@ -259,4 +270,17 @@ function finishTrafficPool(step:TrafficStep,eligibilityMask:number,rng:TrafficRa
     else {next.z[slot]=z;next.previousZ[slot]=z;next.previousOffset[slot]=next.offset[slot]!;}
   }
   return {pool:next,awards};
+}
+
+/** Schedule a reaction on the accepted OLD lifetime after all contact queries.
+ * Position/history stay untouched until the next ordinary traffic advance. */
+export function startTrafficImpact(pool:TrafficPoolValue,slot:number,epoch:number,generation:number,
+  direction:number,strength:number,heavy:boolean):boolean {
+  if(slot<0||slot>=pool.population||pool.parked[slot]!==0||pool.epoch!==epoch||pool.generation[slot]!==generation)return false;
+  const severity=f(Math.max(.3,Math.min(1,strength)));
+  pool.impactRestoreSpeed[slot]=pool.impactTicks[slot]!>0?pool.impactRestoreSpeed[slot]!:pool.speed[slot]!;
+  pool.speed[slot]=f(pool.speed[slot]!*f(1-f((heavy?.2:.08)*severity)));
+  pool.impactTicks[slot]=18;
+  pool.impactDelta[slot]=f((direction<0?-1:1)*f(.025*severity));
+  return true;
 }

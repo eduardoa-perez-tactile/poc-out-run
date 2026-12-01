@@ -4,7 +4,7 @@ import {sampleRouteZ} from './route-space.ts';
 import {routeTrafficInteger} from './route-traffic-math.ts';
 
 export interface RouteTrafficIdentity {readonly mapId:number;readonly routeEpoch:number;readonly mapEpoch:number;}
-const ARRAYS=['z','previousZ','offset','previousOffset','speed','target','side','ai','active','generation','passed','moving','cooldown','parked','motionTicks']as const;
+const ARRAYS=['z','previousZ','offset','previousOffset','speed','target','side','ai','active','generation','passed','moving','cooldown','parked','motionTicks','impactTicks','impactDelta','impactRestoreSpeed']as const;
 function require(value:unknown,message:string):asserts value {if(!value)throw new Error('Route traffic state: '+message);}
 function uint(value:number,min=0):boolean{return Number.isInteger(value)&&value>=min&&value<=0xffffffff;}
 function validatePool(pool:Readonly<TrafficPoolValue>,identity:RouteTrafficIdentity,data:ReadonlySourceBiomeData):void {

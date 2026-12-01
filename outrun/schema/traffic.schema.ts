@@ -10,6 +10,8 @@ export const TrafficPool=component('TrafficPool',{
   moving:array(u32(),32),cooldown:array(u32(),32),parked:array(u32(),32),
   // Six moving fixed steps per two-frame cycle; presentation never accumulates it.
   motionTicks:array(u32(),32),
+  // Short impact reaction belongs to the current slot lifetime.
+  impactTicks:array(u32(),32),impactDelta:array(f32(),32),impactRestoreSpeed:array(f32(),32),
 },{sim:true});
 export const TrafficResetRequested=event('TrafficResetRequested',{
   mapId:u32({default:1}),population:u32({default:20}),seedLo:u32({default:305419896}),seedHi:u32({default:2596069104}),originZ:f32(),
