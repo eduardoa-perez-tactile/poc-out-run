@@ -1,5 +1,5 @@
 import {defineSystem,query,read,write} from '@gameengine/runtime';
-import {VehicleFeedback,DrivingState,DrivingInput,RaceState,RaceOwner,RouteDriver,TerrainDriver,CrashDriver,ContactAccepted} from '../schema.gen.ts';
+import {VehicleFeedback,DrivingState,DrivingInput,RaceState,RaceOwner,RouteDriver,TerrainDriver,CrashDriver,ContactAccepted,CornerSlideState} from '../schema.gen.ts';
 import {RacePhase} from '../sim/race-flow-math.ts';
 import {advanceCarFeedback} from './car-feedback-math.ts';
 
@@ -7,9 +7,9 @@ import {advanceCarFeedback} from './car-feedback-math.ts';
 export const CarFeedbackPresentation=defineSystem({
   name:'CarFeedbackPresentation',stage:'LateUpdate',after:['RoutePresentation','TerrainPresentation'],before:['VehiclePresentation'],
   query:query(read(RouteDriver),read(TerrainDriver),read(CrashDriver),read(RaceOwner)),events:[ContactAccepted],
-  resources:[write(VehicleFeedback),read(DrivingState),read(DrivingInput),read(RaceState)],
+  resources:[write(VehicleFeedback),read(DrivingState),read(DrivingInput),read(RaceState),read(CornerSlideState)],
   run(ctx,owners){
-    const previous=ctx.get(VehicleFeedback),driving=ctx.get(DrivingState),input=ctx.get(DrivingInput),race=ctx.get(RaceState);
+    const previous=ctx.get(VehicleFeedback),driving=ctx.get(DrivingState),input=ctx.get(DrivingInput),race=ctx.get(RaceState),slide=ctx.get(CornerSlideState);
     const phase=race.phase===RacePhase.Paused?race.resumePhase:race.phase;
     let active=false,epoch=race.routeEpoch,count=0,crashing=false,leftEffect=0,rightEffect=0,skidding=false,direction=-1;
     if(owners.count===1){
@@ -26,6 +26,7 @@ export const CarFeedbackPresentation=defineSystem({
     }
     ctx.set(VehicleFeedback,advanceCarFeedback(previous,{step:ctx.step,routeEpoch:epoch,acceptedCount:count,active,
       paused:race.phase===RacePhase.Paused||!driving.playing,crashing,speed:driving.legacySpeed,steering:driving.steering,
-      braking:((input.keyboard|input.ui)&2)!==0,skidding,leftEffect,rightEffect,impactDirection:direction}));
+      braking:((input.keyboard|input.ui)&2)!==0,skidding,leftEffect,rightEffect,impactDirection:direction,
+      slideSlip:slide.initialized&&slide.raceEpoch===race.raceEpoch&&slide.active?slide.slip:0}));
   },
 });

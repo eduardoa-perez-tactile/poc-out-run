@@ -1,13 +1,14 @@
 import { defineSystem,read,write,query,meshes,assets,MaterialOverrides } from '@gameengine/runtime';
-import { RoadProofState,VehiclePreview,VehicleVisualSlot,PreRaceSelection,VehicleFeedback } from '../schema.gen.ts';
+import { RoadProofState,VehiclePreview,VehicleVisualSlot,PreRaceSelection,VehicleFeedback,CornerSlideState,RaceState } from '../schema.gen.ts';
 import { PLAYER_COLORS } from '../content/vehicles/player-colors.ts';
 import { buildVehicleBuffers } from './vehicle-buffers.ts';
 import { VISUAL_FRAME_SECONDS } from '../content/vehicles/vehicle-poses.ts';
+import { cornerSlidePose } from './car-feedback-math.ts';
 const wheelEffects:[number,number]=[0,0];
 export const VehiclePresentation=defineSystem({
   name:'VehiclePresentation',stage:'LateUpdate',
   query:query(read(VehicleVisualSlot),write(MaterialOverrides)),
-  resources:[read(RoadProofState),write(VehiclePreview),read(PreRaceSelection),read(VehicleFeedback)],
+  resources:[read(RoadProofState),write(VehiclePreview),read(PreRaceSelection),read(VehicleFeedback),read(CornerSlideState),read(RaceState)],
   run(ctx,q){
     if(ctx.step===0)return;
     const preview=ctx.resource(VehiclePreview);
@@ -51,11 +52,16 @@ export const VehiclePresentation=defineSystem({
     const placeholder=preview.placeholder[0]!==0 || assets.progress(color.group)<1;
     wheelEffects[0]=preview.leftEffect[0]!;wheelEffects[1]=preview.rightEffect[0]!;
     const feedback=ctx.resource(VehicleFeedback);
+    const slide=ctx.resource(CornerSlideState),race=ctx.resource(RaceState);
+    const slideVisible=feedback.enabled[0]!==0&&race.initialized[0]!==0&&
+      (race.phase[0]===1||(race.phase[0]===8&&race.resumePhase[0]===1))&&
+      slide.initialized[0]!==0&&slide.raceEpoch[0]===race.raceEpoch[0]&&slide.active[0]!==0;
+    const body=cornerSlidePose(pose,sample,slideVisible?slide.slip[0]!:0);
     const transform=feedback.enabled[0]!==0?{
       lean:feedback.lean[0]!,lift:feedback.lift[0]!,kick:feedback.kick[0]!,
       leftAge:feedback.leftAge[0]!,rightAge:feedback.rightAge[0]!,leftType:feedback.leftType[0]!,rightType:feedback.rightType[0]!,
     }:undefined;
-    const data=buildVehicleBuffers(pose,sample,preview.effect[0]!,preview.scale[0]!,placeholder,preview.useWheelEffects[0]!==0?wheelEffects:undefined,preview.hidden[0]!==0,transform);
+    const data=buildVehicleBuffers(body.pose,body.sample,preview.effect[0]!,preview.scale[0]!,placeholder,preview.useWheelEffects[0]!==0?wheelEffects:undefined,preview.hidden[0]!==0,transform);
     if(meshes.info('player-car')===null)meshes.create('player-car',data);
     else meshes.update('player-car',data);
   },

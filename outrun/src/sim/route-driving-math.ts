@@ -5,6 +5,7 @@ import {nearestTerrainRoad,terrainWheelContact,terrainHandlingCap,terrainCentrif
   terrainSkidding,RECENTER_RATE,RECENTER_TOLERANCE,type TerrainDrivingSample,type TerrainDrivingResult} from './terrain-math.ts';
 import {finishCrashRecoveryAtCamera} from './crash-recovery-math.ts';
 import {sourceRouteCameraAssignment} from './route-math.ts';
+import {SLIDE_MAX_DELTA} from './corner-slide-math.ts';
 
 const q=math.fround;
 export interface RoutePlayerPreparation {
@@ -31,7 +32,8 @@ function sample(source:TerrainDrivingSample):TerrainDrivingResult['driving'] {
 /** Controls and exactly ONE source integer longitudinal assignment. No row-dependent
  * finish, route commit, RNG, contact, reaction clock or spin counter is advanced here. */
 export function prepareRoutePlayerTick(source:TerrainDrivingSample,terrain:TerrainDriverValue,crash:CrashDriverValue,
-  input:Readonly<DrivingControls>,dt:number,outgoing:ReadonlySourceBiomeData,boostSpeed=0):RoutePlayerPreparation {
+  input:Readonly<DrivingControls>,dt:number,outgoing:ReadonlySourceBiomeData,boostSpeed=0,slideDelta=0):RoutePlayerPreparation {
+  need(Number.isFinite(slideDelta)&&Math.abs(slideDelta)<=SLIDE_MAX_DELTA,'invalid corner slide impulse');
   need(terrain.mapId===outgoing.id&&crash.mapId===outgoing.id,'owner maps differ');
   need(outgoing.id>=1&&outgoing.id<=16&&outgoing.segmentLength===150&&outgoing.playerOffsetZ===702,'unsupported source data');
   need(q(dt)===q(1/60),'requires nominal60Hz');
@@ -51,6 +53,7 @@ export function prepareRoutePlayerTick(source:TerrainDrivingSample,terrain:Terra
   const outside=contact.leftOutside||contact.rightOutside;
   if(driver.recentering||(source.legacySpeed<=0&&outside))return {...base,driving:sample(source),mode:'recenter'};
   const moved=advanceDriving(source,{...input,throttle:input.throttle&&!outside},source.manual,q(dt),false);
+  if(!outside&&slideDelta!==0)moved.lateral=q(moved.lateral+q(slideDelta));
   const step=sourceRouteCameraAssignment(source.distance,moved.legacySpeed,false,outgoing.totalCount,!outside&&input.throttle&&!input.brake?boostSpeed:0);
   const driving={...sample(source),...moved,distance:step.camera};
   return {...base,driving,unwrappedCamera:step.assignedCamera,mode:moved.legacySpeed<=0&&outside?'recenter':'ordinary',
