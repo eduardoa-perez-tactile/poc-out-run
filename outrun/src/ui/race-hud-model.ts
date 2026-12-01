@@ -7,6 +7,21 @@ export interface RaceHudModel {
   routeTree:string;checkpointLap:string;showCheckpoint:boolean;
   comboLabel?:string;comboFill?:number;showCombo?:boolean;
   nearMissLabel?:string;showNearMiss?:boolean;nearLeft?:boolean;nearRight?:boolean;
+  slipstreamLabel?:string;showDraft?:boolean;showBoost?:boolean;
+}
+export interface SlipstreamHudState {
+  initialized:boolean;raceEpoch:number;chargeTicks:number;armedTicks:number;boostTicks:number;extraSpeed:number;
+}
+/** Read the fixed-step boost only; the display never changes speed or charges it. */
+export function slipstreamHudModel(race:Pick<RaceStateValue,'initialized'|'raceEpoch'|'phase'|'resumePhase'>,slipstream?:Readonly<SlipstreamHudState>){
+  const phase=race.phase===8?race.resumePhase:race.phase;
+  const active=race.initialized&&phase===1&&slipstream?.initialized===true&&slipstream.raceEpoch===race.raceEpoch;
+  const showBoost=active&&slipstream.boostTicks>0;
+  const showDraft=active&&!showBoost&&(slipstream.chargeTicks>0||slipstream.armedTicks>0);
+  const charge=active?Math.min(100,Math.ceil(slipstream.chargeTicks/30*100)):0;
+  return {showDraft,showBoost,slipstreamLabel:showBoost?`BOOST! · ${(slipstream.boostTicks/60).toFixed(1)} S`:
+    active&&slipstream.armedTicks>0?'DRAFT READY · PULL OUT':`DRAFT ${charge}%`,
+    extraSpeed:showBoost?Math.max(0,Math.min(20,slipstream.extraSpeed)):0};
 }
 export interface NearMissHudState {
   initialized:boolean;raceEpoch:number;chain:number;multiplier:number;idleTicks:number;holdTicks:number;
@@ -51,12 +66,13 @@ export function createRouteHudFeedback(){
   };
 }
 /** Source Globals.h HUD_SPEED_FACTOR1.65f; UI never feeds displayed values back. */
-export function raceHudModel(race:Readonly<RaceStateValue>,driving:Readonly<DrivingStateValue>,mode=0,feedback?:ReturnType<ReturnType<typeof createRouteHudFeedback>>,combo?:Readonly<NearMissHudState>):RaceHudModel{
+export function raceHudModel(race:Readonly<RaceStateValue>,driving:Readonly<DrivingStateValue>,mode=0,feedback?:ReturnType<ReturnType<typeof createRouteHudFeedback>>,combo?:Readonly<NearMissHudState>,slipstream?:Readonly<SlipstreamHudState>):RaceHudModel{
+  const draft=slipstreamHudModel(race,slipstream);
   const finishing=race.phase>=2&&race.phase<=5;
   const notice=race.phase===0?(race.countdownTicks>180?'READY':String(Math.max(1,Math.ceil(race.countdownTicks/60)))):
     race.phase===1&&race.phaseTicks<45?'GO!':finishing?'GOAL!':race.phase===8?'PAUSED':'';
-  return {...nearMissHudModel(race,combo),...(feedback??{routeTree:routeTreeArt(1),checkpointLap:'',showCheckpoint:false}),time:String(Math.ceil(race.remainingTicks/60)),score:formatRaceScore(race.score),lap:formatRaceTime(race.stageTicks),
-    speed:String(Math.trunc(Math.fround(Math.fround(driving.legacySpeed)*Math.fround(1.65)))),
+  return {...nearMissHudModel(race,combo),...draft,...(feedback??{routeTree:routeTreeArt(1),checkpointLap:'',showCheckpoint:false}),time:String(Math.ceil(race.remainingTicks/60)),score:formatRaceScore(race.score),lap:formatRaceTime(race.stageTicks),
+    speed:String(Math.trunc(Math.fround(Math.fround(driving.legacySpeed+draft.extraSpeed)*Math.fround(1.65)))),
     gear:`${driving.manual?'MANUAL':'AUTO'} · ${driving.gear===0?'LOW':'HIGH'}`,
     stage:race.mapId===16?'GOAL':`STAGE ${Math.min(mode!==0?15:5,race.stage+1)}/${mode!==0?15:5}`,notice,
     bonus:`TIME BONUS ${Math.floor(race.bonusDeciseconds/10)}.${race.bonusDeciseconds%10} S`,

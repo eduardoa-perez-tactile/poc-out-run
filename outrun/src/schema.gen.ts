@@ -2702,6 +2702,122 @@ export const schemaIr = {
       "package": "OutRun"
     },
     {
+      "name": "SlipstreamState",
+      "kind": "resource",
+      "sim": true,
+      "fields": [
+        {
+          "name": "initialized",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
+          "name": "raceEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "lastStep",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "mapEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "chargeTicks",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "armedTicks",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "boostTicks",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "extraSpeed",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "boostCount",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "lastBoostStep",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "cooldownTicks",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "lastImpactCount",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "targetSlot",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "targetGeneration",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "targetPoolEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "usedGenerations",
+          "kind": "array",
+          "scalar": "u32",
+          "lanes": 32
+        },
+        {
+          "name": "usedPoolEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "usedMapEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        }
+      ],
+      "package": "OutRun"
+    },
+    {
       "name": "TerrainDriver",
       "kind": "component",
       "sim": true,
@@ -5512,6 +5628,49 @@ export interface RouteTrafficPassedValue {
 }
 /** RouteTrafficPassed (event, sim) */
 export const RouteTrafficPassed = typeToken<RouteTrafficPassedViews, RouteTrafficPassedValue>('RouteTrafficPassed', 'event', { sig: 'routeEpoch:u32:1,mapEpoch:u32:1,mapId:u32:1,stage:u32:1,poolEpoch:u32:1,slot:u32:1,generation:u32:1,points:u32:1', read: (v: RouteTrafficPassedViews, i: number, o: Record<string, unknown>) => { o.routeEpoch = v.routeEpoch[i]; o.mapEpoch = v.mapEpoch[i]; o.mapId = v.mapId[i]; o.stage = v.stage[i]; o.poolEpoch = v.poolEpoch[i]; o.slot = v.slot[i]; o.generation = v.generation[i]; o.points = v.points[i]; return o; } });
+
+export interface SlipstreamStateViews {
+  initialized: Uint8Array;
+  raceEpoch: Uint32Array;
+  lastStep: Uint32Array;
+  mapEpoch: Uint32Array;
+  chargeTicks: Uint32Array;
+  armedTicks: Uint32Array;
+  boostTicks: Uint32Array;
+  extraSpeed: Float32Array;
+  boostCount: Uint32Array;
+  lastBoostStep: Uint32Array;
+  cooldownTicks: Uint32Array;
+  lastImpactCount: Uint32Array;
+  targetSlot: Uint32Array;
+  targetGeneration: Uint32Array;
+  targetPoolEpoch: Uint32Array;
+  usedGenerations: Uint32Array;
+  usedPoolEpoch: Uint32Array;
+  usedMapEpoch: Uint32Array;
+}
+export interface SlipstreamStateValue {
+  initialized: boolean;
+  raceEpoch: number;
+  lastStep: number;
+  mapEpoch: number;
+  chargeTicks: number;
+  armedTicks: number;
+  boostTicks: number;
+  extraSpeed: number;
+  boostCount: number;
+  lastBoostStep: number;
+  cooldownTicks: number;
+  lastImpactCount: number;
+  targetSlot: number;
+  targetGeneration: number;
+  targetPoolEpoch: number;
+  usedGenerations: number[];
+  usedPoolEpoch: number;
+  usedMapEpoch: number;
+}
+/** SlipstreamState (resource, sim) */
+export const SlipstreamState = typeToken<SlipstreamStateViews, SlipstreamStateValue>('SlipstreamState', 'resource', { sig: 'initialized:bool:1,raceEpoch:u32:1,lastStep:u32:1,mapEpoch:u32:1,chargeTicks:u32:1,armedTicks:u32:1,boostTicks:u32:1,extraSpeed:f32:1,boostCount:u32:1,lastBoostStep:u32:1,cooldownTicks:u32:1,lastImpactCount:u32:1,targetSlot:u32:1,targetGeneration:u32:1,targetPoolEpoch:u32:1,usedGenerations:array:32,usedPoolEpoch:u32:1,usedMapEpoch:u32:1', read: (v: SlipstreamStateViews, i: number, o: Record<string, unknown>) => { o.initialized = v.initialized[i] !== 0; o.raceEpoch = v.raceEpoch[i]; o.lastStep = v.lastStep[i]; o.mapEpoch = v.mapEpoch[i]; o.chargeTicks = v.chargeTicks[i]; o.armedTicks = v.armedTicks[i]; o.boostTicks = v.boostTicks[i]; o.extraSpeed = v.extraSpeed[i]; o.boostCount = v.boostCount[i]; o.lastBoostStep = v.lastBoostStep[i]; o.cooldownTicks = v.cooldownTicks[i]; o.lastImpactCount = v.lastImpactCount[i]; o.targetSlot = v.targetSlot[i]; o.targetGeneration = v.targetGeneration[i]; o.targetPoolEpoch = v.targetPoolEpoch[i]; o.usedGenerations = $r.lanes(v.usedGenerations, i, 32, o.usedGenerations); o.usedPoolEpoch = v.usedPoolEpoch[i]; o.usedMapEpoch = v.usedMapEpoch[i]; return o; } });
 
 export interface TerrainDriverViews {
   mapId: Uint32Array;
