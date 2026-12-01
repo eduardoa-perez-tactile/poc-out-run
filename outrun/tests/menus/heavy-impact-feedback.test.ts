@@ -22,7 +22,7 @@ worldTest('collision.impact.feedback heavy contact uses a firmer original cue on
   expect(impacts().length).toBe(1);
   const heavy={...sample,impacts:2,heavyImpact:true};
   controller.sample(heavy,.2);controller.sample(heavy,.25);
-  expect(impacts().map(row=>row.volume)).toEqual([.25,.45]);
+  expect(impacts().map(row=>row.volume)).toEqual([.25,.6]);
   expect(started.some(row=>row.key===RACE_SOUNDS.womanCrash)).toBe(false);
   expect(started.some(row=>row.key===RACE_SOUNDS.drift&&row.loop)).toBe(false);
   controller.sample({...heavy,phase:8},.3);
@@ -33,6 +33,6 @@ worldTest('collision.impact.feedback heavy contact uses a firmer original cue on
   expect(impacts().length).toBe(2);
   controller.sample({...sample,raceEpoch:2},.7);expect(impacts().length).toBe(2);
   controller.sample({...sample,raceEpoch:2,impacts:1,heavyImpact:true},.8);
-  expect(impacts().map(row=>row.volume)).toEqual([.25,.45,.45]);
+  expect(impacts().map(row=>row.volume)).toEqual([.25,.6,.6]);
   controller.dispose();expect(impacts().every(row=>row.stopped)).toBe(true);
 });

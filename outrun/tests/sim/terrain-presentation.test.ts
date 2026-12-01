@@ -1,7 +1,7 @@
 import {worldTest,expect} from '@gameengine/test';
 import {loadMap01} from '../../src/content/biome.ts';
 import {terrainParallaxOffset,terrainVehiclePose} from '../../src/render/terrain-presentation-math.ts';
-import {buildVehicleBuffers,vehicleBufferStats} from '../../src/render/vehicle-buffers.ts';
+import {buildVehicleBuffers,vehicleBufferStats,VEHICLE_QUAD_CAPACITY} from '../../src/render/vehicle-buffers.ts';
 import {FERRARI1} from '../../src/content/vehicles/ferrari1.manifest.ts';
 import {effectFrame} from '../../src/content/vehicles/vehicle-poses.ts';
 
@@ -24,7 +24,7 @@ worldTest('terrain.view independent wheels route the intended atlas family witho
   expect(buffers.uvs![8]).toBeCloseTo(sand.atlasRectPx[0]/1024,7);
   expect(buffers.uvs![16]).toBeCloseTo(grass.atlasRectPx[0]/1024,7);
   expect(vehicleBufferStats.visible).toBe(3);
-  expect(buffers.positions.length).toBe(36);expect(buffers.indices!.length).toBe(18);
+  expect(buffers.positions.length).toBe(VEHICLE_QUAD_CAPACITY*12);expect(buffers.indices!.length).toBe(VEHICLE_QUAD_CAPACITY*6);
 });
 worldTest('terrain.view hidden car degenerates every slot and restores the same buffer allocation',()=>{
   const buffers=buildVehicleBuffers(1,3,0,3.2,false,[2,1]);
@@ -32,7 +32,7 @@ worldTest('terrain.view hidden car degenerates every slot and restores the same 
   const hidden=buildVehicleBuffers(1,3,0,3.2,false,[2,1],true);
   expect(hidden.positions===positions).toBe(true);
   expect(hidden.indices!.every(value=>value===0)).toBe(true);
-  expect(vehicleBufferStats.visible).toBe(0);expect(hidden.positions.length).toBe(36);
+  expect(vehicleBufferStats.visible).toBe(0);expect(hidden.positions.length).toBe(VEHICLE_QUAD_CAPACITY*12);
   const restored=buildVehicleBuffers(1,3,0,3.2,false,[2,1]);
   expect(restored.positions===positions).toBe(true);expect(Array.from(restored.indices!)).toEqual(expected);
   expect(vehicleBufferStats.visible).toBe(3);

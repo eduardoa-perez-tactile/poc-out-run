@@ -3,7 +3,7 @@ import type {ContactAcceptedValue} from '../schema.gen.ts';
 import type {CollisionKey} from './collision-contacts.ts';
 
 const q=math.fround;
-export const BUMP_MAX_DELTA=q(.02),BUMP_TICKS=12,BUMP_GRACE_TICKS=24;
+export const BUMP_MAX_DELTA=q(.02),BUMP_TICKS=12,BUMP_GRACE_TICKS=24,HEAVY_BUMP_GRACE_TICKS=18;
 export interface CollisionBumpValue {
   initialized:boolean;raceEpoch:number;mapEpoch:number;lastStep:number;impactCount:number;
   ticks:number;delta:number;direction:number;strength:number;graceTicks:number;heavy:boolean;
@@ -24,7 +24,7 @@ export function startCollisionBump(previous:Readonly<CollisionBumpValue>,hit:Rea
   const direction=separation<0?-1:separation>0?1:fallbackDirection<0?-1:1;
   const strength=q(Math.max(.3,Math.min(1,severity)));
   return {...previous,lastStep:step,impactCount,ticks:BUMP_TICKS,delta:q(direction*q(BUMP_MAX_DELTA*strength)),
-    direction,strength,heavy,graceTicks:heavy?36:BUMP_GRACE_TICKS,contactKind:hit.kind,contactMapId:hit.mapId,
+    direction,strength,heavy,graceTicks:heavy?HEAVY_BUMP_GRACE_TICKS:BUMP_GRACE_TICKS,contactKind:hit.kind,contactMapId:hit.mapId,
     contactId:hit.id,contactEpoch:hit.epoch,contactGeneration:hit.generation};
 }
 export function advanceCollisionBump(previous:Readonly<CollisionBumpValue>,input:{step:number;raceEpoch:number;mapEpoch:number;

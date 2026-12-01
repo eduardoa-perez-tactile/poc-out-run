@@ -1,24 +1,85 @@
 import type { MeshArrays } from '@gameengine/runtime';
 import { FERRARI1 } from '../content/vehicles/ferrari1.manifest.ts';
 import { previewFrame, effectFrame, WHEEL_ANCHORS_PX, VISUAL_POOL_CAPACITY } from '../content/vehicles/vehicle-poses.ts';
-// Three slots forever: body + left/right shared effects. All streams overwritten.
-const positions=new Float32Array(VISUAL_POOL_CAPACITY*12);
-const normals=new Float32Array(VISUAL_POOL_CAPACITY*12);
-const tangents=new Float32Array(VISUAL_POOL_CAPACITY*16);
-const uvs=new Float32Array(VISUAL_POOL_CAPACITY*8);
-const colors=new Uint8Array(VISUAL_POOL_CAPACITY*16);
-const indices=new Uint16Array(VISUAL_POOL_CAPACITY*6);
+import {BUMP_FEEDBACK_SECONDS} from './car-feedback-math.ts';
+// Original body/two-wheel slots remain fixed. Small flat-color clusters share
+// this material/mesh, with unused geometry overwritten to degenerates each frame.
+export const VEHICLE_IMPACT_QUADS=12,VEHICLE_WARNING_QUADS=8;
+export const VEHICLE_QUAD_CAPACITY=VISUAL_POOL_CAPACITY+VEHICLE_IMPACT_QUADS+VEHICLE_WARNING_QUADS;
+const positions=new Float32Array(VEHICLE_QUAD_CAPACITY*12);
+const normals=new Float32Array(VEHICLE_QUAD_CAPACITY*12);
+const tangents=new Float32Array(VEHICLE_QUAD_CAPACITY*16);
+const uvs=new Float32Array(VEHICLE_QUAD_CAPACITY*8);
+const colors=new Uint8Array(VEHICLE_QUAD_CAPACITY*16);
+const indices=new Uint16Array(VEHICLE_QUAD_CAPACITY*6);
 const buffers:MeshArrays={positions,normals,tangents,uvs,colors,indices};
-export const vehicleBufferStats={visible:0,vertices:12,indices:18};
+export const vehicleBufferStats={visible:0,impact:0,warning:0,vertices:VEHICLE_QUAD_CAPACITY*4,indices:VEHICLE_QUAD_CAPACITY*6};
 /** Small rigid-body motion, and two short-lived puffs using the original wheel art.
  * Distances are source pixels; wheel ages are normalized lifetimes, not render time. */
 export interface VehicleFeedbackTransform {
   lean:number;lift:number;kick:number;
   leftAge:number;rightAge:number;leftType:number;rightType:number;
+  impactTime?:number;impactDir?:number;
 }
-export function buildVehicleBuffers(pose:number,sample:number,effect:number,scale:number,placeholder=false,wheelEffects?:readonly [number,number],hidden=false,feedback?:Readonly<VehicleFeedbackTransform>):MeshArrays {
+export interface VehicleWarningRectangle {active:boolean;level:number;left:number;right:number;bottom:number;top:number;}
+const WHITE=[255,255,255],YELLOW=[255,200,0],ORANGE=[255,64,0],AMBER=[255,145,0],RED=[255,18,8];
+function flatQuad(slot:number,left:number,bottom:number,right:number,top:number,z:number,rgb:readonly number[]):void {
+  const p=slot*12,v=slot*4,k=slot*6;
+  positions[p]=left;positions[p+1]=bottom;positions[p+2]=z;
+  positions[p+3]=right;positions[p+4]=bottom;positions[p+5]=z;
+  positions[p+6]=right;positions[p+7]=top;positions[p+8]=z;
+  positions[p+9]=left;positions[p+10]=top;positions[p+11]=z;
+  indices[k]=v;indices[k+1]=v+1;indices[k+2]=v+2;indices[k+3]=v;indices[k+4]=v+2;indices[k+5]=v+3;
+  for(let n=0;n<4;n++){
+    normals[(v+n)*3+2]=1;tangents[(v+n)*4]=1;tangents[(v+n)*4+3]=1;
+    const c=(v+n)*4;colors[c]=rgb[0]!;colors[c+1]=rgb[1]!;colors[c+2]=rgb[2]!;
+    // PlayerCarPixels uses alpha0 as its existing solid vertex-color channel.
+    colors[c+3]=0;
+  }
+  vehicleBufferStats.visible++;
+}
+function impactClusters(feedback:Readonly<VehicleFeedbackTransform>,unit:number):void {
+  const time=feedback.impactTime??0,dir=feedback.impactDir??0;
+  if(!(time>0&&time<=BUMP_FEEDBACK_SECONDS)||Math.abs(dir)<.2)return;
+  const phase=Math.max(0,Math.min(1,1-time/BUMP_FEEDBACK_SECONDS)),strength=Math.min(1,Math.abs(dir)),side=dir<0?1:-1;
+  const x=(side*43+feedback.kick)*unit,y=-.9+10*unit;
+  let slot=VISUAL_POOL_CAPACITY;
+  const pixel=(dx:number,dy:number,w:number,h:number,rgb:readonly number[])=>{
+    const l=x+Math.round(dx)*unit,b=y+Math.round(dy)*unit;
+    flatQuad(slot++,l,b,l+w*unit,b+h*unit,.17,rgb);vehicleBufferStats.impact++;
+  };
+  // A tiny stepped contact cross, strongest on birth and gone within 70ms.
+  if(phase<.32){
+    pixel(-2,-.5,5,1,YELLOW);pixel(0,-2,1,4,YELLOW);
+    pixel(-.5,-.5,2,2,WHITE);pixel(side*3,-2,1,1,ORANGE);
+  }
+  // Six crisp fragments only on firm impacts; no random source, glow or cloud.
+  if(strength>=.7&&phase<.9){
+    for(let i=0;i<6;i++){
+      const dx=side*(2+i*.5+phase*(9+i*2));
+      const dy=(i%3)*2+phase*(8+i*2)-phase*phase*18;
+      pixel(dx,dy,i%2===0?2:1,1,phase<.4&&i%2===0?YELLOW:ORANGE);
+    }
+  }
+}
+function warningCorners(warning:Readonly<VehicleWarningRectangle>):void {
+  if(!warning.active||(warning.level!==1&&warning.level!==2)||
+    ![warning.left,warning.right,warning.bottom,warning.top].every(Number.isFinite)||
+    warning.right<=warning.left||warning.top<=warning.bottom)return;
+  const px=2/720,pad=3*px,thick=2*px;
+  const l=warning.left-pad,r=warning.right+pad,b=warning.bottom-pad,t=warning.top+pad;
+  const arm=Math.max(4*px,Math.min(12*px,(r-l)*.24,(t-b)*.24));
+  const color=warning.level===2?RED:AMBER;
+  let slot=VISUAL_POOL_CAPACITY+VEHICLE_IMPACT_QUADS;
+  const stroke=(x0:number,y0:number,x1:number,y1:number)=>{flatQuad(slot++,x0,y0,x1,y1,.18,color);vehicleBufferStats.warning++;};
+  stroke(l,t-thick,l+arm,t);stroke(l,t-arm,l+thick,t);
+  stroke(r-arm,t-thick,r,t);stroke(r-thick,t-arm,r,t);
+  stroke(l,b,l+arm,b+thick);stroke(l,b,l+thick,b+arm);
+  stroke(r-arm,b,r,b+thick);stroke(r-thick,b,r,b+arm);
+}
+export function buildVehicleBuffers(pose:number,sample:number,effect:number,scale:number,placeholder=false,wheelEffects?:readonly [number,number],hidden=false,feedback?:Readonly<VehicleFeedbackTransform>,warning?:Readonly<VehicleWarningRectangle>):MeshArrays {
   positions.fill(0);normals.fill(0);tangents.fill(0);uvs.fill(0);indices.fill(0);colors.fill(255);
-  vehicleBufferStats.visible=0;
+  vehicleBufferStats.visible=vehicleBufferStats.impact=vehicleBufferStats.warning=0;
   // Keep the fixed pool and its asset pin alive. Alpha0 is the opaque loading
   // placeholder's control channel, so hiding uses degenerate geometry instead.
   if(hidden)return buffers;
@@ -72,5 +133,7 @@ export function buildVehicleBuffers(pose:number,sample:number,effect:number,scal
     if(placeholder){for(let n=0;n<4;n++){const at=(vertex+n)*4;colors[at]=180;colors[at+1]=8;colors[at+2]=12;colors[at+3]=0;}}
     vehicleBufferStats.visible++;
   }
+  if(liveFeedback)impactClusters(liveFeedback,unit);
+  if(warning&&!placeholder&&pose<18)warningCorners(warning);
   return buffers;
 }

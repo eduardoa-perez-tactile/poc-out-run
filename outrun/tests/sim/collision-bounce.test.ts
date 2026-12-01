@@ -50,6 +50,26 @@ worldTest('collision.bump impulse separates away briefly with pause freeze lifet
     expect([stopped.delta,stopped.ticks,stopped.graceTicks]).toEqual([0,0,0]);
   }
 });
+worldTest('collision.impact heavy same-car grace freezes paused and expires after eighteen active ticks',()=>{
+  const heavy=startCollisionBump(emptyCollisionBump(1,1),hit,7,1,-1,1,true);
+  expect(heavy.graceTicks).toBe(18);
+  expect(advanceCollisionBump(heavy,{...tick,paused:true}).graceTicks).toBe(18);
+  let protectedState=heavy;
+  for(let step=2;step<=18;step++)protectedState=advanceCollisionBump(protectedState,{...tick,step});
+  expect(protectedState.graceTicks).toBe(1);
+  const source={legacySpeed:200,gear:1,steering:0,lateral:0,distance:45000,playing:true,manual:false};
+  const result=finishRoutePlayerTick(prepareRoutePlayerTick(source,resetTerrainDriver(),resetRouteCrashRecovery(1),controls,DT,data()),data(),null);
+  const trace={kind:'player' as const,...result.motion!};
+  const pool={...createEmptyTrafficPool(),initialized:true,epoch:1};
+  pool.generation=pool.generation.map((_,slot)=>slot<20?1:0);pool.parked=pool.parked.map(()=>1);
+  pool.parked[0]=0;pool.active[0]=1;pool.z[0]=46022;pool.previousZ[0]=45922;
+  pool.offset[0]=pool.previousOffset[0]=-.24;
+  // An empty ledger represents the strict separation that permits recontact.
+  expect(queryRouteCollisionContacts(trace,pool,data(),[],{mode:'sweep',graceContact:bumpGraceContact(protectedState)}).contact).toBe(null);
+  const expired=advanceCollisionBump(protectedState,{...tick,step:19});
+  expect(bumpGraceContact(expired)).toBe(undefined);
+  expect(queryRouteCollisionContacts(trace,pool,data(),[],{mode:'sweep',graceContact:bumpGraceContact(expired)}).contact?.slot).toBe(0);
+});
 worldTest('collision.bump grace protects only the accepted old car life and swept boost slide bounce movement closes',()=>{
   const terrain=resetTerrainDriver(),source={legacySpeed:200,gear:1,steering:0,lateral:0,distance:45000,playing:true,manual:false};
   const prepared=prepareRoutePlayerTick(source,terrain,resetRouteCrashRecovery(1),controls,DT,data(),20,.004,.012);

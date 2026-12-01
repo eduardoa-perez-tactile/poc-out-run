@@ -1,5 +1,5 @@
 import { defineSystem,read,write,query,meshes,assets,MaterialOverrides } from '@gameengine/runtime';
-import { RoadProofState,VehiclePreview,VehicleVisualSlot,PreRaceSelection,VehicleFeedback,CornerSlideState,RaceState } from '../schema.gen.ts';
+import { RoadProofState,VehiclePreview,VehicleVisualSlot,PreRaceSelection,VehicleFeedback,CornerSlideState,RaceState,CollisionWarningState } from '../schema.gen.ts';
 import { PLAYER_COLORS } from '../content/vehicles/player-colors.ts';
 import { buildVehicleBuffers } from './vehicle-buffers.ts';
 import { VISUAL_FRAME_SECONDS } from '../content/vehicles/vehicle-poses.ts';
@@ -8,7 +8,7 @@ const wheelEffects:[number,number]=[0,0];
 export const VehiclePresentation=defineSystem({
   name:'VehiclePresentation',stage:'LateUpdate',
   query:query(read(VehicleVisualSlot),write(MaterialOverrides)),
-  resources:[read(RoadProofState),write(VehiclePreview),read(PreRaceSelection),read(VehicleFeedback),read(CornerSlideState),read(RaceState)],
+  resources:[read(RoadProofState),write(VehiclePreview),read(PreRaceSelection),read(VehicleFeedback),read(CornerSlideState),read(RaceState),read(CollisionWarningState)],
   run(ctx,q){
     if(ctx.step===0)return;
     const preview=ctx.resource(VehiclePreview);
@@ -60,8 +60,12 @@ export const VehiclePresentation=defineSystem({
     const transform=feedback.enabled[0]!==0?{
       lean:feedback.lean[0]!,lift:feedback.lift[0]!,kick:feedback.kick[0]!,
       leftAge:feedback.leftAge[0]!,rightAge:feedback.rightAge[0]!,leftType:feedback.leftType[0]!,rightType:feedback.rightType[0]!,
+      impactTime:feedback.impactTime[0]!,impactDir:feedback.impactDir[0]!,
     }:undefined;
-    const data=buildVehicleBuffers(body.pose,body.sample,preview.effect[0]!,preview.scale[0]!,placeholder,preview.useWheelEffects[0]!==0?wheelEffects:undefined,preview.hidden[0]!==0,transform);
+    const warning=ctx.get(CollisionWarningState);
+    const visibleWarning=warning.active&&warning.raceEpoch===race.raceEpoch[0]&&race.initialized[0]!==0&&
+      (race.phase[0]===1||(race.phase[0]===8&&race.resumePhase[0]===1))?warning:undefined;
+    const data=buildVehicleBuffers(body.pose,body.sample,preview.effect[0]!,preview.scale[0]!,placeholder,preview.useWheelEffects[0]!==0?wheelEffects:undefined,preview.hidden[0]!==0,transform,visibleWarning);
     if(meshes.info('player-car')===null)meshes.create('player-car',data);
     else meshes.update('player-car',data);
   },

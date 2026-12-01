@@ -6,7 +6,7 @@ import { meshes,assets,EnterScene } from '@gameengine/runtime';
 import { VehiclePreview,VehicleVisualSlot,RoadProofState } from '../../src/schema.gen.ts';
 import { FERRARI1 } from '../../src/content/vehicles/ferrari1.manifest.ts';
 import { POSE_NAMES,VISUAL_POOL_CAPACITY,poseRange,frameForPose } from '../../src/content/vehicles/vehicle-poses.ts';
-import { vehicleBufferStats } from '../../src/render/vehicle-buffers.ts';
+import { vehicleBufferStats,VEHICLE_QUAD_CAPACITY } from '../../src/render/vehicle-buffers.ts';
 const SCENE={scene:'scenes/vehicle-preview.scene.json',memory:'phone-low' as const};
 for(let pose=0;pose<POSE_NAMES.length;pose++) {
   for(const sample of pose<18?[10]:[0,100]) {
@@ -30,7 +30,7 @@ for(let effect=1;effect<=5;effect++) {
     await step(3);
     render.expectScreenshot('effects',{width:882,height:344});
     expect(vehicleBufferStats.visible).toBe(VISUAL_POOL_CAPACITY);
-    expect(vehicleBufferStats.vertices).toBe(12);expect(vehicleBufferStats.indices).toBe(18);
+    expect(vehicleBufferStats.vertices).toBe(VEHICLE_QUAD_CAPACITY*4);expect(vehicleBufferStats.indices).toBe(VEHICLE_QUAD_CAPACITY*6);
   },SCENE);
 }
 renderTest('vehicle.residency selected car and fixed pool survive repeated preview changes',async({input,step,render,world})=>{
@@ -41,7 +41,7 @@ renderTest('vehicle.residency selected car and fixed pool survive repeated previ
     await step(1);
   }
   render.probe({width:882,height:344,points:[[441,300]]});
-  expect(meshes.info('player-car')!.vertices).toBe(12);
+  expect(meshes.info('player-car')!.vertices).toBe(VEHICLE_QUAD_CAPACITY*4);
   const stats=assets.stats();
   const selected=stats.groups['player-ferrari1']!;
   expect(selected.status).toBe('loaded');
@@ -108,7 +108,7 @@ renderTest('vehicle.cooked-pixels every body frame preserves its source texel',a
 renderTest('vehicle.lifecycle disabling destroys geometry releases preload and re-enables cleanly',async({input,step,render,world})=>{
   input.view(1280,720,1);await step(3);
   render.probe({width:1280,height:720,points:[[0,0]]});await step(1);
-  expect(meshes.info('player-car')!.vertices).toBe(12);
+  expect(meshes.info('player-car')!.vertices).toBe(VEHICLE_QUAD_CAPACITY*4);
   expect(assets.stats().groups['player-ferrari1']!.status).toBe('loaded');
   world.setResource(VehiclePreview,{enabled:false});await step(1);
   expect(meshes.info('player-car')).toBe(null);
@@ -116,7 +116,7 @@ renderTest('vehicle.lifecycle disabling destroys geometry releases preload and r
   expect(world.resource(VehiclePreview).loaded).toBe(false);
   world.setResource(VehiclePreview,{enabled:true});await step(3);
   render.probe({width:1280,height:720,points:[[640,620]]});await step(1);
-  expect(meshes.info('player-car')!.vertices).toBe(12);
+  expect(meshes.info('player-car')!.vertices).toBe(VEHICLE_QUAD_CAPACITY*4);
   expect(assets.stats().groups['player-ferrari1']!.status).toBe('loaded');
 },SCENE);
 renderTest('vehicle.lifecycle losing the preview slot or leaving its scene releases ownership',async({input,step,render,world})=>{
@@ -131,7 +131,7 @@ renderTest('vehicle.lifecycle losing the preview slot or leaving its scene relea
   input.emit(EnterScene,{scene:'scenes/vehicle-preview.scene.json',release:''});await step(3);
   render.probe({width:1280,height:720,points:[[0,0]]});await step(1);
   expect(world.count(VehicleVisualSlot)).toBe(1);
-  expect(meshes.info('player-car')!.vertices).toBe(12);
+  expect(meshes.info('player-car')!.vertices).toBe(VEHICLE_QUAD_CAPACITY*4);
   // No explicit release in EnterScene: this controller must own scene-exit cleanup.
   input.emit(EnterScene,{scene:'scenes/road-proof.scene.json',release:''});await step(2);
   expect(world.count(VehicleVisualSlot)).toBe(0);
@@ -175,7 +175,7 @@ renderTest('vehicle.pipeline canonical recorded preview startup',async({input,st
   expect(world.count(VehicleVisualSlot)).toBe(1);
   expect(world.resource(VehiclePreview).enabled).toBe(true);
   expect(world.resource(VehiclePreview).loaded).toBe(true);
-  expect(meshes.info('player-car')!.vertices).toBe(12);
+  expect(meshes.info('player-car')!.vertices).toBe(VEHICLE_QUAD_CAPACITY*4);
   expect(assets.stats().groups['player-ferrari1']!.status).toBe('loaded');
   expect(render.stats({width:1280,height:720}).drawCalls).toBeGreaterThan(0);
 });
