@@ -325,6 +325,87 @@ export const schemaIr = {
       "package": "OutRun"
     },
     {
+      "name": "CornerSlideState",
+      "kind": "resource",
+      "sim": true,
+      "fields": [
+        {
+          "name": "initialized",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
+          "name": "raceEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "lastStep",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "mapEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "lastImpactCount",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "loadTicks",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "slideTicks",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "latched",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
+          "name": "slip",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "grip",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1,
+          "default": 1
+        },
+        {
+          "name": "active",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
+          "name": "lateralDelta",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        }
+      ],
+      "package": "OutRun"
+    },
+    {
       "name": "CrashDriver",
       "kind": "component",
       "sim": true,
@@ -4674,6 +4755,37 @@ export interface ContactAcceptedValue {
 }
 /** ContactAccepted (event, sim) */
 export const ContactAccepted = typeToken<ContactAcceptedViews, ContactAcceptedValue>('ContactAccepted', 'event', { sig: 'kind:u32:1,mapId:u32:1,id:u32:1,epoch:u32:1,generation:u32:1,slot:u32:1,toi:f32:1,stage:u32:1,playerX:f32:1,playerZ:f32:1,otherX:f32:1,otherZ:f32:1,impactSpeed:f32:1,handlingCap:f32:1,collisionDir:f32:1,curve:f32:1', read: (v: ContactAcceptedViews, i: number, o: Record<string, unknown>) => { o.kind = v.kind[i]; o.mapId = v.mapId[i]; o.id = v.id[i]; o.epoch = v.epoch[i]; o.generation = v.generation[i]; o.slot = v.slot[i]; o.toi = v.toi[i]; o.stage = v.stage[i]; o.playerX = v.playerX[i]; o.playerZ = v.playerZ[i]; o.otherX = v.otherX[i]; o.otherZ = v.otherZ[i]; o.impactSpeed = v.impactSpeed[i]; o.handlingCap = v.handlingCap[i]; o.collisionDir = v.collisionDir[i]; o.curve = v.curve[i]; return o; } });
+
+export interface CornerSlideStateViews {
+  initialized: Uint8Array;
+  raceEpoch: Uint32Array;
+  lastStep: Uint32Array;
+  mapEpoch: Uint32Array;
+  lastImpactCount: Uint32Array;
+  loadTicks: Uint32Array;
+  slideTicks: Uint32Array;
+  latched: Uint8Array;
+  slip: Float32Array;
+  grip: Float32Array;
+  active: Uint8Array;
+  lateralDelta: Float32Array;
+}
+export interface CornerSlideStateValue {
+  initialized: boolean;
+  raceEpoch: number;
+  lastStep: number;
+  mapEpoch: number;
+  lastImpactCount: number;
+  loadTicks: number;
+  slideTicks: number;
+  latched: boolean;
+  slip: number;
+  grip: number;
+  active: boolean;
+  lateralDelta: number;
+}
+/** CornerSlideState (resource, sim) */
+export const CornerSlideState = typeToken<CornerSlideStateViews, CornerSlideStateValue>('CornerSlideState', 'resource', { sig: 'initialized:bool:1,raceEpoch:u32:1,lastStep:u32:1,mapEpoch:u32:1,lastImpactCount:u32:1,loadTicks:u32:1,slideTicks:u32:1,latched:bool:1,slip:f32:1,grip:f32:1,active:bool:1,lateralDelta:f32:1', read: (v: CornerSlideStateViews, i: number, o: Record<string, unknown>) => { o.initialized = v.initialized[i] !== 0; o.raceEpoch = v.raceEpoch[i]; o.lastStep = v.lastStep[i]; o.mapEpoch = v.mapEpoch[i]; o.lastImpactCount = v.lastImpactCount[i]; o.loadTicks = v.loadTicks[i]; o.slideTicks = v.slideTicks[i]; o.latched = v.latched[i] !== 0; o.slip = v.slip[i]; o.grip = v.grip[i]; o.active = v.active[i] !== 0; o.lateralDelta = v.lateralDelta[i]; return o; } });
 
 export interface CrashDriverViews {
   mapId: Uint32Array;
