@@ -8,11 +8,11 @@ import {prepareGoalPlayerTick,finishGoalPlayerTick} from './goal-driving.ts';
 import {resetTerrainDriver,nearestTerrainRoad,terrainWheelContact} from './terrain-math.ts';
 import {resetRouteCrashRecovery} from './crash-recovery-math.ts';
 import {sampleRouteZ} from './route-space.ts';
-import {resetTrafficPool,advanceTrafficPool,finalizeOwnedTrafficPool,rebaseTrafficPool,type TrafficRandom,type TrafficPassCandidate} from './traffic-math.ts';
+import {resetTrafficPool,advanceTrafficPool,finalizeOwnedTrafficPool,rebaseTrafficPool,startTrafficImpact,type TrafficRandom,type TrafficPassCandidate} from './traffic-math.ts';
 import {hydrateRouteTrafficPool,packRouteTrafficPool} from './route-traffic-state.ts';
 import {evaluateRouteCollisionDriver,queryRouteCollisionContacts} from './route-collision-contacts.ts';
 import {readCollisionLedger} from './collision-state.ts';
-import {minorBumpSpeed} from './collision-response.ts';
+import {minorBumpSpeed,heavyImpactSpeed} from './collision-response.ts';
 import {nearMissCandidates,eligibleNearMisses,type NearMissCandidate} from './near-miss-math.ts';
 import type {DrivingControls} from './driving-math.ts';
 import type {CollisionPlayerMotion} from './collision-motion.ts';
@@ -24,7 +24,7 @@ export interface RouteActorSnapshot {
   terrain:TerrainDriverValue;crash:CrashDriverValue;collision:CollisionDriverValue;pool:TrafficPoolValue;boostSpeed?:number;slideDelta?:number;bumpDelta?:number;graceContact?:CollisionKey;
 }
 export interface RouteActorResult extends RouteActorSnapshot {
-  hit:ContactAcceptedValue|null;bump?:boolean;bumpStrength?:number;awards:TrafficPassCandidate[];nearMisses?:NearMissCandidate[];
+  hit:ContactAcceptedValue|null;bump?:boolean;bumpStrength?:number;heavy?:boolean;awards:TrafficPassCandidate[];nearMisses?:NearMissCandidate[];
 }
 function need(value:boolean,message:string):asserts value{if(!value)throw new Error('Route transaction: '+message);}
 function gradient(value:number):RouteGradient {need(value===-1||value===0||value===1,'invalid selected gradient');return value;}
@@ -113,7 +113,7 @@ export function commitRouteActors(before:RouteActorSnapshot,controls:DrivingCont
     if(evaluation.bump){
       // Contact/ledger still advance once, but this impact never enters recovery.
       // Keep the completed movement and current steering/gear; only momentum changes.
-      driving.legacySpeed=minorBumpSpeed(driving.legacySpeed,evaluation.bumpStrength);
+      driving.legacySpeed=evaluation.heavy?heavyImpactSpeed(driving.legacySpeed,evaluation.bumpStrength,evaluation.playerMovementSpeed):minorBumpSpeed(driving.legacySpeed,evaluation.bumpStrength);
       crash={...crash,consumedAcceptedCount:evaluation.driver.acceptedCount,pendingStep:0};
     }else crash={...crash,pendingStep:step,kind:hit.kind,impactSpeed:hit.impactSpeed,handlingCap:hit.handlingCap,
       collisionDir:hit.collisionDir,curve:hit.curve};
@@ -122,6 +122,14 @@ export function commitRouteActors(before:RouteActorSnapshot,controls:DrivingCont
   // exclusively owned advance result, then transfer finalized ORIGINAL old lives.
   const closePasses=nearMissCandidates(trace,advanced.pool,advanced.passCandidates,outgoing,driving.legacySpeed,
     route.pendingHandoff||evaluation.hit!==null||physical.lockedThisTick||route.goalEntered);
+  if(evaluation.hit?.kind===2){
+    const hit=evaluation.hit,center=physical.driver.roadSide===1?physical.driver.previousGap/1600:0;
+    const separation=hit.playerX-hit.otherX;
+    const fallback=driving.steering!==0?driving.steering:driving.lateral>center?-1:1;
+    const playerDirection=separation<0?-1:separation>0?1:fallback<0?-1:1;
+    if(startTrafficImpact(advanced.pool,hit.slot,hit.epoch,hit.generation,-playerDirection,evaluation.bumpStrength??.65,evaluation.heavy??false))
+      advanced.recycleSlots=advanced.recycleSlots.filter(slot=>slot!==hit.slot);
+  }
   const final=finalizeOwnedTrafficPool(advanced,(outgoingMask&evaluation.eligibilityMask)>>>0,rng);
   const nearMisses=eligibleNearMisses(closePasses,final.awards);
   const finalRaw=route.pendingHandoff
@@ -131,7 +139,7 @@ export function commitRouteActors(before:RouteActorSnapshot,controls:DrivingCont
   let amount=0;for(const award of final.awards)amount+=award.points;
   const latched=publishRoutePassAwards({...route,gradient:gradient(route.gradient)} as RouteDriverState,route.pendingOldMapEpoch,amount,step);
   return {route:{...route,...latched,pending:false},...packed,driving,terrain:physical.driver,crash,
-    collision:evaluation.driver,hit:evaluation.hit,bump:evaluation.bump,bumpStrength:evaluation.bumpStrength,awards:final.awards,nearMisses};
+    collision:evaluation.driver,hit:evaluation.hit,bump:evaluation.bump,bumpStrength:evaluation.bumpStrength,heavy:evaluation.heavy,awards:final.awards,nearMisses};
 }
 function identityDomain(identity:{routeEpoch:number;mapEpoch:number}){
   return {kind:'source-route' as const,routeEpoch:identity.routeEpoch,mapEpoch:identity.mapEpoch};

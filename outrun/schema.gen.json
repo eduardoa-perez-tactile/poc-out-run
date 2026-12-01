@@ -138,6 +138,12 @@
           "lanes": 1
         },
         {
+          "name": "heavy",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
           "name": "contactKind",
           "kind": "u32",
           "scalar": "u32",
@@ -3333,6 +3339,24 @@
           "name": "motionTicks",
           "kind": "array",
           "scalar": "u32",
+          "lanes": 32
+        },
+        {
+          "name": "impactTicks",
+          "kind": "array",
+          "scalar": "u32",
+          "lanes": 32
+        },
+        {
+          "name": "impactDelta",
+          "kind": "array",
+          "scalar": "f32",
+          "lanes": 32
+        },
+        {
+          "name": "impactRestoreSpeed",
+          "kind": "array",
+          "scalar": "f32",
           "lanes": 32
         }
       ],

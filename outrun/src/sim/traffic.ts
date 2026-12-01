@@ -3,10 +3,10 @@ import {DrivingState,DrivingInput,RoadProofState,DrivingResetRequested,TrafficPo
   RouteDriver,RouteTrafficCoordinates,TerrainDriver,RouteResetRequested,RouteTrafficPassed,RouteContactAccepted,RaceOwner,RaceState,RaceMode,NearMissFeed,SlipstreamState,CornerSlideState,CollisionBumpState,type TrafficResetRequestedValue} from '../schema.gen.ts';
 import {loadMap01,sourcePlayerSample} from '../content/biome.ts';
 import {nearestTerrainRoad} from './terrain-math.ts';
-import {resetTrafficPool,rebaseTrafficPool,advanceTrafficPool,finalizeTrafficPool,type TrafficPlayerSample} from './traffic-math.ts';
+import {resetTrafficPool,rebaseTrafficPool,advanceTrafficPool,finalizeTrafficPool,startTrafficImpact,type TrafficPlayerSample} from './traffic-math.ts';
 import {evaluateCollisionDriver} from './collision-state.ts';
 import {bumpGraceContact,startCollisionBump,cancelCollisionBump} from './collision-bump-math.ts';
-import {minorBumpSpeed} from './collision-response.ts';
+import {minorBumpSpeed,heavyImpactSpeed} from './collision-response.ts';
 import {commitRouteActors} from './route-transaction.ts';
 import {originalRouteSources} from '../content/route-boot.ts';
 
@@ -56,7 +56,7 @@ export const AdvanceTraffic=defineSystem({
         if(result.hit){
           const center=result.terrain.roadSide===1?result.terrain.previousGap/1600:0;
           const fallback=result.driving.steering!==0?result.driving.steering:result.driving.lateral>center?-1:1;
-          ctx.set(CollisionBumpState,result.bump?startCollisionBump({...bump,raceEpoch:race.raceEpoch[0]!,mapEpoch:result.route.mapEpoch},result.hit,result.collision.acceptedCount,ctx.step,fallback,result.bumpStrength):cancelCollisionBump(bump));
+          ctx.set(CollisionBumpState,result.bump?startCollisionBump({...bump,raceEpoch:race.raceEpoch[0]!,mapEpoch:result.route.mapEpoch},result.hit,result.collision.acceptedCount,ctx.step,fallback,result.bumpStrength,result.heavy):cancelCollisionBump(bump));
         }
         const close=race.racingAdmitted[0]!==0?(result.nearMisses??[]):[];
         ctx.set(NearMissFeed,{raceEpoch:race.raceEpoch[0]!,step:ctx.step,count:close.length,side:close.at(-1)?.side??0});
@@ -128,7 +128,7 @@ export const AdvanceTraffic=defineSystem({
         contacts.set(CollisionDriver,index,evaluation.driver);eligibilityMask=evaluation.eligibilityMask;
         if(evaluation.hit){
           if(evaluation.bump){
-            const speed=minorBumpSpeed(driving.legacySpeed[0]!);
+            const speed=evaluation.heavy?heavyImpactSpeed(driving.legacySpeed[0]!,evaluation.bumpStrength):minorBumpSpeed(driving.legacySpeed[0]!,evaluation.bumpStrength);
             ctx.set(DrivingState,{legacySpeed:speed});
             ctx.set(RoadProofState,{speed:math.fround(speed*60)});
           }
@@ -143,6 +143,12 @@ export const AdvanceTraffic=defineSystem({
             if(evaluation.bump)recovery.set(CrashDriver,crashIndex,{consumedAcceptedCount:evaluation.driver.acceptedCount,pendingStep:0});
             else recovery.set(CrashDriver,crashIndex,{pendingStep:ctx.step,kind:hit.kind,impactSpeed:hit.impactSpeed,
               handlingCap:hit.handlingCap,collisionDir:hit.collisionDir,curve:hit.curve});
+          }
+          if(evaluation.hit.kind===2){
+            const hit=evaluation.hit,separation=hit.playerX-hit.otherX;
+            const direction=separation<0?1:separation>0?-1:driving.steering[0]!<0?1:-1;
+            if(startTrafficImpact(advanced.pool,hit.slot,hit.epoch,hit.generation,direction,evaluation.bumpStrength??.65,evaluation.heavy??false))
+              advanced.recycleSlots=advanced.recycleSlots.filter(slot=>slot!==hit.slot);
           }
           ctx.events.emit(ContactAccepted,evaluation.hit);
         }
