@@ -20,7 +20,7 @@ import type {SourceBiomeId} from '../content/biome.ts';
 
 export interface RouteActorSnapshot {
   route:RouteDriverValue;coordinates:RouteTrafficCoordinatesValue;driving:DrivingStateValue;
-  terrain:TerrainDriverValue;crash:CrashDriverValue;collision:CollisionDriverValue;pool:TrafficPoolValue;boostSpeed?:number;
+  terrain:TerrainDriverValue;crash:CrashDriverValue;collision:CollisionDriverValue;pool:TrafficPoolValue;boostSpeed?:number;slideDelta?:number;
 }
 export interface RouteActorResult extends RouteActorSnapshot {
   hit:ContactAcceptedValue|null;awards:TrafficPassCandidate[];nearMisses?:NearMissCandidate[];
@@ -65,7 +65,7 @@ export function commitRouteActors(before:RouteActorSnapshot,controls:DrivingCont
   const rawPool=hydrateRouteTrafficPool(before.pool,before.coordinates,oldIdentity,outgoing);
   const prepared=endingMode!==null&&outgoing.id===16
     ?prepareGoalPlayerTick({...before.driving,distance:route.pendingPreviousCamera},before.terrain,before.crash,endingMode,dt,outgoing)
-    :prepareRoutePlayerTick({...before.driving,distance:route.pendingPreviousCamera},before.terrain,before.crash,controls,dt,outgoing,before.boostSpeed??0);
+    :prepareRoutePlayerTick({...before.driving,distance:route.pendingPreviousCamera},before.terrain,before.crash,controls,dt,outgoing,before.boostSpeed??0,before.slideDelta??0);
   need(prepared.driving.distance===route.pendingOutgoingCamera&&prepared.unwrappedCamera===route.pendingRawCamera,'preparation differs from route intent');
   need(route.camera===(route.pendingHandoff?0:prepared.driving.distance),'route commit camera mismatch');
   const player={previousZ:route.pendingPreviousCamera+702,z:prepared.unwrappedCamera+702,

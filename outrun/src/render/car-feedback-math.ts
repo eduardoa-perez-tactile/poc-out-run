@@ -7,7 +7,7 @@ export interface CarFeedbackState {
 export interface CarFeedbackInput {
   step:number;routeEpoch:number;acceptedCount:number;active:boolean;paused:boolean;crashing:boolean;
   speed:number;steering:number;braking:boolean;skidding:boolean;leftEffect:number;rightEffect:number;
-  impactDirection:number;
+  impactDirection:number;slideSlip?:number;
 }
 export const WHEEL_PUFF_SECONDS=.28;
 export const BUMP_FEEDBACK_SECONDS=.22;
@@ -18,6 +18,13 @@ export function emptyCarFeedback():CarFeedbackState {
 }
 /** More speed emits more frequently, without smoking on clean ordinary asphalt. */
 export function wheelPuffPeriod(speed:number):number{return .6-clamp(speed/200,0,1)*.34;}
+/** Hold a small original turn silhouette while lateral grip returns. Direct
+ * steering/countersteering and crash/arrival silhouettes retain their own poses. */
+export function cornerSlidePose(pose:number,sample:number,slip:number):{pose:number;sample:number} {
+  const intensity=clamp(Math.abs(slip),0,1);
+  if(pose<0||pose>=18||pose%3!==0||intensity<.12)return {pose,sample};
+  return {pose:pose+(slip>0?1:2),sample:Math.min(3,Math.floor(intensity*4))};
+}
 function puff(age:number,type:number,clock:number,wanted:number,dt:number,period:number,burst:boolean){
   age=clamp(age+dt/WHEEL_PUFF_SECONDS,0,1);clock=Math.max(0,clock-dt);
   if(age>=1)type=0;
@@ -36,7 +43,8 @@ export function advanceCarFeedback(previous:Readonly<CarFeedbackState>,input:Rea
   const dt=reset?1/60:clamp((input.step-base.lastStep)/60,0,1/15);
   const blend=1-Math.exp(-12*dt);
   const acceleration=reset?0:(input.speed-base.speed)/Math.max(dt,1/60);
-  const rollTarget=clamp(input.steering/Math.max(.5,input.speed/60),-1,1)*.035*clamp(input.speed/35,0,1);
+  const slide=clamp(input.slideSlip??0,-1,1),slideIntensity=Math.abs(slide);
+  const rollTarget=clamp(clamp(input.steering/Math.max(.5,input.speed/60),-1,1)*.035*clamp(input.speed/35,0,1)-slide*.012,-.04,.04);
   const liftTarget=acceleration>=0?-clamp(acceleration/(100/6.5),0,1)*1.25:clamp(-acceleration/50,0,1)*1.5;
   const bump=!reset&&input.acceptedCount>base.acceptedCount;
   const impactTime=bump?BUMP_FEEDBACK_SECONDS:Math.max(0,base.impactTime-dt);
@@ -44,9 +52,10 @@ export function advanceCarFeedback(previous:Readonly<CarFeedbackState>,input:Rea
   const progress=1-impactTime/BUMP_FEEDBACK_SECONDS;
   const kick=impactTime>0?impactDir*Math.sin(progress*Math.PI*3)*2.5*(1-progress):0;
   const bounce=impactTime>0?Math.sin(progress*Math.PI)*.8:0;
-  const smoke=input.speed>12&&(input.braking||input.skidding)?1:0;
+  const smoke=input.speed>12&&(input.braking||input.skidding||slideIntensity>=.12)?1:0;
   const wantedLeft=input.speed>2?(input.leftEffect||smoke):0,wantedRight=input.speed>2?(input.rightEffect||smoke):0;
-  const period=wheelPuffPeriod(input.speed);
+  // Still the same two source puff slots; a slide only shortens their cadence.
+  const period=wheelPuffPeriod(input.speed)*(1-slideIntensity*.25);
   const left=puff(base.leftAge,base.leftType,base.leftClock,wantedLeft,dt,period,bump);
   const right=puff(base.rightAge,base.rightType,base.rightClock,wantedRight,dt,period,bump);
   return {enabled:true,...counters,lean:base.lean+(rollTarget-base.lean)*blend,
