@@ -1,6 +1,6 @@
 import {app,audio,gameengine,defineSystem,query,read,type AudioVoice,type SoundOptions} from '@gameengine/runtime';
 import {createEffect,defineUI,onCleanup,useResource} from '@gameengine/ui';
-import {RaceState,RaceMode,DrivingState,DrivingInput,RouteDriver,RouteTrafficCoordinates,TerrainDriver,CrashDriver,TrafficPool} from '../schema.gen.ts';
+import {RaceState,RaceMode,DrivingState,DrivingInput,RouteDriver,RouteTrafficCoordinates,TerrainDriver,CrashDriver,TrafficPool,NearMissCombo} from '../schema.gen.ts';
 import {originalRouteSources} from '../content/route-boot.ts';
 import type {SourceBiomeId} from '../content/biome.ts';
 import {RADIO_TRACKS,RESULT_MUSIC,RACE_SOUNDS,RACE_SOUND_DURATIONS,type RaceSoundName} from '../content/audio-catalog.ts';
@@ -10,6 +10,7 @@ export interface RaceAudioSample {
   active:boolean;mode?:number;raceEpoch:number;phase:number;resumePhase:number;countdownTicks:number;remainingTicks:number;
   checkpoints:number;passes:number;speed:number;gear:number;held:number;crashPhase:number;impacts:number;
   skidding:boolean;offRoad:boolean;traffic:number;trafficPan:number;
+  nearMisses?:number;nearSide?:number;
 }
 export interface RaceAudioBackend {
   voice(key:string,options:SoundOptions&{loop?:boolean}):AudioVoice;
@@ -70,7 +71,7 @@ export class RaceAudioController {
     for(const loop of this.loops.values())loop.voice.stop();this.loops.clear();
     this.shots=this.shots.filter(shot=>{if(keepUi&&shot.ui)return true;shot.voice.stop();return false;});
   }
-  private cue(name:RaceSoundName,priority=40,volume=1,pan=0):void {
+  private cue(name:RaceSoundName,priority=40,volume=1,pan=0,durationSeconds?:number):void {
     const level=this.level();if(!this.foreground||level<=0)return;
     this.shots=this.shots.filter(shot=>{if(shot.until>this.now)return true;shot.voice.stop();return false;});
     if(this.shots.length>=MAX_SHOTS){
@@ -79,7 +80,7 @@ export class RaceAudioController {
       this.shots[oldest]!.voice.stop();this.shots.splice(oldest,1);
     }
     const voice=this.backend.voice(RACE_SOUNDS[name],{bus:name==='radioSelect'?'UI':voices.has(name)?'Voice':'SFX',volume:volume*level,priority,maxVoices:1,pan,loop:false});
-    this.shots.push({name,voice,priority,until:this.now+RACE_SOUND_DURATIONS[name]+0.1,ui:name==='radioSelect'});
+    this.shots.push({name,voice,priority,until:this.now+(durationSeconds??RACE_SOUND_DURATIONS[name]+0.1),ui:name==='radioSelect'});
   }
   private loop(name:LoopName,enabled:boolean,volume:number,pitch=1):void {
     const old=this.loops.get(name),level=this.level()*volume;
@@ -148,7 +149,9 @@ export class RaceAudioController {
     }else if(previous&&sample.crashPhase===0&&sample.impacts>previous.impacts){
       this.cue('crash',35,0.25);
     }
-    if(previous&&sample.passes>previous.passes)this.cue('horn1',25,0.25,sample.trafficPan);
+    const nearMiss=previous&&phase===1&&sample.crashPhase===0&&(sample.nearMisses??0)>(previous.nearMisses??0);
+    if(nearMiss)this.cue('drift',30,0.28,clamp(sample.nearSide??0,-1,1),0.18);
+    else if(previous&&sample.passes>previous.passes)this.cue('horn1',25,0.25,sample.trafficPan);
     if(phase>=2&&phase<=4&&previousPhase<2){
       // Alternate the original recordings using race identity, without consuming
       // simulation RNG or allowing audio to influence the result.
@@ -245,10 +248,10 @@ export const RaceAudioPresentation=defineSystem({
   name:'RaceAudioPresentation',stage:'LateUpdate',after:['RaceAudioLifecycle'],
   query:query(read(RouteDriver),read(RouteTrafficCoordinates),read(TerrainDriver),read(CrashDriver),read(TrafficPool)),
   runIf:{any:[{query:query(read(RouteDriver))},{resource:RaceState,field:'initialized',value:true}]},
-  resources:[read(RaceState),read(RaceMode),read(DrivingState),read(DrivingInput)],
+  resources:[read(RaceState),read(RaceMode),read(DrivingState),read(DrivingInput),read(NearMissCombo)],
   run(ctx,q){
     if(!activeController||ctx.step===0)return;
-    const race=ctx.get(RaceState),driving=ctx.get(DrivingState),held=ctx.get(DrivingInput),source=originalRouteSources(ctx.get(RaceMode).value);
+    const race=ctx.get(RaceState),driving=ctx.get(DrivingState),held=ctx.get(DrivingInput),combo=ctx.get(NearMissCombo),source=originalRouteSources(ctx.get(RaceMode).value);
     if(!race.initialized||q.count!==1){activeController.deactivate();return;}
     for(const chunk of q.chunks())for(let row=0;row<chunk.length;row++){
       const route=chunk.get(RouteDriver,row),coordinates=chunk.get(RouteTrafficCoordinates,row),terrain=chunk.get(TerrainDriver,row),crash=chunk.get(CrashDriver,row),pool=chunk.get(TrafficPool,row);
@@ -260,7 +263,7 @@ export const RaceAudioPresentation=defineSystem({
       activeController.sample({active:route.initialized,mode:ctx.get(RaceMode).value,raceEpoch:race.raceEpoch,phase:race.phase,resumePhase:race.resumePhase,
         countdownTicks:race.countdownTicks,remainingTicks:race.remainingTicks,checkpoints:race.consumedCheckpoints,passes:route.passAwardCount,
         speed:driving.legacySpeed,gear:driving.gear,held:held.keyboard|held.ui,crashPhase:crash.phase,impacts:crash.consumedAcceptedCount,
-        skidding:terrain.skidding,offRoad:terrain.leftOutside||terrain.rightOutside,traffic:nearest<0?0:nearest+1,
+        skidding:terrain.skidding,offRoad:terrain.leftOutside||terrain.rightOutside,nearMisses:combo.raceEpoch===race.raceEpoch?combo.totalEvents:0,nearSide:combo.lastSide,traffic:nearest<0?0:nearest+1,
         trafficPan:nearest<0?0:clamp(pool.offset[nearest]!-driving.lateral,-1,1)},gameengine.clock.wallNow()/1000);
     }
   }

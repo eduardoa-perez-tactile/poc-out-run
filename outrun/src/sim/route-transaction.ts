@@ -13,6 +13,7 @@ import {hydrateRouteTrafficPool,packRouteTrafficPool} from './route-traffic-stat
 import {evaluateRouteCollisionDriver,queryRouteCollisionContacts} from './route-collision-contacts.ts';
 import {readCollisionLedger} from './collision-state.ts';
 import {minorBumpSpeed} from './collision-response.ts';
+import {nearMissCandidates,eligibleNearMisses,type NearMissCandidate} from './near-miss-math.ts';
 import type {DrivingControls} from './driving-math.ts';
 import type {CollisionPlayerMotion} from './collision-motion.ts';
 import type {SourceBiomeId} from '../content/biome.ts';
@@ -22,7 +23,7 @@ export interface RouteActorSnapshot {
   terrain:TerrainDriverValue;crash:CrashDriverValue;collision:CollisionDriverValue;pool:TrafficPoolValue;
 }
 export interface RouteActorResult extends RouteActorSnapshot {
-  hit:ContactAcceptedValue|null;awards:TrafficPassCandidate[];
+  hit:ContactAcceptedValue|null;awards:TrafficPassCandidate[];nearMisses?:NearMissCandidate[];
 }
 function need(value:boolean,message:string):asserts value{if(!value)throw new Error('Route transaction: '+message);}
 function gradient(value:number):RouteGradient {need(value===-1||value===0||value===1,'invalid selected gradient');return value;}
@@ -117,7 +118,10 @@ export function commitRouteActors(before:RouteActorSnapshot,controls:DrivingCont
   }
   // Both outgoing and destination collision reads are complete. Consume the
   // exclusively owned advance result, then transfer finalized ORIGINAL old lives.
+  const closePasses=nearMissCandidates(trace,advanced.pool,advanced.passCandidates,outgoing,driving.legacySpeed,
+    route.pendingHandoff||evaluation.hit!==null||physical.lockedThisTick||route.goalEntered);
   const final=finalizeOwnedTrafficPool(advanced,(outgoingMask&evaluation.eligibilityMask)>>>0,rng);
+  const nearMisses=eligibleNearMisses(closePasses,final.awards);
   const finalRaw=route.pendingHandoff
     ?rebaseTrafficPool(final.pool,destination.id,route.pendingOutgoingCamera,destination,identityDomain(identity))
     :final.pool;
@@ -125,7 +129,7 @@ export function commitRouteActors(before:RouteActorSnapshot,controls:DrivingCont
   let amount=0;for(const award of final.awards)amount+=award.points;
   const latched=publishRoutePassAwards({...route,gradient:gradient(route.gradient)} as RouteDriverState,route.pendingOldMapEpoch,amount,step);
   return {route:{...route,...latched,pending:false},...packed,driving,terrain:physical.driver,crash,
-    collision:evaluation.driver,hit:evaluation.hit,awards:final.awards};
+    collision:evaluation.driver,hit:evaluation.hit,awards:final.awards,nearMisses};
 }
 function identityDomain(identity:{routeEpoch:number;mapEpoch:number}){
   return {kind:'source-route' as const,routeEpoch:identity.routeEpoch,mapEpoch:identity.mapEpoch};

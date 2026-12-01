@@ -1,6 +1,6 @@
 import {defineSystem,query,read,write} from '@gameengine/runtime';
 import {RaceOwner,RaceState,RaceMode,RaceRestartRequested,RouteDriver,RouteResetRequested,TerrainDriver,CrashDriver,
-  DrivingState,DrivingPauseRequested,type RaceStateValue} from '../schema.gen.ts';
+  DrivingState,DrivingPauseRequested,NearMissCombo,type RaceStateValue} from '../schema.gen.ts';
 import {originalRouteSources} from '../content/route-boot.ts';
 import type {SourceBiomeId} from '../content/biome.ts';
 import {createRaceFlow,admitRaceTick,finishRaceTick,raceControlMode,RacePhase,
@@ -68,7 +68,7 @@ export const FinishRace=defineSystem({
   name:'FinishRace',after:['AdvanceTraffic','BeginCrashRecovery'],
   runIf:{query:query(read(RaceOwner))},
   query:query(read(RaceOwner),read(RouteDriver),read(TerrainDriver),read(CrashDriver)),
-  resources:[write(RaceState),write(DrivingState),read(RaceMode)],
+  resources:[write(RaceState),write(DrivingState),read(RaceMode),read(NearMissCombo)],
   run(ctx,owners){
     if(owners.count!==1)throw new Error('Race finish requires one complete actor owner');
     for(const chunk of owners.chunks())for(let row=0;row<chunk.length;row++){
@@ -79,7 +79,9 @@ export const FinishRace=defineSystem({
         racingAdmitted:previous.racingAdmitted,activeTick:previous.activeTick,resetRoute:false};
       if(route.gradient!==-1&&route.gradient!==0&&route.gradient!==1)throw new Error('Invalid race route profile');
       const data=originalRouteSources(ctx.get(RaceMode).value).get(route.mapId as SourceBiomeId,route.gradient);
+      const combo=ctx.get(NearMissCombo);
       const next=finishRaceTick(admission,{routeEpoch:route.routeEpoch,mapId:route.mapId,
+        nearMissBonus:combo.raceEpoch===previous.raceEpoch&&combo.bonusStep===ctx.step?combo.bonusPoints:0,
         playerRow:Math.floor((route.camera+data.playerOffsetZ)/data.segmentLength)%data.totalCount,
         crashPhase:crash.phase,legacySpeed:driving.legacySpeed,leftEffect:terrain.leftEffect,rightEffect:terrain.rightEffect,
         checkpointCount:route.checkpointCount,checkpointStep:route.checkpointStep,checkpointBonusSeconds:route.checkpointBonusSeconds,
