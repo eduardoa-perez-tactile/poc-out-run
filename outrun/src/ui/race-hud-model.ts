@@ -5,6 +5,23 @@ export interface RaceHudModel {
   time:string;score:string;lap:string;speed:string;gear:string;stage:string;
   notice:string;bonus:string;showNotice:boolean;showBonus:boolean;urgent:boolean;
   routeTree:string;checkpointLap:string;showCheckpoint:boolean;
+  comboLabel?:string;comboFill?:number;showCombo?:boolean;
+  nearMissLabel?:string;showNearMiss?:boolean;nearLeft?:boolean;nearRight?:boolean;
+}
+export interface NearMissHudState {
+  initialized:boolean;raceEpoch:number;chain:number;multiplier:number;idleTicks:number;holdTicks:number;
+  totalEvents:number;lastSide:number;lastPoints:number;
+}
+/** Fixed-step combo time freezes with the race; presentation never grants points. */
+export function nearMissHudModel(race:Pick<RaceStateValue,'initialized'|'raceEpoch'|'phase'|'resumePhase'>,combo?:Readonly<NearMissHudState>){
+  const phase=race.phase===8?race.resumePhase:race.phase;
+  const active=race.initialized&&phase===1&&combo?.initialized===true&&combo.raceEpoch===race.raceEpoch;
+  const showCombo=active&&combo.chain>0;
+  const showNearMiss=active&&combo.totalEvents>0&&combo.idleTicks<30;
+  const comboFill=showCombo?Math.max(0,Math.min(1,1-combo.idleTicks/Math.max(1,combo.holdTicks))):0;
+  return {comboLabel:`COMBO x${active?combo.multiplier:1} · ${Math.ceil(comboFill*100)}%`,comboFill,
+    showCombo,nearMissLabel:`NEAR MISS +${formatRaceScore(active?combo.lastPoints:0)}`,showNearMiss,
+    nearLeft:showNearMiss&&combo.lastSide<0,nearRight:showNearMiss&&combo.lastSide>0};
 }
 export interface RaceResultsModel {title:string;score:string;summary:string;}
 export function formatRaceScore(score:number):string{return String(Math.trunc(score)).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
@@ -34,11 +51,11 @@ export function createRouteHudFeedback(){
   };
 }
 /** Source Globals.h HUD_SPEED_FACTOR1.65f; UI never feeds displayed values back. */
-export function raceHudModel(race:Readonly<RaceStateValue>,driving:Readonly<DrivingStateValue>,mode=0,feedback?:ReturnType<ReturnType<typeof createRouteHudFeedback>>):RaceHudModel{
+export function raceHudModel(race:Readonly<RaceStateValue>,driving:Readonly<DrivingStateValue>,mode=0,feedback?:ReturnType<ReturnType<typeof createRouteHudFeedback>>,combo?:Readonly<NearMissHudState>):RaceHudModel{
   const finishing=race.phase>=2&&race.phase<=5;
   const notice=race.phase===0?(race.countdownTicks>180?'READY':String(Math.max(1,Math.ceil(race.countdownTicks/60)))):
     race.phase===1&&race.phaseTicks<45?'GO!':finishing?'GOAL!':race.phase===8?'PAUSED':'';
-  return {...(feedback??{routeTree:routeTreeArt(1),checkpointLap:'',showCheckpoint:false}),time:String(Math.ceil(race.remainingTicks/60)),score:formatRaceScore(race.score),lap:formatRaceTime(race.stageTicks),
+  return {...nearMissHudModel(race,combo),...(feedback??{routeTree:routeTreeArt(1),checkpointLap:'',showCheckpoint:false}),time:String(Math.ceil(race.remainingTicks/60)),score:formatRaceScore(race.score),lap:formatRaceTime(race.stageTicks),
     speed:String(Math.trunc(Math.fround(Math.fround(driving.legacySpeed)*Math.fround(1.65)))),
     gear:`${driving.manual?'MANUAL':'AUTO'} · ${driving.gear===0?'LOW':'HIGH'}`,
     stage:race.mapId===16?'GOAL':`STAGE ${Math.min(mode!==0?15:5,race.stage+1)}/${mode!==0?15:5}`,notice,

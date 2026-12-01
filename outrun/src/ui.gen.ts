@@ -203,12 +203,18 @@ declare module '@gameengine/ui' {
      *   - `routeTree`: image, default {"guid":"271b8a1d-9c98-55a9-a3ff-897996f69f73"}
      *   - `checkpointLap`: text, default "00 '42 ''36"
      *   - `showCheckpoint`: yesno, default false
+     *   - `comboLabel`: text, default "COMBO x1"
+     *   - `showCombo`: yesno, default false
+     *   - `nearMissLabel`: text, default "NEAR MISS +10,000"
+     *   - `showNearMiss`: yesno, default false
+     *   - `nearLeft`: yesno, default false
+     *   - `nearRight`: yesno, default false
      * Events: none
      * Code areas: none
      * Refs: none
      */
     'race-hud': {
-      props: { time: string | { loc: string } | LocText; score: string | { loc: string } | LocText; lap: string | { loc: string } | LocText; speed: string | { loc: string } | LocText; gear: string | { loc: string } | LocText; stage: string | { loc: string } | LocText; notice: string | { loc: string } | LocText; bonus: string | { loc: string } | LocText; showNotice: boolean; showBonus: boolean; urgent: boolean; routeTree: string; checkpointLap: string | { loc: string } | LocText; showCheckpoint: boolean };
+      props: { time: string | { loc: string } | LocText; score: string | { loc: string } | LocText; lap: string | { loc: string } | LocText; speed: string | { loc: string } | LocText; gear: string | { loc: string } | LocText; stage: string | { loc: string } | LocText; notice: string | { loc: string } | LocText; bonus: string | { loc: string } | LocText; showNotice: boolean; showBonus: boolean; urgent: boolean; routeTree: string; checkpointLap: string | { loc: string } | LocText; showCheckpoint: boolean; comboLabel: string | { loc: string } | LocText; showCombo: boolean; nearMissLabel: string | { loc: string } | LocText; showNearMiss: boolean; nearLeft: boolean; nearRight: boolean };
       areas: never;
       refs: never;
     };

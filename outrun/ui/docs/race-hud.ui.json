@@ -21,7 +21,11 @@
         "rh_notice",
         "rh_bonus",
         "rh_route",
-        "rh_checkpoint"
+        "rh_checkpoint",
+        "rh_combo",
+        "rh_near_miss",
+        "rh_near_left",
+        "rh_near_right"
       ]
     },
     "rh_top": {
@@ -476,6 +480,181 @@
         "textAlign": "center"
       },
       "property": "checkpointLap"
+    },
+    "rh_combo": {
+      "type": "element",
+      "name": "Element",
+      "children": [
+        "rh_combo_label"
+      ],
+      "style": {
+        "pad": 0,
+        "position": "anchored",
+        "anchor": [
+          0.3,
+          0
+        ],
+        "pivot": [
+          0.5,
+          0
+        ],
+        "offset": [
+          0,
+          164
+        ],
+        "w": 360,
+        "h": 40,
+        "dir": "column",
+        "gap": 5
+      },
+      "show": "showCombo"
+    },
+    "rh_combo_label": {
+      "type": "label",
+      "name": "Label",
+      "text": "COMBO x1",
+      "property": "comboLabel",
+      "style": {
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 32,
+        "color": "#f7f700ff",
+        "shadowX": 2,
+        "shadowY": 2,
+        "shadowColor": "#000000ff",
+        "textAlign": "center",
+        "w": "100%",
+        "h": 36
+      }
+    },
+    "rh_near_miss": {
+      "type": "label",
+      "name": "Label",
+      "text": "NEAR MISS +10,000",
+      "property": "nearMissLabel",
+      "style": {
+        "position": "anchored",
+        "anchor": [
+          0.3,
+          0
+        ],
+        "pivot": [
+          0.5,
+          0
+        ],
+        "offset": [
+          0,
+          220
+        ],
+        "w": 500,
+        "h": 44,
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 32,
+        "fitMin": 28,
+        "color": "#ffffffff",
+        "textAlign": "center",
+        "shadowX": 2,
+        "shadowY": 2,
+        "shadowColor": "#000000ff"
+      },
+      "show": "showNearMiss"
+    },
+    "rh_near_left": {
+      "type": "element",
+      "name": "Element",
+      "children": [
+        "rh_near_left_a",
+        "rh_near_left_b"
+      ],
+      "style": {
+        "pad": 0,
+        "position": "anchored",
+        "anchor": [
+          0.31,
+          0.77
+        ],
+        "pivot": "centre",
+        "w": 100,
+        "h": 30,
+        "dir": "column",
+        "gap": 8,
+        "rotate": -14
+      },
+      "show": "nearLeft"
+    },
+    "rh_near_left_a": {
+      "type": "element",
+      "name": "Element",
+      "children": [],
+      "style": {
+        "pad": 0,
+        "w": "100%",
+        "h": 4,
+        "bg": "#f7f700ff",
+        "attach": true
+      }
+    },
+    "rh_near_left_b": {
+      "type": "element",
+      "name": "Element",
+      "children": [],
+      "style": {
+        "pad": 0,
+        "w": "66%",
+        "h": 3,
+        "bg": "#ffffffff",
+        "attach": true
+      }
+    },
+    "rh_near_right": {
+      "type": "element",
+      "name": "Element",
+      "children": [
+        "rh_near_right_a",
+        "rh_near_right_b"
+      ],
+      "style": {
+        "pad": 0,
+        "position": "anchored",
+        "anchor": [
+          0.69,
+          0.77
+        ],
+        "pivot": "centre",
+        "w": 100,
+        "h": 30,
+        "dir": "column",
+        "gap": 8,
+        "rotate": 14
+      },
+      "show": "nearRight"
+    },
+    "rh_near_right_a": {
+      "type": "element",
+      "name": "Element",
+      "children": [],
+      "style": {
+        "pad": 0,
+        "w": "100%",
+        "h": 4,
+        "bg": "#f7f700ff",
+        "attach": true
+      }
+    },
+    "rh_near_right_b": {
+      "type": "element",
+      "name": "Element",
+      "children": [],
+      "style": {
+        "pad": 0,
+        "w": "66%",
+        "h": 3,
+        "bg": "#ffffffff",
+        "attach": true
+      }
     }
   },
   "view": {
@@ -550,6 +729,30 @@
       "default": "00 '42 ''36"
     },
     "showCheckpoint": {
+      "type": "yesno",
+      "default": false
+    },
+    "comboLabel": {
+      "type": "text",
+      "default": "COMBO x1"
+    },
+    "showCombo": {
+      "type": "yesno",
+      "default": false
+    },
+    "nearMissLabel": {
+      "type": "text",
+      "default": "NEAR MISS +10,000"
+    },
+    "showNearMiss": {
+      "type": "yesno",
+      "default": false
+    },
+    "nearLeft": {
+      "type": "yesno",
+      "default": false
+    },
+    "nearRight": {
       "type": "yesno",
       "default": false
     }
