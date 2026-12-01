@@ -145,6 +145,12 @@ export const schemaIr = {
           "lanes": 1
         },
         {
+          "name": "heavy",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
           "name": "contactKind",
           "kind": "u32",
           "scalar": "u32",
@@ -3341,6 +3347,24 @@ export const schemaIr = {
           "kind": "array",
           "scalar": "u32",
           "lanes": 32
+        },
+        {
+          "name": "impactTicks",
+          "kind": "array",
+          "scalar": "u32",
+          "lanes": 32
+        },
+        {
+          "name": "impactDelta",
+          "kind": "array",
+          "scalar": "f32",
+          "lanes": 32
+        },
+        {
+          "name": "impactRestoreSpeed",
+          "kind": "array",
+          "scalar": "f32",
+          "lanes": 32
         }
       ],
       "package": "OutRun"
@@ -4775,6 +4799,7 @@ export interface CollisionBumpStateViews {
   direction: Float32Array;
   strength: Float32Array;
   graceTicks: Uint32Array;
+  heavy: Uint8Array;
   contactKind: Uint32Array;
   contactMapId: Uint32Array;
   contactId: Uint32Array;
@@ -4792,6 +4817,7 @@ export interface CollisionBumpStateValue {
   direction: number;
   strength: number;
   graceTicks: number;
+  heavy: boolean;
   contactKind: number;
   contactMapId: number;
   contactId: number;
@@ -4799,7 +4825,7 @@ export interface CollisionBumpStateValue {
   contactGeneration: number;
 }
 /** CollisionBumpState (resource, sim) */
-export const CollisionBumpState = typeToken<CollisionBumpStateViews, CollisionBumpStateValue>('CollisionBumpState', 'resource', { sig: 'initialized:bool:1,raceEpoch:u32:1,mapEpoch:u32:1,lastStep:u32:1,impactCount:u32:1,ticks:u32:1,delta:f32:1,direction:f32:1,strength:f32:1,graceTicks:u32:1,contactKind:u32:1,contactMapId:u32:1,contactId:u32:1,contactEpoch:u32:1,contactGeneration:u32:1', read: (v: CollisionBumpStateViews, i: number, o: Record<string, unknown>) => { o.initialized = v.initialized[i] !== 0; o.raceEpoch = v.raceEpoch[i]; o.mapEpoch = v.mapEpoch[i]; o.lastStep = v.lastStep[i]; o.impactCount = v.impactCount[i]; o.ticks = v.ticks[i]; o.delta = v.delta[i]; o.direction = v.direction[i]; o.strength = v.strength[i]; o.graceTicks = v.graceTicks[i]; o.contactKind = v.contactKind[i]; o.contactMapId = v.contactMapId[i]; o.contactId = v.contactId[i]; o.contactEpoch = v.contactEpoch[i]; o.contactGeneration = v.contactGeneration[i]; return o; } });
+export const CollisionBumpState = typeToken<CollisionBumpStateViews, CollisionBumpStateValue>('CollisionBumpState', 'resource', { sig: 'initialized:bool:1,raceEpoch:u32:1,mapEpoch:u32:1,lastStep:u32:1,impactCount:u32:1,ticks:u32:1,delta:f32:1,direction:f32:1,strength:f32:1,graceTicks:u32:1,heavy:bool:1,contactKind:u32:1,contactMapId:u32:1,contactId:u32:1,contactEpoch:u32:1,contactGeneration:u32:1', read: (v: CollisionBumpStateViews, i: number, o: Record<string, unknown>) => { o.initialized = v.initialized[i] !== 0; o.raceEpoch = v.raceEpoch[i]; o.mapEpoch = v.mapEpoch[i]; o.lastStep = v.lastStep[i]; o.impactCount = v.impactCount[i]; o.ticks = v.ticks[i]; o.delta = v.delta[i]; o.direction = v.direction[i]; o.strength = v.strength[i]; o.graceTicks = v.graceTicks[i]; o.heavy = v.heavy[i] !== 0; o.contactKind = v.contactKind[i]; o.contactMapId = v.contactMapId[i]; o.contactId = v.contactId[i]; o.contactEpoch = v.contactEpoch[i]; o.contactGeneration = v.contactGeneration[i]; return o; } });
 
 export interface CollisionDriverViews {
   mapId: Uint32Array;
@@ -6030,6 +6056,9 @@ export interface TrafficPoolViews {
   cooldown: Uint32Array;
   parked: Uint32Array;
   motionTicks: Uint32Array;
+  impactTicks: Uint32Array;
+  impactDelta: Float32Array;
+  impactRestoreSpeed: Float32Array;
 }
 export interface TrafficPoolValue {
   mapId: number;
@@ -6055,9 +6084,12 @@ export interface TrafficPoolValue {
   cooldown: number[];
   parked: number[];
   motionTicks: number[];
+  impactTicks: number[];
+  impactDelta: number[];
+  impactRestoreSpeed: number[];
 }
 /** TrafficPool (component, sim) */
-export const TrafficPool = typeToken<TrafficPoolViews, TrafficPoolValue>('TrafficPool', 'component', { sig: 'mapId:u32:1,initialized:bool:1,population:u32:1,seedLo:u32:1,seedHi:u32:1,originZ:f32:1,aiCursor:u32:1,epoch:u32:1,z:array:32,previousZ:array:32,offset:array:32,previousOffset:array:32,speed:array:32,target:array:32,side:array:32,ai:array:32,active:array:32,generation:array:32,passed:array:32,moving:array:32,cooldown:array:32,parked:array:32,motionTicks:array:32', read: (v: TrafficPoolViews, i: number, o: Record<string, unknown>) => { o.mapId = v.mapId[i]; o.initialized = v.initialized[i] !== 0; o.population = v.population[i]; o.seedLo = v.seedLo[i]; o.seedHi = v.seedHi[i]; o.originZ = v.originZ[i]; o.aiCursor = v.aiCursor[i]; o.epoch = v.epoch[i]; o.z = $r.lanes(v.z, i, 32, o.z); o.previousZ = $r.lanes(v.previousZ, i, 32, o.previousZ); o.offset = $r.lanes(v.offset, i, 32, o.offset); o.previousOffset = $r.lanes(v.previousOffset, i, 32, o.previousOffset); o.speed = $r.lanes(v.speed, i, 32, o.speed); o.target = $r.lanes(v.target, i, 32, o.target); o.side = $r.lanes(v.side, i, 32, o.side); o.ai = $r.lanes(v.ai, i, 32, o.ai); o.active = $r.lanes(v.active, i, 32, o.active); o.generation = $r.lanes(v.generation, i, 32, o.generation); o.passed = $r.lanes(v.passed, i, 32, o.passed); o.moving = $r.lanes(v.moving, i, 32, o.moving); o.cooldown = $r.lanes(v.cooldown, i, 32, o.cooldown); o.parked = $r.lanes(v.parked, i, 32, o.parked); o.motionTicks = $r.lanes(v.motionTicks, i, 32, o.motionTicks); return o; } });
+export const TrafficPool = typeToken<TrafficPoolViews, TrafficPoolValue>('TrafficPool', 'component', { sig: 'mapId:u32:1,initialized:bool:1,population:u32:1,seedLo:u32:1,seedHi:u32:1,originZ:f32:1,aiCursor:u32:1,epoch:u32:1,z:array:32,previousZ:array:32,offset:array:32,previousOffset:array:32,speed:array:32,target:array:32,side:array:32,ai:array:32,active:array:32,generation:array:32,passed:array:32,moving:array:32,cooldown:array:32,parked:array:32,motionTicks:array:32,impactTicks:array:32,impactDelta:array:32,impactRestoreSpeed:array:32', read: (v: TrafficPoolViews, i: number, o: Record<string, unknown>) => { o.mapId = v.mapId[i]; o.initialized = v.initialized[i] !== 0; o.population = v.population[i]; o.seedLo = v.seedLo[i]; o.seedHi = v.seedHi[i]; o.originZ = v.originZ[i]; o.aiCursor = v.aiCursor[i]; o.epoch = v.epoch[i]; o.z = $r.lanes(v.z, i, 32, o.z); o.previousZ = $r.lanes(v.previousZ, i, 32, o.previousZ); o.offset = $r.lanes(v.offset, i, 32, o.offset); o.previousOffset = $r.lanes(v.previousOffset, i, 32, o.previousOffset); o.speed = $r.lanes(v.speed, i, 32, o.speed); o.target = $r.lanes(v.target, i, 32, o.target); o.side = $r.lanes(v.side, i, 32, o.side); o.ai = $r.lanes(v.ai, i, 32, o.ai); o.active = $r.lanes(v.active, i, 32, o.active); o.generation = $r.lanes(v.generation, i, 32, o.generation); o.passed = $r.lanes(v.passed, i, 32, o.passed); o.moving = $r.lanes(v.moving, i, 32, o.moving); o.cooldown = $r.lanes(v.cooldown, i, 32, o.cooldown); o.parked = $r.lanes(v.parked, i, 32, o.parked); o.motionTicks = $r.lanes(v.motionTicks, i, 32, o.motionTicks); o.impactTicks = $r.lanes(v.impactTicks, i, 32, o.impactTicks); o.impactDelta = $r.lanes(v.impactDelta, i, 32, o.impactDelta); o.impactRestoreSpeed = $r.lanes(v.impactRestoreSpeed, i, 32, o.impactRestoreSpeed); return o; } });
 
 export interface TrafficRebaseRequestedViews {
   mapId: Uint32Array;

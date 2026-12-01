@@ -22,7 +22,7 @@ const hit:ContactAcceptedValue={kind:2,mapId:1,id:0,epoch:1,generation:1,slot:0,
   playerX:0,playerZ:45750,otherX:-384,otherZ:45900,impactSpeed:200,handlingCap:200,collisionDir:-.24,curve:0};
 const tick={step:2,raceEpoch:1,mapEpoch:1,admitted:true,paused:false,blocked:false};
 const controls={throttle:true,brake:false,left:false,right:true,up:false,down:false};
-worldTest('collision.bump glancing clips and faster rear traffic stay controllable while direct fast hits crash',()=>{
+worldTest('collision.bump glancing clips and faster rear traffic stay controllable while central fast hits remain distinguishable',()=>{
   expect(isMinorCollision(contact,200,100)).toBe(true);
   const central={...contact,witness:{...contact.witness,b:{x:0,z:45900}}};
   expect(isMinorCollision(central,200,100)).toBe(false);
