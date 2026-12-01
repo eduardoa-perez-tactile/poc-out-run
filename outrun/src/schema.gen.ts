@@ -1187,6 +1187,137 @@ export const schemaIr = {
       "package": "OutRun"
     },
     {
+      "name": "NearMissCombo",
+      "kind": "resource",
+      "sim": true,
+      "fields": [
+        {
+          "name": "initialized",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
+          "name": "raceEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "lastStep",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "chain",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "multiplier",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1,
+          "default": 1
+        },
+        {
+          "name": "idleTicks",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "holdTicks",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "lastImpactCount",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "totalEvents",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "lastEventStep",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "lastSide",
+          "kind": "i32",
+          "scalar": "i32",
+          "lanes": 1
+        },
+        {
+          "name": "lastPoints",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "bonusStep",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "bonusPoints",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "totalBonus",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        }
+      ],
+      "package": "OutRun"
+    },
+    {
+      "name": "NearMissFeed",
+      "kind": "resource",
+      "sim": true,
+      "fields": [
+        {
+          "name": "raceEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "step",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "count",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "side",
+          "kind": "i32",
+          "scalar": "i32",
+          "lanes": 1
+        }
+      ],
+      "package": "OutRun"
+    },
+    {
       "name": "PreRaceAction",
       "kind": "event",
       "sim": true,
@@ -4788,6 +4919,58 @@ export interface Map01ArtSlotValue {
 }
 /** Map01ArtSlot (component, presentation-only) */
 export const Map01ArtSlot = typeToken<Map01ArtSlotViews, Map01ArtSlotValue>('Map01ArtSlot', 'component', { sig: 'slot:u32:1', read: (v: Map01ArtSlotViews, i: number, o: Record<string, unknown>) => { o.slot = v.slot[i]; return o; } });
+
+export interface NearMissComboViews {
+  initialized: Uint8Array;
+  raceEpoch: Uint32Array;
+  lastStep: Uint32Array;
+  chain: Uint32Array;
+  multiplier: Uint32Array;
+  idleTicks: Uint32Array;
+  holdTicks: Uint32Array;
+  lastImpactCount: Uint32Array;
+  totalEvents: Uint32Array;
+  lastEventStep: Uint32Array;
+  lastSide: Int32Array;
+  lastPoints: Uint32Array;
+  bonusStep: Uint32Array;
+  bonusPoints: Uint32Array;
+  totalBonus: Uint32Array;
+}
+export interface NearMissComboValue {
+  initialized: boolean;
+  raceEpoch: number;
+  lastStep: number;
+  chain: number;
+  multiplier: number;
+  idleTicks: number;
+  holdTicks: number;
+  lastImpactCount: number;
+  totalEvents: number;
+  lastEventStep: number;
+  lastSide: number;
+  lastPoints: number;
+  bonusStep: number;
+  bonusPoints: number;
+  totalBonus: number;
+}
+/** NearMissCombo (resource, sim) */
+export const NearMissCombo = typeToken<NearMissComboViews, NearMissComboValue>('NearMissCombo', 'resource', { sig: 'initialized:bool:1,raceEpoch:u32:1,lastStep:u32:1,chain:u32:1,multiplier:u32:1,idleTicks:u32:1,holdTicks:u32:1,lastImpactCount:u32:1,totalEvents:u32:1,lastEventStep:u32:1,lastSide:i32:1,lastPoints:u32:1,bonusStep:u32:1,bonusPoints:u32:1,totalBonus:u32:1', read: (v: NearMissComboViews, i: number, o: Record<string, unknown>) => { o.initialized = v.initialized[i] !== 0; o.raceEpoch = v.raceEpoch[i]; o.lastStep = v.lastStep[i]; o.chain = v.chain[i]; o.multiplier = v.multiplier[i]; o.idleTicks = v.idleTicks[i]; o.holdTicks = v.holdTicks[i]; o.lastImpactCount = v.lastImpactCount[i]; o.totalEvents = v.totalEvents[i]; o.lastEventStep = v.lastEventStep[i]; o.lastSide = v.lastSide[i]; o.lastPoints = v.lastPoints[i]; o.bonusStep = v.bonusStep[i]; o.bonusPoints = v.bonusPoints[i]; o.totalBonus = v.totalBonus[i]; return o; } });
+
+export interface NearMissFeedViews {
+  raceEpoch: Uint32Array;
+  step: Uint32Array;
+  count: Uint32Array;
+  side: Int32Array;
+}
+export interface NearMissFeedValue {
+  raceEpoch: number;
+  step: number;
+  count: number;
+  side: number;
+}
+/** NearMissFeed (resource, sim) */
+export const NearMissFeed = typeToken<NearMissFeedViews, NearMissFeedValue>('NearMissFeed', 'resource', { sig: 'raceEpoch:u32:1,step:u32:1,count:u32:1,side:i32:1', read: (v: NearMissFeedViews, i: number, o: Record<string, unknown>) => { o.raceEpoch = v.raceEpoch[i]; o.step = v.step[i]; o.count = v.count[i]; o.side = v.side[i]; return o; } });
 
 export interface PreRaceActionViews {
   action: Uint32Array;

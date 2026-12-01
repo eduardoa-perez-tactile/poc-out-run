@@ -9,6 +9,7 @@ export { HillProofOverlay } from './ui/hill-proof.tsx';
 export { DrivingControlsOverlay } from './ui/driving-controls.tsx';
 export { VehiclePresentation } from './render/vehicle-presentation.ts';
 export { CarFeedbackPresentation } from './render/car-feedback.ts';
+export {AdvanceNearMissCombo} from './sim/near-miss.ts';
 export { ForkPreviewInput, ForkPreviewControl, AdvanceForkTransition } from './sim/fork-preview.ts';
 
 export {Map01Presentation} from "./render/map01-presentation.ts";
