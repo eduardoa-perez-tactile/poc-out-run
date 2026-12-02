@@ -146,7 +146,7 @@ declare module '@gameengine/ui' {
      *
      * Properties:
      *   - `screen`: enum home | options | mode | gears | car, default "home"
-     *   - `backgroundImage`: image, default {"guid":"92a936c8-c393-55b4-99fa-1577809ea30a"}
+     *   - `backgroundImage`: image, default {"guid":"fb5cf2ab-df81-4246-bdd2-afbb8178300a"}
      *   - `logoImage`: image, default {"guid":"bb996565-daa0-5c2e-a839-98aa54e5afc1"}
      *   - `carImage`: image, default {"guid":"ea2af638-351f-5fc8-9336-ea546c30f216"}
      *   - `gearLeftImage`: image, default {"guid":"2fe74eb6-149a-58a2-bc45-71dd8be04c0b"}

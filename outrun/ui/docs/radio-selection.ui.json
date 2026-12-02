@@ -13,7 +13,7 @@
         "w": "100%",
         "h": "100%",
         "pad": 0,
-        "bg": "#0094ffff",
+        "bg": "#101820ff",
         "position": "anchored",
         "anchor": [
           0,
@@ -30,15 +30,17 @@
       },
       "children": [
         "rs_background",
+        "rs_heading",
         "rs_title",
-        "rs_dial",
-        "rs_hand"
+        "rs_instrument"
       ]
     },
     "rs_background": {
       "type": "icon",
       "name": "Icon",
-      "image": "textures/radio/radioBackground",
+      "image": {
+        "guid": "fb5cf2ab-df81-4246-bdd2-afbb8178300a"
+      },
       "style": {
         "size": 32,
         "position": "anchored",
@@ -52,7 +54,7 @@
         ],
         "w": "100%",
         "h": "100%",
-        "fit": "fill",
+        "fit": "cover",
         "attach": true
       }
     },
@@ -67,7 +69,7 @@
         "position": "anchored",
         "anchor": [
           0.5,
-          0.5
+          0.46
         ],
         "pivot": "centre",
         "offset": [
@@ -88,23 +90,19 @@
         "guid": "4d2a70bb-4167-5695-b26e-b257eb460a85"
       },
       "style": {
-        "size": 32,
         "position": "anchored",
         "anchor": [
-          0.39739414,
-          0.8725
+          0.5,
+          0.5
         ],
-        "pivot": [
-          0,
-          1
-        ],
+        "pivot": "centre",
         "offset": [
-          0,
-          0
+          24,
+          -52
         ],
-        "w": "41.042345%",
-        "h": "13.0246%",
-        "fit": "fill",
+        "w": 504,
+        "h": 120,
+        "fit": "contain",
         "attach": true
       },
       "property": "dialImage"
@@ -116,26 +114,91 @@
         "guid": "2e998e77-d306-5184-81c6-6965ca3eef1f"
       },
       "style": {
-        "size": 32,
         "position": "anchored",
         "anchor": [
-          0.35703583,
-          1
+          0.5,
+          0.5
         ],
-        "pivot": [
-          0,
-          1
+        "pivot": "centre",
+        "offset": [
+          -11,
+          6
         ],
+        "w": 532,
+        "h": 236,
+        "fit": "contain",
+        "attach": true
+      },
+      "property": "handImage"
+    },
+    "rs_heading": {
+      "type": "label",
+      "name": "Radio screen heading",
+      "text": "SELECT MUSIC",
+      "style": {
+        "position": "anchored",
+        "anchor": [
+          0.5,
+          0.27
+        ],
+        "pivot": "centre",
         "offset": [
           0,
           0
         ],
-        "w": "43.322475%",
-        "h": "25.61505%",
-        "fit": "fill",
-        "attach": true
-      },
-      "property": "handImage"
+        "w": 1100,
+        "h": 72,
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 58,
+        "fitMin": 44,
+        "color": "#ffffffff",
+        "textAlign": "center",
+        "outline": 1,
+        "outlineColor": "#000000ff"
+      }
+    },
+    "rs_instrument": {
+      "type": "element",
+      "name": "Radio instrument frame",
+      "children": [
+        "rs_instrument_face"
+      ],
+      "style": {
+        "position": "anchored",
+        "anchor": [
+          0.5,
+          0.71
+        ],
+        "pivot": "centre",
+        "offset": [
+          0,
+          0
+        ],
+        "w": 660,
+        "h": 300,
+        "pad": 3,
+        "bg": "#00c594ff",
+        "radius": 0,
+        "dir": "row",
+        "align": "stretch"
+      }
+    },
+    "rs_instrument_face": {
+      "type": "element",
+      "name": "Radio instrument face",
+      "children": [
+        "rs_dial",
+        "rs_hand"
+      ],
+      "style": {
+        "w": 0,
+        "grow": 1,
+        "h": "auto",
+        "pad": 0,
+        "bg": "#101820ff"
+      }
     }
   },
   "view": {
