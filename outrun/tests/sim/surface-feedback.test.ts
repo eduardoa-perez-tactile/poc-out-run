@@ -26,5 +26,14 @@ worldTest('surface.feedback original per-wheel puffs stay camera-facing while ro
   expect(Math.abs(width/height-wheel.sourceSizePx[0]/wheel.sourceSizePx[1])<.00001).toBe(true);
   expect([positions[p+2],positions[p+5],positions[p+8],positions[p+11]]).toEqual(Array(4).fill(positions[p+2]));
   expect(uvs[8]).toBe(Math.fround(wheel.atlasRectPx[0]/1024));
+  const grown=buildVehicleBuffers(0,0,0,3.2,false,undefined,false,{...rough,leftAge:.4});
+  const grownPositions=Array.from(grown.positions),grownHeight=grownPositions[p+7]!-grownPositions[p+1]!;
+  // Birth is grounded; mid-life original art grows and rises rather than
+  // appearing to slide flat down the road. It still vanishes at expiry.
+  expect(grownPositions[p+1]!>positions[p+1]!).toBe(true);
+  expect(grownHeight>height).toBe(true);
+  expect(grownPositions[p]!<positions[p]!).toBe(true);
+  const expired=buildVehicleBuffers(0,0,0,3.2,false,undefined,false,{...rough,leftAge:1});
+  expect(Array.from(expired.indices!).slice(6,12).every(value=>value===0)).toBe(true);
   expect(world.hash()).toBe(hash);
 });

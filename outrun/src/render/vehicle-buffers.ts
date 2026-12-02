@@ -100,10 +100,13 @@ export function buildVehicleBuffers(pose:number,sample:number,effect:number,scal
     const frame=slot===0?body:FERRARI1.effects[effectId!-1]!;
     const [w,h]=frame.sourceSizePx;const [ax,ay]=frame.groundAnchorPx;
     const puffAge=puff?Math.max(0,Math.min(1,age)):0;
-    const size=puff?(.35+puffAge*1.6)*(1-puffAge):1;
+    const size=puff?(.35+puffAge*2.2)*(1-puffAge):1;
     const spriteUnit=unit*size;
-    const anchorX=slot===0?0:(WHEEL_ANCHORS_PX[slot-1]![0]+(puff?(slot===1?-1:1)*puffAge*1.2:0))*unit;
-    const anchorY=-.9-(slot===0?0:(WHEEL_ANCHORS_PX[slot-1]![1]+(puff?puffAge*puffAge*6:0))*unit);
+    const anchorX=slot===0?0:(WHEEL_ANCHORS_PX[slot-1]![0]+(puff?(slot===1?-1:1)*puffAge*3:0))*unit;
+    // Birth stays on the contact point, then the original broad sprite rises
+    // as a billboard plume instead of sliding downward along the road.
+    const rise=puff?(type===1?10:6)*puffAge*(2-puffAge):0;
+    const anchorY=-.9-(slot===0?0:WHEEL_ANCHORS_PX[slot-1]![1]*unit)+rise*unit;
     const left=anchorX-ax*spriteUnit,right=left+w*spriteUnit;
     const top=anchorY+ay*spriteUnit,bottom=top-h*spriteUnit;
     const z=slot===0?.15:.14+slot*.001,p=slot*12;
