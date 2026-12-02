@@ -400,6 +400,7 @@
       "children": [
         "rh_checkpoint_title",
         "rh_extended",
+        "rh_checkpoint_bonus",
         "rh_checkpoint_lap_label",
         "rh_checkpoint_lap"
       ],
@@ -415,7 +416,7 @@
           0
         ],
         "w": 600,
-        "h": 240,
+        "h": 300,
         "dir": "column",
         "align": "center",
         "gap": 8
@@ -451,7 +452,8 @@
         "w": 435,
         "h": 48,
         "fit": "contain"
-      }
+      },
+      "show": "showCheckpointBonus"
     },
     "rh_checkpoint_lap_label": {
       "type": "icon",
@@ -821,6 +823,26 @@
         "bg": "#ffffffff",
         "attach": true
       }
+    },
+    "rh_checkpoint_bonus": {
+      "type": "label",
+      "name": "Label",
+      "text": "+35 SEC",
+      "property": "checkpointBonus",
+      "style": {
+        "w": "100%",
+        "h": 48,
+        "fontSize": 46,
+        "fitMin": 34,
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "color": "#f7f700ff",
+        "outline": 2,
+        "outlineColor": "#000000ff",
+        "textAlign": "center"
+      },
+      "show": "showCheckpointBonus"
     }
   },
   "view": {
@@ -933,6 +955,29 @@
     "showBoost": {
       "type": "yesno",
       "default": false
+    },
+    "checkpointBonus": {
+      "type": "text",
+      "default": ""
+    },
+    "showCheckpointBonus": {
+      "type": "yesno",
+      "default": false
+    },
+    "timeReward": {
+      "type": "yesno",
+      "default": false,
+      "poses": {
+        "yes": {
+          "set": {
+            "rh_time_value": {
+              "color": "#f7f700ff",
+              "outline": 1,
+              "outlineColor": "#000000ff"
+            }
+          }
+        }
+      }
     }
   }
 }

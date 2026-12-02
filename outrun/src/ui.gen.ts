@@ -212,12 +212,15 @@ declare module '@gameengine/ui' {
      *   - `slipstreamLabel`: text, default "DRAFT 0%"
      *   - `showDraft`: yesno, default false
      *   - `showBoost`: yesno, default false
+     *   - `checkpointBonus`: text, default ""
+     *   - `showCheckpointBonus`: yesno, default false
+     *   - `timeReward`: yesno, default false
      * Events: none
      * Code areas: none
      * Refs: none
      */
     'race-hud': {
-      props: { time: string | { loc: string } | LocText; score: string | { loc: string } | LocText; lap: string | { loc: string } | LocText; speed: string | { loc: string } | LocText; gear: string | { loc: string } | LocText; stage: string | { loc: string } | LocText; notice: string | { loc: string } | LocText; bonus: string | { loc: string } | LocText; showNotice: boolean; showBonus: boolean; urgent: boolean; routeTree: string; checkpointLap: string | { loc: string } | LocText; showCheckpoint: boolean; comboLabel: string | { loc: string } | LocText; showCombo: boolean; nearMissLabel: string | { loc: string } | LocText; showNearMiss: boolean; nearLeft: boolean; nearRight: boolean; slipstreamLabel: string | { loc: string } | LocText; showDraft: boolean; showBoost: boolean };
+      props: { time: string | { loc: string } | LocText; score: string | { loc: string } | LocText; lap: string | { loc: string } | LocText; speed: string | { loc: string } | LocText; gear: string | { loc: string } | LocText; stage: string | { loc: string } | LocText; notice: string | { loc: string } | LocText; bonus: string | { loc: string } | LocText; showNotice: boolean; showBonus: boolean; urgent: boolean; routeTree: string; checkpointLap: string | { loc: string } | LocText; showCheckpoint: boolean; comboLabel: string | { loc: string } | LocText; showCombo: boolean; nearMissLabel: string | { loc: string } | LocText; showNearMiss: boolean; nearLeft: boolean; nearRight: boolean; slipstreamLabel: string | { loc: string } | LocText; showDraft: boolean; showBoost: boolean; checkpointBonus: string | { loc: string } | LocText; showCheckpointBonus: boolean; timeReward: boolean };
       areas: never;
       refs: never;
     };
