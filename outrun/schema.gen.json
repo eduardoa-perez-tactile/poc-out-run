@@ -144,6 +144,12 @@
           "lanes": 1
         },
         {
+          "name": "contactAxis",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
           "name": "contactKind",
           "kind": "u32",
           "scalar": "u32",
@@ -3568,6 +3574,12 @@
           "name": "impactDir",
           "kind": "f32",
           "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "impactAxis",
+          "kind": "u32",
+          "scalar": "u32",
           "lanes": 1
         },
         {

@@ -151,6 +151,12 @@ export const schemaIr = {
           "lanes": 1
         },
         {
+          "name": "contactAxis",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
           "name": "contactKind",
           "kind": "u32",
           "scalar": "u32",
@@ -3578,6 +3584,12 @@ export const schemaIr = {
           "lanes": 1
         },
         {
+          "name": "impactAxis",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
           "name": "leftAge",
           "kind": "f32",
           "scalar": "f32",
@@ -4874,6 +4886,7 @@ export interface CollisionBumpStateViews {
   strength: Float32Array;
   graceTicks: Uint32Array;
   heavy: Uint8Array;
+  contactAxis: Uint32Array;
   contactKind: Uint32Array;
   contactMapId: Uint32Array;
   contactId: Uint32Array;
@@ -4892,6 +4905,7 @@ export interface CollisionBumpStateValue {
   strength: number;
   graceTicks: number;
   heavy: boolean;
+  contactAxis: number;
   contactKind: number;
   contactMapId: number;
   contactId: number;
@@ -4899,7 +4913,7 @@ export interface CollisionBumpStateValue {
   contactGeneration: number;
 }
 /** CollisionBumpState (resource, sim) */
-export const CollisionBumpState = typeToken<CollisionBumpStateViews, CollisionBumpStateValue>('CollisionBumpState', 'resource', { sig: 'initialized:bool:1,raceEpoch:u32:1,mapEpoch:u32:1,lastStep:u32:1,impactCount:u32:1,ticks:u32:1,delta:f32:1,direction:f32:1,strength:f32:1,graceTicks:u32:1,heavy:bool:1,contactKind:u32:1,contactMapId:u32:1,contactId:u32:1,contactEpoch:u32:1,contactGeneration:u32:1', read: (v: CollisionBumpStateViews, i: number, o: Record<string, unknown>) => { o.initialized = v.initialized[i] !== 0; o.raceEpoch = v.raceEpoch[i]; o.mapEpoch = v.mapEpoch[i]; o.lastStep = v.lastStep[i]; o.impactCount = v.impactCount[i]; o.ticks = v.ticks[i]; o.delta = v.delta[i]; o.direction = v.direction[i]; o.strength = v.strength[i]; o.graceTicks = v.graceTicks[i]; o.heavy = v.heavy[i] !== 0; o.contactKind = v.contactKind[i]; o.contactMapId = v.contactMapId[i]; o.contactId = v.contactId[i]; o.contactEpoch = v.contactEpoch[i]; o.contactGeneration = v.contactGeneration[i]; return o; } });
+export const CollisionBumpState = typeToken<CollisionBumpStateViews, CollisionBumpStateValue>('CollisionBumpState', 'resource', { sig: 'initialized:bool:1,raceEpoch:u32:1,mapEpoch:u32:1,lastStep:u32:1,impactCount:u32:1,ticks:u32:1,delta:f32:1,direction:f32:1,strength:f32:1,graceTicks:u32:1,heavy:bool:1,contactAxis:u32:1,contactKind:u32:1,contactMapId:u32:1,contactId:u32:1,contactEpoch:u32:1,contactGeneration:u32:1', read: (v: CollisionBumpStateViews, i: number, o: Record<string, unknown>) => { o.initialized = v.initialized[i] !== 0; o.raceEpoch = v.raceEpoch[i]; o.mapEpoch = v.mapEpoch[i]; o.lastStep = v.lastStep[i]; o.impactCount = v.impactCount[i]; o.ticks = v.ticks[i]; o.delta = v.delta[i]; o.direction = v.direction[i]; o.strength = v.strength[i]; o.graceTicks = v.graceTicks[i]; o.heavy = v.heavy[i] !== 0; o.contactAxis = v.contactAxis[i]; o.contactKind = v.contactKind[i]; o.contactMapId = v.contactMapId[i]; o.contactId = v.contactId[i]; o.contactEpoch = v.contactEpoch[i]; o.contactGeneration = v.contactGeneration[i]; return o; } });
 
 export interface CollisionWarningStateViews {
   active: Uint8Array;
@@ -6234,6 +6248,7 @@ export interface VehicleFeedbackViews {
   kick: Float32Array;
   impactTime: Float32Array;
   impactDir: Float32Array;
+  impactAxis: Uint32Array;
   leftAge: Float32Array;
   rightAge: Float32Array;
   leftType: Uint32Array;
@@ -6253,6 +6268,7 @@ export interface VehicleFeedbackValue {
   kick: number;
   impactTime: number;
   impactDir: number;
+  impactAxis: number;
   leftAge: number;
   rightAge: number;
   leftType: number;
@@ -6261,7 +6277,7 @@ export interface VehicleFeedbackValue {
   rightClock: number;
 }
 /** VehicleFeedback (resource, presentation-only) */
-export const VehicleFeedback = typeToken<VehicleFeedbackViews, VehicleFeedbackValue>('VehicleFeedback', 'resource', { sig: 'enabled:bool:1,initialized:bool:1,lastStep:u32:1,routeEpoch:u32:1,acceptedCount:u32:1,speed:f32:1,lean:f32:1,lift:f32:1,kick:f32:1,impactTime:f32:1,impactDir:f32:1,leftAge:f32:1,rightAge:f32:1,leftType:u32:1,rightType:u32:1,leftClock:f32:1,rightClock:f32:1', read: (v: VehicleFeedbackViews, i: number, o: Record<string, unknown>) => { o.enabled = v.enabled[i] !== 0; o.initialized = v.initialized[i] !== 0; o.lastStep = v.lastStep[i]; o.routeEpoch = v.routeEpoch[i]; o.acceptedCount = v.acceptedCount[i]; o.speed = v.speed[i]; o.lean = v.lean[i]; o.lift = v.lift[i]; o.kick = v.kick[i]; o.impactTime = v.impactTime[i]; o.impactDir = v.impactDir[i]; o.leftAge = v.leftAge[i]; o.rightAge = v.rightAge[i]; o.leftType = v.leftType[i]; o.rightType = v.rightType[i]; o.leftClock = v.leftClock[i]; o.rightClock = v.rightClock[i]; return o; } });
+export const VehicleFeedback = typeToken<VehicleFeedbackViews, VehicleFeedbackValue>('VehicleFeedback', 'resource', { sig: 'enabled:bool:1,initialized:bool:1,lastStep:u32:1,routeEpoch:u32:1,acceptedCount:u32:1,speed:f32:1,lean:f32:1,lift:f32:1,kick:f32:1,impactTime:f32:1,impactDir:f32:1,impactAxis:u32:1,leftAge:f32:1,rightAge:f32:1,leftType:u32:1,rightType:u32:1,leftClock:f32:1,rightClock:f32:1', read: (v: VehicleFeedbackViews, i: number, o: Record<string, unknown>) => { o.enabled = v.enabled[i] !== 0; o.initialized = v.initialized[i] !== 0; o.lastStep = v.lastStep[i]; o.routeEpoch = v.routeEpoch[i]; o.acceptedCount = v.acceptedCount[i]; o.speed = v.speed[i]; o.lean = v.lean[i]; o.lift = v.lift[i]; o.kick = v.kick[i]; o.impactTime = v.impactTime[i]; o.impactDir = v.impactDir[i]; o.impactAxis = v.impactAxis[i]; o.leftAge = v.leftAge[i]; o.rightAge = v.rightAge[i]; o.leftType = v.leftType[i]; o.rightType = v.rightType[i]; o.leftClock = v.leftClock[i]; o.rightClock = v.rightClock[i]; return o; } });
 
 export interface VehiclePreviewViews {
   enabled: Uint8Array;

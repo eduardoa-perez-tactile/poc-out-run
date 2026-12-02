@@ -92,7 +92,7 @@ worldTest('collision.bump grace protects only the accepted old car life and swep
   pool.z[0]=46022;pool.previousZ[0]=45922;pool.generation[0]=2;
   expect(queryRouteCollisionContacts(trace,pool,data(),[],{mode:'sweep',graceContact:grace}).contact?.slot).toBe(0);
 });
-worldTest('collision.bump actual race glancing hit starts swept bounce and retains steering without a recovery lock',async({world,step})=>{
+worldTest('collision.bump actual race grazing rear contact preserves its longitudinal normal and steering',async({world,step})=>{
   await step(1);
   const owner=world.entities(RouteDriver)[0]!,route=world.get(owner,RouteDriver),race=world.resource(RaceState),map=data();
   world.setResource(RaceState,{phase:1,countdownTicks:0,controlMode:1,lastPublishedPlaying:true,remainingTicks:9600});
@@ -107,7 +107,8 @@ worldTest('collision.bump actual race glancing hit starts swept bounce and retai
   world.insert(owner,TrafficPool,packed.pool);world.insert(owner,RouteTrafficCoordinates,packed.coordinates);
   await step(1);
   const bump=world.resource(CollisionBumpState);
-  expect(bump.ticks>0&&bump.direction===1).toBe(true);
+  expect(bump.ticks>0&&bump.direction===-1).toBe(true);
+  expect(bump.contactAxis).toBe(1);expect(bump.delta).toBe(0);
   expect(bump.mapEpoch).toBe(world.get(owner,RouteDriver).mapEpoch);
   expect(world.get(owner,CrashDriver).phase).toBe(0);
   const driving=world.resource(DrivingState),terrain=world.get(owner,TerrainDriver),crash=world.get(owner,CrashDriver);

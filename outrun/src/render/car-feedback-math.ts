@@ -1,13 +1,13 @@
 /** Original art is moved gently around its ground anchor; no driving state is written. */
 export interface CarFeedbackState {
   enabled:boolean;initialized:boolean;lastStep:number;routeEpoch:number;acceptedCount:number;speed:number;
-  lean:number;lift:number;kick:number;impactTime:number;impactDir:number;
+  lean:number;lift:number;kick:number;impactTime:number;impactDir:number;impactAxis:number;
   leftAge:number;rightAge:number;leftType:number;rightType:number;leftClock:number;rightClock:number;
 }
 export interface CarFeedbackInput {
   step:number;routeEpoch:number;acceptedCount:number;active:boolean;paused:boolean;crashing:boolean;
   speed:number;steering:number;braking:boolean;skidding:boolean;leftEffect:number;rightEffect:number;
-  impactDirection:number;impactStrength?:number;slideSlip?:number;
+  impactDirection:number;impactStrength?:number;impactAxis?:number;slideSlip?:number;
 }
 export const WHEEL_PUFF_SECONDS=.28;
 export const BUMP_FEEDBACK_SECONDS=.22;
@@ -21,7 +21,7 @@ export function impactRecoil(progress:number):number {
 }
 export function emptyCarFeedback():CarFeedbackState {
   return {enabled:false,initialized:false,lastStep:0,routeEpoch:0,acceptedCount:0,speed:0,
-    lean:0,lift:0,kick:0,impactTime:0,impactDir:0,leftAge:1,rightAge:1,leftType:0,rightType:0,leftClock:0,rightClock:0};
+    lean:0,lift:0,kick:0,impactTime:0,impactDir:0,impactAxis:0,leftAge:1,rightAge:1,leftType:0,rightType:0,leftClock:0,rightClock:0};
 }
 /** More speed emits more frequently, without smoking on clean ordinary asphalt. */
 export function wheelPuffPeriod(speed:number):number{return .6-clamp(speed/200,0,1)*.34;}
@@ -62,10 +62,11 @@ export function advanceCarFeedback(previous:Readonly<CarFeedbackState>,input:Rea
   // presentation frame no longer contains the original contact event.
   const strength=clamp(input.impactStrength??1,.2,1);
   const impactDir=bump?(input.impactDirection<0?-1:1)*strength:base.impactDir;
+  const impactAxis=bump?(input.impactAxis===1?1:0):base.impactAxis;
   const progress=1-impactTime/BUMP_FEEDBACK_SECONDS;
   // Physical separation belongs to SIM. This fast, rigid-body recoil reaches
   // its peak immediately, then has one small suspension springback.
-  const kick=impactTime>0?impactDir*impactRecoil(progress)*6:0;
+  const kick=impactTime>0&&impactAxis===0?impactDir*impactRecoil(progress)*6:0;
   const bounce=impactTime>0?Math.sin(progress*Math.PI)*2*Math.abs(impactDir):0;
   const previousHop=base.impactTime>0?Math.sin((1-base.impactTime/BUMP_FEEDBACK_SECONDS)*Math.PI)*2*Math.abs(base.impactDir):0;
   const suspension=base.lift-previousHop;
@@ -77,6 +78,6 @@ export function advanceCarFeedback(previous:Readonly<CarFeedbackState>,input:Rea
   const left=puff(base.leftAge,base.leftType,base.leftClock,wantedLeft,elapsed,period,bump&&(strength>=.5||impactDir>0));
   const right=puff(base.rightAge,base.rightType,base.rightClock,wantedRight,elapsed,period,bump&&(strength>=.5||impactDir<0));
   return {enabled:true,...counters,lean:base.lean+(rollTarget-base.lean)*blend,
-    lift:clamp(suspension+(liftTarget-suspension)*blend+bounce,-1.5,3.5),kick,impactTime,impactDir,
+    lift:clamp(suspension+(liftTarget-suspension)*blend+bounce,-1.5,3.5),kick,impactTime,impactDir,impactAxis,
     leftAge:left.age,rightAge:right.age,leftType:left.type,rightType:right.type,leftClock:left.clock,rightClock:right.clock};
 }

@@ -60,7 +60,7 @@ export const VehiclePresentation=defineSystem({
     const transform=feedback.enabled[0]!==0?{
       lean:feedback.lean[0]!,lift:feedback.lift[0]!,kick:feedback.kick[0]!,
       leftAge:feedback.leftAge[0]!,rightAge:feedback.rightAge[0]!,leftType:feedback.leftType[0]!,rightType:feedback.rightType[0]!,
-      impactTime:feedback.impactTime[0]!,impactDir:feedback.impactDir[0]!,
+      impactTime:feedback.impactTime[0]!,impactDir:feedback.impactDir[0]!,impactAxis:feedback.impactAxis[0]!,
     }:undefined;
     const warning=ctx.get(CollisionWarningState);
     const visibleWarning=warning.active&&warning.raceEpoch===race.raceEpoch[0]&&race.initialized[0]!==0&&

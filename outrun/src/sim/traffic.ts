@@ -53,10 +53,11 @@ export const AdvanceTraffic=defineSystem({
       r.set(RouteDriver,0,result.route);r.set(TerrainDriver,0,result.terrain);r.set(RouteTrafficCoordinates,0,result.coordinates);
       t.set(TrafficPool,0,result.pool);c.set(CollisionDriver,0,result.collision);k.set(CrashDriver,0,result.crash);
       if(raceOwners.count===1&&raceChunk?.entity(0)===r.entity(0)&&raceChunk.col(RaceOwner).enabled[0]!==0&&race.initialized[0]!==0){
+        if(result.bumpSuppressed)ctx.setField(CollisionBumpState,'delta',0);
         if(result.hit){
           const center=result.terrain.roadSide===1?result.terrain.previousGap/1600:0;
           const fallback=result.driving.steering!==0?result.driving.steering:result.driving.lateral>center?-1:1;
-          ctx.set(CollisionBumpState,result.bump?startCollisionBump({...bump,raceEpoch:race.raceEpoch[0]!,mapEpoch:result.route.mapEpoch},result.hit,result.collision.acceptedCount,ctx.step,fallback,result.bumpStrength,result.heavy):cancelCollisionBump(bump));
+          ctx.set(CollisionBumpState,result.bump?startCollisionBump({...bump,raceEpoch:race.raceEpoch[0]!,mapEpoch:result.route.mapEpoch},result.hit,result.collision.acceptedCount,ctx.step,fallback,result.bumpStrength,result.heavy,result.contactAxis,result.contactDirection):cancelCollisionBump(bump));
         }
         const close=race.racingAdmitted[0]!==0?(result.nearMisses??[]):[];
         ctx.set(NearMissFeed,{raceEpoch:race.raceEpoch[0]!,step:ctx.step,count:close.length,side:close.at(-1)?.side??0});
