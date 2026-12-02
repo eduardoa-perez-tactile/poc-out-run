@@ -2,6 +2,9 @@ import {defineSystem,query,read,write} from '@gameengine/runtime';
 import {VehicleFeedback,DrivingState,DrivingInput,RaceState,RaceOwner,RouteDriver,TerrainDriver,CrashDriver,ContactAccepted,CornerSlideState,CollisionBumpState} from '../schema.gen.ts';
 import {RacePhase} from '../sim/race-flow-math.ts';
 import {advanceCarFeedback} from './car-feedback-math.ts';
+import {sampleRoadSurface} from '../sim/road-surface-math.ts';
+import {originalRouteSources} from '../content/route-boot.ts';
+import type {SourceBiomeId} from '../content/biome.ts';
 
 /** Observes the completed race tick. All outputs live in a sim:false resource. */
 export const CarFeedbackPresentation=defineSystem({
@@ -11,6 +14,7 @@ export const CarFeedbackPresentation=defineSystem({
   run(ctx,owners){
     const previous=ctx.get(VehicleFeedback),driving=ctx.get(DrivingState),input=ctx.get(DrivingInput),race=ctx.get(RaceState),slide=ctx.get(CornerSlideState),bump=ctx.get(CollisionBumpState);
     const phase=race.phase===RacePhase.Paused?race.resumePhase:race.phase;
+    let surface=sampleRoadSurface(0,0,0,0),edgeEffect=0;
     let active=false,epoch=race.routeEpoch,count=0,crashing=false,leftEffect=0,rightEffect=0,skidding=false,direction=-1,strength=1,axis=0;
     if(owners.count===1){
       for(const chunk of owners.chunks())for(let row=0;row<chunk.length;row++){
@@ -19,6 +23,9 @@ export const CarFeedbackPresentation=defineSystem({
         epoch=route.routeEpoch;count=crash.consumedAcceptedCount;
         crashing=crash.phase!==0||terrain.recentering;
         leftEffect=terrain.leftEffect;rightEffect=terrain.rightEffect;skidding=terrain.skidding;
+        const data=originalRouteSources().get(route.mapId as SourceBiomeId,route.gradient as -1|0|1);
+        surface=sampleRoadSurface(driving.lateral,terrain.previousGap,data.terrain,data.roadTerrain);
+        edgeEffect=data.terrain>=1&&data.terrain<=4?data.terrain+1:0;
         for(const contact of ctx.events.read(ContactAccepted))if(contact.mapId===route.mapId){
           const separation=contact.playerX-contact.otherX;if(separation!==0)direction=separation<0?-1:1;
         }
@@ -32,6 +39,8 @@ export const CarFeedbackPresentation=defineSystem({
     ctx.set(VehicleFeedback,advanceCarFeedback(previous,{step:ctx.step,routeEpoch:epoch,acceptedCount:count,active,
       paused:race.phase===RacePhase.Paused||!driving.playing,crashing,speed:driving.legacySpeed,steering:driving.steering,
       braking:((input.keyboard|input.ui)&2)!==0,skidding,leftEffect,rightEffect,impactDirection:direction,impactStrength:strength,impactAxis:axis,
+      surfaceDepth:surface.offRoadDepth,surfaceRoughness:surface.roughness,leftEdge:surface.leftEdge,rightEdge:surface.rightEdge,
+      leftSurface:surface.leftSurface,rightSurface:surface.rightSurface,surfaceEdgeEffect:edgeEffect,
       slideSlip:slide.initialized&&slide.raceEpoch===race.raceEpoch&&slide.active?slide.slip:0}));
   },
 });

@@ -1,0 +1,38 @@
+import {worldTest,expect} from '@gameengine/test';
+import {math} from '@gameengine/runtime';
+import {sampleRoadSurface,applyRoadSurfaceDrag} from '../../src/sim/road-surface-math.ts';
+import {prepareRoutePlayerTick,finishRoutePlayerTick} from '../../src/sim/route-driving-math.ts';
+import {originalRouteSources} from '../../src/content/route-boot.ts';
+import {resetTerrainDriver} from '../../src/sim/terrain-math.ts';
+import {resetCrashRecovery} from '../../src/sim/crash-recovery-math.ts';
+import {advanceDriving,type DrivingControls} from '../../src/sim/driving-math.ts';
+import {sourceRouteCameraAssignment} from '../../src/sim/route-math.ts';
+const q=math.fround,DT=q(1/60),gas:DrivingControls={throttle:true,brake:false,left:false,right:false,up:false,down:false};
+worldTest('surface.contact grazing shoulders progress to drag while covered roads and overlapping fork seams stay clear',()=>{
+  const on=sampleRoadSurface(0,0,1),edge=sampleRoadSurface(q((1831-210)/1600),0,1);
+  const graze=sampleRoadSurface(q((1831-210+4)/1600),0,1),deep=sampleRoadSurface(q(1.5),0,1);
+  expect(on.offRoadDepth).toBe(0);expect(edge.rightEdge).toBeGreaterThan(.99);
+  expect(graze.offRoadDepth>0&&graze.offRoadDepth<.01).toBe(true);expect(deep.offRoadDepth).toBeGreaterThan(.8);
+  const light=applyRoadSurfaceDrag(150,graze,1,DT),heavy=applyRoadSurfaceDrag(150,deep,1,DT);
+  expect(light-heavy>.25).toBe(true);expect(150-light<.01).toBe(true);
+  const snow=sampleRoadSurface(0,0,3,3);expect(snow.leftSurface).toBe(3);expect(snow.roughness).toBeGreaterThan(0);
+  expect(applyRoadSurfaceDrag(150,snow,3,DT)).toBe(150);
+  const joined=sampleRoadSurface(q(1800/1600),3600,1);
+  expect(joined.offRoadDepth).toBe(0);expect(joined.leftEdge).toBe(0);expect(joined.rightEdge).toBe(0);
+  const gap=sampleRoadSurface(q(2500/1600),5000,1);expect(gap.offRoadDepth).toBeGreaterThan(.8);
+});
+worldTest('surface.route drag precedes the single integer camera assignment and releases immediately on road reentry',()=>{
+  const data=originalRouteSources().get(1,0),source={distance:150000,lateral:q(-1.5),legacySpeed:150,gear:1,steering:0,playing:true,manual:false};
+  const terrain=resetTerrainDriver(),crash=resetCrashRecovery(),before=JSON.stringify(source);
+  const prepared=prepareRoutePlayerTick(source,terrain,crash,gas,DT,data);
+  const moved=advanceDriving(source,{...gas,throttle:false},false,DT,false);
+  expect(prepared.driving.legacySpeed<moved.legacySpeed).toBe(true);
+  const assigned=sourceRouteCameraAssignment(source.distance,prepared.driving.legacySpeed,false,data.totalCount);
+  expect(prepared.driving.distance).toBe(assigned.camera);expect(prepared.unwrappedCamera).toBe(assigned.assignedCamera);
+  const finished=finishRoutePlayerTick(prepared,data,null);
+  expect(finished.motion!.z1).toBe(prepared.unwrappedCamera+702);expect(JSON.stringify(source)).toBe(before);
+  const reentered={...source,lateral:0,legacySpeed:prepared.driving.legacySpeed};
+  const road=prepareRoutePlayerTick(reentered,terrain,crash,gas,DT,data);
+  expect(road.driving.legacySpeed).toBe(advanceDriving(reentered,gas,false,DT,false).legacySpeed);
+  expect(prepareRoutePlayerTick({...source,playing:false},terrain,crash,gas,DT,data).driving.legacySpeed).toBe(150);
+});

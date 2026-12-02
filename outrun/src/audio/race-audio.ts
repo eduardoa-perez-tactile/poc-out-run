@@ -3,6 +3,7 @@ import {createEffect,defineUI,onCleanup,useResource} from '@gameengine/ui';
 import {RaceState,RaceMode,DrivingState,DrivingInput,RouteDriver,RouteTrafficCoordinates,TerrainDriver,CrashDriver,TrafficPool,NearMissCombo,SlipstreamState,CornerSlideState,CollisionBumpState,CollisionWarningState} from '../schema.gen.ts';
 import {originalRouteSources} from '../content/route-boot.ts';
 import type {SourceBiomeId} from '../content/biome.ts';
+import {sampleRoadSurface,type RoadSurfaceSample} from '../sim/road-surface-math.ts';
 import {RADIO_TRACKS,RESULT_MUSIC,RACE_SOUNDS,RACE_SOUND_DURATIONS,type RaceSoundName} from '../content/audio-catalog.ts';
 
 export interface RaceAudioSettings {radio:number;muted:boolean;musicVolume:number;sfxVolume:number;}
@@ -15,6 +16,7 @@ export interface RaceAudioSample {
   sliding?:boolean;slideGrip?:number;
   heavyImpact?:boolean;
   warningLevel?:number;
+  roadSurface?:RoadSurfaceSample;surfaceStep?:number;
 }
 export interface RaceAudioBackend {
   voice(key:string,options:SoundOptions&{loop?:boolean}):AudioVoice;
@@ -186,7 +188,16 @@ export class RaceAudioController {
     this.loop('brake',driving&&!crashing&&braking,0.35,pitch);
     const slideIntensity=sample.sliding?clamp((1-(sample.slideGrip??1))/.35,0,1):0;
     this.loop('skid',driving&&!crashing&&(sample.skidding||slideIntensity>0),slideIntensity>0?.18+slideIntensity*.22:.4,1+slideIntensity*.06);
-    this.loop('offRoad',driving&&!crashing&&sample.offRoad,0.25);
+    const surface=sample.roadSurface;
+    if(surface){
+      // Reuse the original tire/shoulder recording. Gain follows contact load;
+      // compact pitch bands distinguish sand/grass/snow/mud without new assets.
+      const kind=surface.leftSurface||surface.rightSurface;
+      const tirePitch=kind===1?.83:kind===2?1.08:kind===3?1.28:kind===4?.65:.95;
+      const edge=Math.max(surface.leftEdge,surface.rightEdge),chatter=edge>0?((sample.surfaceStep??0)%8<3?1:.55):1;
+      const gain=(sample.offRoad?.08+surface.offRoadDepth*.34:.04+surface.roughness*.12)*clamp(sample.speed/60,0,1)*chatter;
+      this.loop('offRoad',driving&&!crashing&&(sample.offRoad||surface.roughness>.02),gain,tirePitch);
+    }else this.loop('offRoad',driving&&!crashing&&sample.offRoad,0.25);
     this.loop('drift',driving&&crashing,0.45);
     this.loop('scoreBonus',phase===5,0.35);
     this.loop('trafficEngine1',driving&&sample.traffic>0&&sample.traffic%3===1,0.12,pitch);
@@ -273,7 +284,9 @@ export const RaceAudioPresentation=defineSystem({
     if(!race.initialized||q.count!==1){activeController.deactivate();return;}
     for(const chunk of q.chunks())for(let row=0;row<chunk.length;row++){
       const route=chunk.get(RouteDriver,row),coordinates=chunk.get(RouteTrafficCoordinates,row),terrain=chunk.get(TerrainDriver,row),crash=chunk.get(CrashDriver,row),pool=chunk.get(TrafficPool,row);
-      const playerZ=route.camera+source.get(route.mapId as SourceBiomeId,route.gradient as -1|0|1).playerOffsetZ;
+      const biome=source.get(route.mapId as SourceBiomeId,route.gradient as -1|0|1);
+      const playerZ=route.camera+biome.playerOffsetZ;
+      const roadSurface=sampleRoadSurface(driving.lateral,terrain.previousGap,biome.terrain,biome.roadTerrain);
       let nearest=-1,gap=2000;
       for(let slot=0;slot<pool.population;slot++)if(pool.active[slot]&&pool.moving[slot]){
         const distance=Math.abs(coordinates.rawZ[slot]!-playerZ);if(distance<gap){gap=distance;nearest=slot;}
@@ -284,7 +297,7 @@ export const RaceAudioPresentation=defineSystem({
         heavyImpact:bump.initialized&&bump.raceEpoch===race.raceEpoch&&bump.mapEpoch===route.mapEpoch&&
           bump.impactCount>0&&bump.impactCount===crash.consumedAcceptedCount&&bump.heavy,
         warningLevel:warning.active&&warning.raceEpoch===race.raceEpoch&&warning.mapEpoch===route.mapEpoch?warning.level:0,
-        skidding:terrain.skidding,offRoad:terrain.leftOutside||terrain.rightOutside,nearMisses:combo.raceEpoch===race.raceEpoch?combo.totalEvents:0,nearSide:combo.lastSide,
+        roadSurface,surfaceStep:ctx.step,skidding:terrain.skidding,offRoad:terrain.leftOutside||terrain.rightOutside,nearMisses:combo.raceEpoch===race.raceEpoch?combo.totalEvents:0,nearSide:combo.lastSide,
         sliding:(race.phase===1||(race.phase===8&&race.resumePhase===1))&&slide.initialized&&slide.raceEpoch===race.raceEpoch&&slide.active,
         slideGrip:slide.grip,
         draftCharge:slipstream.initialized&&slipstream.raceEpoch===race.raceEpoch?slipstream.chargeTicks:0,
