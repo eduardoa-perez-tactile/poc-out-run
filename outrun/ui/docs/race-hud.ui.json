@@ -41,27 +41,21 @@
         "rh_lap"
       ],
       "style": {
-        "pad": [
-          12,
-          20,
-          12,
-          20
-        ],
+        "pad": 0,
         "position": "anchored",
         "anchor": [
           0,
           0
         ],
         "offset": [
-          32,
-          24
+          28,
+          22
         ],
-        "w": "78%",
-        "h": 128,
+        "w": "82%",
+        "h": 130,
         "dir": "row",
-        "align": "center",
-        "gap": 32,
-        "bg": "#101820d9"
+        "align": "start",
+        "gap": 18
       }
     },
     "rh_time": {
@@ -69,14 +63,22 @@
       "name": "Element",
       "children": [
         "rh_time_label",
-        "rh_time_value"
+        "rh_time_value",
+        "rh_time_rule"
       ],
       "style": {
-        "pad": 0,
+        "pad": [
+          8,
+          14,
+          8,
+          14
+        ],
         "dir": "column",
         "gap": 0,
-        "w": 220,
-        "h": 104
+        "w": 210,
+        "h": 126,
+        "bg": "#101820e6",
+        "radius": 0
       }
     },
     "rh_time_label": {
@@ -84,10 +86,14 @@
       "name": "Label",
       "text": "TIME",
       "style": {
-        "fontSize": 28,
-        "weight": 800,
+        "fontSize": 26,
         "color": "#f76300ff",
-        "h": 42
+        "h": 28,
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "outline": 1,
+        "outlineColor": "#000000ff"
       }
     },
     "rh_time_value": {
@@ -95,11 +101,15 @@
       "name": "Label",
       "text": "Label",
       "style": {
-        "fontSize": 48,
-        "fitMin": 32,
-        "weight": 800,
+        "fontSize": 84,
+        "fitMin": 64,
         "color": "#ffffffff",
-        "h": 62
+        "h": 78,
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "outline": 1,
+        "outlineColor": "#000000ff"
       },
       "property": "time"
     },
@@ -108,14 +118,22 @@
       "name": "Element",
       "children": [
         "rh_score_label",
-        "rh_score_value"
+        "rh_score_value",
+        "rh_score_rule"
       ],
       "style": {
-        "pad": 0,
+        "pad": [
+          8,
+          14,
+          8,
+          14
+        ],
         "dir": "column",
         "gap": 0,
-        "w": 540,
-        "h": 104
+        "w": 340,
+        "h": 100,
+        "bg": "#101820e6",
+        "radius": 0
       }
     },
     "rh_score_label": {
@@ -123,10 +141,14 @@
       "name": "Label",
       "text": "SCORE",
       "style": {
-        "fontSize": 28,
-        "weight": 800,
+        "fontSize": 24,
         "color": "#f763e8ff",
-        "h": 42
+        "h": 28,
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "outline": 1,
+        "outlineColor": "#000000ff"
       }
     },
     "rh_score_value": {
@@ -134,11 +156,15 @@
       "name": "Label",
       "text": "Label",
       "style": {
-        "fontSize": 48,
-        "fitMin": 32,
-        "weight": 800,
+        "fontSize": 44,
+        "fitMin": 34,
         "color": "#ffffffff",
-        "h": 62
+        "h": 52,
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "outline": 1,
+        "outlineColor": "#000000ff"
       },
       "property": "score"
     },
@@ -147,14 +173,22 @@
       "name": "Element",
       "children": [
         "rh_lap_label",
-        "rh_lap_value"
+        "rh_lap_value",
+        "rh_lap_rule"
       ],
       "style": {
-        "pad": 0,
+        "pad": [
+          8,
+          14,
+          8,
+          14
+        ],
         "dir": "column",
         "gap": 0,
-        "w": 360,
-        "h": 104
+        "w": 260,
+        "h": 100,
+        "bg": "#101820e6",
+        "radius": 0
       }
     },
     "rh_lap_label": {
@@ -162,10 +196,14 @@
       "name": "Label",
       "text": "LAP",
       "style": {
-        "fontSize": 28,
-        "weight": 800,
+        "fontSize": 24,
         "color": "#00c594ff",
-        "h": 42
+        "h": 28,
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "outline": 1,
+        "outlineColor": "#000000ff"
       }
     },
     "rh_lap_value": {
@@ -173,11 +211,15 @@
       "name": "Label",
       "text": "Label",
       "style": {
-        "fontSize": 48,
-        "fitMin": 32,
-        "weight": 800,
+        "fontSize": 44,
+        "fitMin": 34,
         "color": "#ffffffff",
-        "h": 62
+        "h": 52,
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "outline": 1,
+        "outlineColor": "#000000ff"
       },
       "property": "lap"
     },
@@ -186,14 +228,15 @@
       "name": "Element",
       "children": [
         "rh_speed_value",
-        "rh_speed_unit"
+        "rh_speed_unit",
+        "rh_speed_rule"
       ],
       "style": {
         "pad": [
-          8,
-          16,
-          8,
-          16
+          7,
+          12,
+          7,
+          12
         ],
         "position": "anchored",
         "anchor": [
@@ -201,15 +244,16 @@
           1
         ],
         "offset": [
-          32,
-          -240
+          28,
+          -230
         ],
-        "w": 376,
-        "h": 108,
+        "w": 260,
+        "h": 100,
         "dir": "row",
         "align": "center",
-        "gap": 16,
-        "bg": "#101820d9"
+        "gap": 8,
+        "bg": "#101820e6",
+        "radius": 0
       }
     },
     "rh_speed_value": {
@@ -217,24 +261,33 @@
       "name": "Label",
       "text": "Label",
       "style": {
-        "fontSize": 58,
-        "fitMin": 44,
-        "weight": 800,
+        "fontSize": 80,
+        "fitMin": 64,
         "color": "#ffffffff",
-        "w": 180,
-        "h": 80
+        "w": 160,
+        "h": 80,
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "outline": 1,
+        "outlineColor": "#000000ff"
       },
       "property": "speed"
     },
     "rh_speed_unit": {
       "type": "label",
       "name": "Label",
-      "text": "km/h",
+      "text": "KM/H",
       "style": {
-        "fontSize": 30,
-        "weight": 700,
+        "fontSize": 24,
         "color": "#f7f700ff",
-        "w": 112
+        "w": 64,
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "outline": 1,
+        "outlineColor": "#000000ff",
+        "h": 32
       }
     },
     "rh_stage": {
@@ -242,14 +295,15 @@
       "name": "Element",
       "children": [
         "rh_gear_value",
-        "rh_stage_value"
+        "rh_stage_value",
+        "rh_stage_rule"
       ],
       "style": {
         "pad": [
-          8,
-          16,
-          8,
-          16
+          10,
+          12,
+          10,
+          12
         ],
         "position": "anchored",
         "anchor": [
@@ -257,15 +311,16 @@
           1
         ],
         "offset": [
-          -32,
-          -240
+          -28,
+          -230
         ],
-        "w": 376,
-        "h": 108,
+        "w": 300,
+        "h": 100,
         "dir": "column",
         "align": "end",
         "gap": 4,
-        "bg": "#101820d9"
+        "bg": "#101820e6",
+        "radius": 0
       }
     },
     "rh_gear_value": {
@@ -273,13 +328,17 @@
       "name": "Label",
       "text": "Label",
       "style": {
-        "fontSize": 30,
-        "fitMin": 26,
-        "weight": 800,
+        "fontSize": 34,
+        "fitMin": 28,
         "color": "#f7f700ff",
         "w": "100%",
-        "h": 40,
-        "textAlign": "right"
+        "h": 36,
+        "textAlign": "right",
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "outline": 1,
+        "outlineColor": "#000000ff"
       },
       "property": "gear"
     },
@@ -288,13 +347,17 @@
       "name": "Label",
       "text": "Label",
       "style": {
-        "fontSize": 36,
-        "fitMin": 28,
-        "weight": 800,
+        "fontSize": 28,
+        "fitMin": 24,
         "color": "#ffffffff",
         "w": "100%",
-        "h": 46,
-        "textAlign": "right"
+        "h": 32,
+        "textAlign": "right",
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "outline": 1,
+        "outlineColor": "#000000ff"
       },
       "property": "stage"
     },
@@ -315,8 +378,8 @@
           0,
           0
         ],
-        "w": 620,
-        "h": 180,
+        "w": 560,
+        "h": 140,
         "dir": "column",
         "align": "center",
         "justify": "center"
@@ -328,16 +391,20 @@
       "name": "Label",
       "text": "Label",
       "style": {
-        "fontSize": 110,
+        "fontSize": 104,
         "fitMin": 70,
-        "weight": 800,
         "color": "#f7f700ff",
         "shadowX": 3,
         "shadowY": 4,
         "shadowColor": "#101820ff",
         "w": "100%",
-        "h": 136,
-        "textAlign": "center"
+        "h": 128,
+        "textAlign": "center",
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "outline": 1,
+        "outlineColor": "#000000ff"
       },
       "property": "notice"
     },
@@ -355,20 +422,24 @@
           0,
           0
         ],
-        "fontSize": 38,
+        "fontSize": 34,
         "fitMin": 28,
-        "weight": 800,
         "color": "#ffffffff",
         "bg": "#101820e6",
         "pad": [
-          12,
-          24,
-          12,
-          24
+          8,
+          16,
+          8,
+          16
         ],
-        "w": 720,
-        "h": 74,
-        "textAlign": "center"
+        "w": 620,
+        "h": 64,
+        "textAlign": "center",
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "outline": 1,
+        "outlineColor": "#000000ff"
       },
       "show": "showBonus",
       "property": "bonus"
@@ -385,11 +456,11 @@
           1
         ],
         "offset": [
-          -32,
-          -364
+          -346,
+          -230
         ],
-        "w": 128,
-        "h": 88,
+        "w": 104,
+        "h": 72,
         "fit": "contain"
       },
       "property": "routeTree"
@@ -409,17 +480,17 @@
         "position": "anchored",
         "anchor": [
           0.5,
-          0.18
+          0.19
         ],
         "pivot": [
           0.5,
           0
         ],
-        "w": 600,
-        "h": 300,
+        "w": 520,
+        "h": 250,
         "dir": "column",
         "align": "center",
-        "gap": 8
+        "gap": 6
       },
       "show": "showCheckpoint"
     },
@@ -431,13 +502,13 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 72,
-        "fitMin": 48,
+        "fontSize": 58,
+        "fitMin": 42,
         "color": "#f7f700ff",
-        "outline": 2,
-        "outlineColor": "#0000ffff",
+        "outline": 1,
+        "outlineColor": "#000000ff",
         "w": "100%",
-        "h": 68,
+        "h": 56,
         "textAlign": "center"
       }
     },
@@ -449,8 +520,8 @@
       },
       "style": {
         "size": 32,
-        "w": 435,
-        "h": 48,
+        "w": 380,
+        "h": 42,
         "fit": "contain"
       },
       "show": "showCheckpointBonus"
@@ -463,8 +534,8 @@
       },
       "style": {
         "size": 32,
-        "w": 84,
-        "h": 33,
+        "w": 68,
+        "h": 26,
         "fit": "contain"
       }
     },
@@ -476,13 +547,13 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 52,
-        "fitMin": 38,
+        "fontSize": 42,
+        "fitMin": 34,
         "color": "#92c2baff",
-        "outline": 2,
+        "outline": 1,
         "outlineColor": "#000000ff",
         "w": "100%",
-        "h": 60,
+        "h": 48,
         "textAlign": "center"
       },
       "property": "checkpointLap"
@@ -497,21 +568,22 @@
         "pad": 0,
         "position": "anchored",
         "anchor": [
-          0.3,
+          1,
           0
         ],
         "pivot": [
-          0.5,
+          1,
           0
         ],
         "offset": [
-          0,
-          164
+          -28,
+          132
         ],
         "w": 360,
-        "h": 40,
+        "h": 36,
         "dir": "column",
-        "gap": 5
+        "gap": 5,
+        "align": "end"
       },
       "show": "showCombo"
     },
@@ -524,14 +596,17 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 32,
+        "fontSize": 30,
         "color": "#f7f700ff",
         "shadowX": 2,
         "shadowY": 2,
         "shadowColor": "#000000ff",
-        "textAlign": "center",
+        "textAlign": "right",
         "w": "100%",
-        "h": 36
+        "h": 36,
+        "outline": 1,
+        "outlineColor": "#000000ff",
+        "fitMin": 26
       }
     },
     "rh_near_miss": {
@@ -542,29 +617,31 @@
       "style": {
         "position": "anchored",
         "anchor": [
-          0.3,
+          1,
           0
         ],
         "pivot": [
-          0.5,
+          1,
           0
         ],
         "offset": [
-          0,
-          220
+          -28,
+          174
         ],
-        "w": 500,
-        "h": 44,
+        "w": 360,
+        "h": 38,
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 32,
-        "fitMin": 28,
+        "fontSize": 28,
+        "fitMin": 24,
         "color": "#ffffffff",
-        "textAlign": "center",
+        "textAlign": "right",
         "shadowX": 2,
         "shadowY": 2,
-        "shadowColor": "#000000ff"
+        "shadowColor": "#000000ff",
+        "outline": 1,
+        "outlineColor": "#000000ff"
       },
       "show": "showNearMiss"
     },
@@ -671,29 +748,31 @@
       "style": {
         "position": "anchored",
         "anchor": [
-          0.64,
+          0,
           0
         ],
         "pivot": [
-          0.5,
+          0,
           0
         ],
         "offset": [
-          0,
+          28,
           164
         ],
-        "w": 500,
-        "h": 44,
+        "w": 340,
+        "h": 40,
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 32,
-        "fitMin": 28,
+        "fontSize": 30,
+        "fitMin": 26,
         "color": "#00c594ff",
-        "textAlign": "center",
+        "textAlign": "left",
         "shadowX": 2,
         "shadowY": 2,
-        "shadowColor": "#000000ff"
+        "shadowColor": "#000000ff",
+        "outline": 1,
+        "outlineColor": "#000000ff"
       }
     },
     "rh_boost": {
@@ -705,29 +784,31 @@
       "style": {
         "position": "anchored",
         "anchor": [
-          0.64,
+          0,
           0
         ],
         "pivot": [
-          0.5,
+          0,
           0
         ],
         "offset": [
-          0,
+          28,
           164
         ],
-        "w": 500,
-        "h": 44,
+        "w": 340,
+        "h": 40,
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 32,
-        "fitMin": 28,
+        "fontSize": 30,
+        "fitMin": 26,
         "color": "#f7f700ff",
-        "textAlign": "center",
+        "textAlign": "left",
         "shadowX": 2,
         "shadowY": 2,
-        "shadowColor": "#000000ff"
+        "shadowColor": "#000000ff",
+        "outline": 1,
+        "outlineColor": "#000000ff"
       }
     },
     "rh_boost_left": {
@@ -831,18 +912,143 @@
       "property": "checkpointBonus",
       "style": {
         "w": "100%",
-        "h": 48,
-        "fontSize": 46,
-        "fitMin": 34,
+        "h": 42,
+        "fontSize": 38,
+        "fitMin": 30,
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
         "color": "#f7f700ff",
-        "outline": 2,
+        "outline": 1,
         "outlineColor": "#000000ff",
         "textAlign": "center"
       },
       "show": "showCheckpointBonus"
+    },
+    "rh_time_rule": {
+      "type": "element",
+      "name": "Original palette instrument rule",
+      "children": [],
+      "style": {
+        "pad": 0,
+        "position": "anchored",
+        "anchor": [
+          0,
+          0
+        ],
+        "pivot": [
+          0,
+          0
+        ],
+        "offset": [
+          0,
+          -8
+        ],
+        "w": "100%",
+        "h": 3,
+        "bg": "#f76300ff",
+        "attach": true
+      }
+    },
+    "rh_score_rule": {
+      "type": "element",
+      "name": "Original palette instrument rule",
+      "children": [],
+      "style": {
+        "pad": 0,
+        "position": "anchored",
+        "anchor": [
+          0,
+          0
+        ],
+        "pivot": [
+          0,
+          0
+        ],
+        "offset": [
+          0,
+          -8
+        ],
+        "w": "100%",
+        "h": 3,
+        "bg": "#f763e8ff",
+        "attach": true
+      }
+    },
+    "rh_lap_rule": {
+      "type": "element",
+      "name": "Original palette instrument rule",
+      "children": [],
+      "style": {
+        "pad": 0,
+        "position": "anchored",
+        "anchor": [
+          0,
+          0
+        ],
+        "pivot": [
+          0,
+          0
+        ],
+        "offset": [
+          0,
+          -8
+        ],
+        "w": "100%",
+        "h": 3,
+        "bg": "#00c594ff",
+        "attach": true
+      }
+    },
+    "rh_speed_rule": {
+      "type": "element",
+      "name": "Instrument accent rule",
+      "children": [],
+      "style": {
+        "pad": 0,
+        "position": "anchored",
+        "anchor": [
+          0,
+          0
+        ],
+        "pivot": [
+          0,
+          0
+        ],
+        "offset": [
+          0,
+          -7
+        ],
+        "w": "100%",
+        "h": 3,
+        "bg": "#ffffffff",
+        "attach": true
+      }
+    },
+    "rh_stage_rule": {
+      "type": "element",
+      "name": "Instrument accent rule",
+      "children": [],
+      "style": {
+        "pad": 0,
+        "position": "anchored",
+        "anchor": [
+          0,
+          0
+        ],
+        "pivot": [
+          0,
+          0
+        ],
+        "offset": [
+          0,
+          -10
+        ],
+        "w": "100%",
+        "h": 3,
+        "bg": "#f7f700ff",
+        "attach": true
+      }
     }
   },
   "view": {
@@ -892,19 +1098,6 @@
     "showBonus": {
       "type": "yesno",
       "default": false
-    },
-    "urgent": {
-      "type": "yesno",
-      "default": false,
-      "poses": {
-        "yes": {
-          "set": {
-            "rh_time_value": {
-              "color": "#ff5454ff"
-            }
-          }
-        }
-      }
     },
     "routeTree": {
       "type": "image",
@@ -974,6 +1167,25 @@
               "color": "#f7f700ff",
               "outline": 1,
               "outlineColor": "#000000ff"
+            },
+            "rh_time_rule": {
+              "bg": "#f7f700ff"
+            }
+          }
+        }
+      }
+    },
+    "urgent": {
+      "type": "yesno",
+      "default": false,
+      "poses": {
+        "yes": {
+          "set": {
+            "rh_time_value": {
+              "color": "#ff5454ff"
+            },
+            "rh_time_rule": {
+              "bg": "#ff5454ff"
             }
           }
         }

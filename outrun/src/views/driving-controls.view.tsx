@@ -32,7 +32,7 @@ export const DrivingControlsView = defineView<DrivingControlsModel>({
         id: `drive-${name}`, class: 'driving-hold-target', disabled: () => !model().enabled,
         onPressIn: (event) => { if (event.phase === 'down' && model().enabled) change(true); },
         onPointerUp: () => change(false),
-        children: Widget({ doc: 'driving-hold', props: { label, held: () => pressed() || (model().heldMask & (1 << control)) !== 0 } }),
+        children: Widget({ doc: 'driving-hold', props: { label, direction: name==='left'?'left':name==='right'?'right':'none', held: () => pressed() || (model().heldMask & (1 << control)) !== 0 } }),
       });
     };
     const shift = (up: boolean, name: string, label: string) => {
