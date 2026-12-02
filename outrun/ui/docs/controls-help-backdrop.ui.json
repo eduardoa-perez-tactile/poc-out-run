@@ -15,7 +15,7 @@
         "pad": 0,
         "radius": 0,
         "image": {
-          "guid": "abc63f39-6308-5266-811b-e7433e7c400c"
+          "guid": "fb5cf2ab-df81-4246-bdd2-afbb8178300a"
         },
         "fit": "cover",
         "position": "anchored",
@@ -81,6 +81,7 @@
     }
   },
   "view": {
-    "behaviour": "screen"
+    "behaviour": "screen",
+    "safe": false
   }
 }
