@@ -107,6 +107,8 @@ export function buildVehicleBuffers(pose:number,sample:number,effect:number,scal
     const left=anchorX-ax*spriteUnit,right=left+w*spriteUnit;
     const top=anchorY+ay*spriteUnit,bottom=top-h*spriteUnit;
     const z=slot===0?.15:.14+slot*.001,p=slot*12;
+    // Camera-facing XY source canvases retain their original aspect, including
+    // baked underbody shadows. No ground-plane rotation is applied to wheel art.
     positions[p]=left;positions[p+1]=bottom;positions[p+2]=z;
     positions[p+3]=right;positions[p+4]=bottom;positions[p+5]=z;
     positions[p+6]=right;positions[p+7]=top;positions[p+8]=z;

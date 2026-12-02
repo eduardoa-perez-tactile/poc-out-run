@@ -6,4 +6,5 @@ export const VehicleFeedback=resource('VehicleFeedback',{
   lean:f32(),lift:f32(),kick:f32(),impactTime:f32(),impactDir:f32(),impactAxis:u32(),
   leftAge:f32({default:1}),rightAge:f32({default:1}),leftType:u32(),rightType:u32(),
   leftClock:f32(),rightClock:f32(),
+  surfaceDepth:f32(),surfaceRoughness:f32(),surfaceLift:f32(),surfaceLean:f32(),settleTime:f32(),leftSurface:u32(),rightSurface:u32(),
 },{sim:false});
