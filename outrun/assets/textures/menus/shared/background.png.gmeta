@@ -1,0 +1,10 @@
+guid = "fb5cf2ab-df81-4246-bdd2-afbb8178300a"
+importer = "texture"
+
+[settings]
+kind = "texture"
+atlas = "none"
+trim = false
+compression = "none"
+mipmaps = false
+filter = "nearest"

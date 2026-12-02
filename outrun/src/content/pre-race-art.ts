@@ -1,9 +1,11 @@
-// Byte-identical menu art from upstream 6882721c99bc79365f815f68d389bf5078129e68.
+// Original foreground menu art from upstream 6882721c99bc79365f815f68d389bf5078129e68.
+// The shared scenery is newly authored for the unified menu presentation.
 // Texture canvases remain untrimmed; UI owns all layout and hit targets.
 export const PRE_RACE_FONT='fonts/DisposableDroid';
+export const MENU_BACKGROUND='textures/menus/shared/background';
 export const PRE_RACE_SOURCE_CANVAS=[921,691] as const;
 export const MAIN_MENU_ART={
-  background:'textures/menus/main/background',
+  background:MENU_BACKGROUND,
   logos:["textures/menus/main/logo1", "textures/menus/main/logo2", "textures/menus/main/logo3", "textures/menus/main/logo4", "textures/menus/main/logo5", "textures/menus/main/logo6"],
   selector:'textures/menus/main/selector',
 } as const;
@@ -12,9 +14,9 @@ export const GEAR_ART={
   manualSelected:'textures/menus/gears/gear3',manualIdle:'textures/menus/gears/gear4',
 } as const;
 export const CAR_MENU_ART={
-  background:'textures/menus/car/background',garage:'textures/menus/car/garage',shadow:'textures/menus/car/shadow',
+  background:MENU_BACKGROUND,garage:'textures/menus/car/garage',shadow:'textures/menus/car/shadow',
 } as const;
-export const OPTIONS_ART={background:'textures/menus/options/background',panel:'textures/menus/options/panel'} as const;
+export const OPTIONS_ART={background:MENU_BACKGROUND,panel:'textures/menus/options/panel'} as const;
 export const CAR_PREVIEW_KEYS=[
   [
     "textures/menus/car/ferrari1/c121",
