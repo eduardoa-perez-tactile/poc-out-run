@@ -10,7 +10,7 @@ const guide:ControlsHelpModel={left:'TURN LEFT : LEFT',right:'TURN RIGHT : RIGHT
 export const ControlsHelpView=defineView<ControlsHelpModel>({
   name:'ControlsHelp',layer:'overlay',blockInput:true,
   description:'Keyboard bindings and touch driving guide. Intents: bind-left/right/throttle/brake/up/down, back.',
-  samples:{guide,capturing:{...guide,left:'TURN LEFT : A',capturing:true,status:'PRESS A KEY FOR TURN LEFT · ESC CANCELS'}},
+  samples:{guide,capturing:{...guide,left:'TURN LEFT : A',capturing:true,status:'PRESS A KEY FOR TURN LEFT · ESC GOES BACK'}},
   render:(model,{intent})=><View id="controls-help" style={{width:'100%',height:'100%'}}>
     <Widget id="controls-help-backdrop" doc="controls-help-backdrop"/>
     <Widget id="controls-help-text" doc="controls-help-screen" props={{
