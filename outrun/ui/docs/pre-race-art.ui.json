@@ -107,7 +107,10 @@
         "h": "72.36%",
         "bg": "#00c594ff",
         "hide": true,
-        "attach": true
+        "attach": true,
+        "dir": "row",
+        "align": "stretch",
+        "radius": 0
       }
     },
     "pa_inner": {
@@ -116,9 +119,10 @@
       "children": [],
       "style": {
         "pad": 0,
-        "w": "100%",
-        "h": "100%",
-        "bg": "#000000ff"
+        "w": 0,
+        "h": "auto",
+        "bg": "#101820ff",
+        "grow": 1
       }
     },
     "pa_gear_left": {
@@ -268,7 +272,7 @@
           "set": {
             "pa_panel": {
               "hide": false,
-              "bg": "#f7f700ff"
+              "bg": "#00c594ff"
             }
           }
         },
@@ -279,7 +283,7 @@
               "bg": "#f7f700ff"
             },
             "pa_inner": {
-              "bg": "#000000ff"
+              "bg": "#101820ff"
             }
           }
         },
@@ -287,7 +291,7 @@
           "set": {
             "pa_panel": {
               "hide": false,
-              "bg": "#f7f700ff"
+              "bg": "#00c594ff"
             },
             "pa_inner": {
               "image": {
