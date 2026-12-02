@@ -38,6 +38,8 @@ worldTest('traffic.intent opens a body-wide escape from blocked rows without mov
   const p=fixture([-.5,0,.5],158000),map=data(),sample=player(150000,0,200),before=JSON.stringify(sample),zs=p.z.slice();
   const open=fixture([-.9,0,.6],158000);
   expect(trafficIntentSafe(open,0,q(-.6),sample,map)).toBe(false); // Do not close the only reachable passage.
+  const fork=fixture([-.9,0,.6],4122*150);fork.side.fill(1);
+  expect(trafficIntentSafe(fork,0,q(-.6),player(4122*150-8000,0,200),map)).toBe(false);
   p.ai.fill(1);advanceTrafficIntents(p,sample,map,DT);
   expect(p.intentDirection[0]).toBe(-1);expect(p.target[0]).toBe(q(-.9));expect(p.offset[0]).toBe(q(-.5));
   for(let tick=0;tick<120;tick++)advanceTrafficIntents(p,sample,map,DT);

@@ -49,7 +49,7 @@ export function trafficIntentSafe(pool:TrafficPoolValue,slot:number,target:numbe
     if(intersects(a,b,ox,endX,hull.halfWidth+collisionTrafficHull(other+1).halfWidth+MARGIN))return false;
   }
   const ahead=zDistance(z,player.z,data);
-  if(ahead>=500&&ahead<=NEAR&&pool.side[slot]===player.side&&!rowBlocked(pool,slot,data)
+  if(ahead>=500&&ahead<=NEAR&&!rowBlocked(pool,slot,data)
     &&rowBlocked(pool,slot,data,target))return false;
   return true;
 }
