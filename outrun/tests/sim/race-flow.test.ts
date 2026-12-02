@@ -4,7 +4,7 @@ import {EnterScene} from '@gameengine/runtime';
 import {RaceState,RaceRestartRequested,RouteDriver,RouteTrafficCoordinates,TerrainDriver,TrafficPool,CrashDriver,CollisionDriver,
   DrivingState,DrivingInput} from '../../src/schema.gen.ts';
 import {RouteLandmark} from '../../src/sim/routes.cheats.ts';
-import {COUNTDOWN_TICKS,RACE_HZ,RacePhase,createRaceFlow,admitRaceTick,finishRaceTick,type RaceObservation} from '../../src/sim/race-flow-math.ts';
+import {COUNTDOWN_TICKS,RESUME_COUNTDOWN_TICKS,RACE_HZ,RacePhase,createRaceFlow,admitRaceTick,finishRaceTick,type RaceObservation} from '../../src/sim/race-flow-math.ts';
 
 const SCENE={scene:'scenes/original-race.scene.json'};
 
@@ -30,7 +30,7 @@ worldTest('race.flow real countdown holds throttle until GO then pause timeout a
   expect(stillPaused.remainingTicks).toBe(paused.remainingTicks);expect(stillPaused.totalTicks).toBe(paused.totalTicks);
   expect(stillPaused.stageTicks).toBe(paused.stageTicks);expect(world.get(owner,RouteDriver).camera).toBe(pausedCamera);
   input.key('Space',true);await step(1);
-  input.key('Space',false);input.key('ArrowUp',true);await step(120);
+  input.key('Space',false);input.key('ArrowUp',true);await step(RESUME_COUNTDOWN_TICKS+120);
   expect(world.resource(RaceState).phase).toBe(RacePhase.Racing);
   expect(world.get(owner,RouteDriver).camera>pausedCamera).toBe(true);
   input.key('ArrowUp',false);await step(1);

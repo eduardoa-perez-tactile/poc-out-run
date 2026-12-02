@@ -58,7 +58,7 @@ type LoopName='engineRun'|'brake'|'skid'|'drift'|'offRoad'|'scoreBonus'|'traffic
 interface HeldVoice {voice:AudioVoice;volume:number;pitch:number;}
 interface Shot {name:RaceSoundName;voice:AudioVoice;until:number;priority:number;ui:boolean;}
 const MAX_SHOTS=6;
-const logicalPhase=(sample:RaceAudioSample)=>sample.phase===8?sample.resumePhase:sample.phase;
+const logicalPhase=(sample:RaceAudioSample)=>(sample.phase===8||sample.phase===9)?sample.resumePhase:sample.phase;
 
 /** Owns presentation voices only. It never emits an input/event or writes race state.
  * The fake backend used by the compact behavior test follows this same public boundary. */
@@ -98,7 +98,7 @@ export class RaceAudioController {
   private music(sample:RaceAudioSample):void {
     const prefs=this.preferences(),phase=logicalPhase(sample);
     const key=phase===6?RESULT_MUSIC.finish:phase===7?RESULT_MUSIC.gameOver:RADIO_TRACKS[prefs.radio]!.key;
-    const volume=prefs.muted||sample.phase===8?0:prefs.musicVolume;
+    const volume=prefs.muted||sample.phase===8||sample.phase===9?0:prefs.musicVolume;
     if(this.foreground&&(key!==this.musicKey||volume!==this.musicVolume)){
       // Reissuing the same streamed track changes its gain without restarting it.
       this.backend.music(key,{volume,fade:key===this.musicKey?0:0.35});musicOwners.set(this.backend,this);this.musicKey=key;this.musicVolume=volume;
@@ -127,7 +127,7 @@ export class RaceAudioController {
     const previous=this.last,phase=logicalPhase(sample),previousPhase=previous?logicalPhase(previous):-1;
     this.music(sample);
     this.shots=this.shots.filter(shot=>{if(shot.until>this.now)return true;shot.voice.stop();return false;});
-    const paused=sample.phase===8||!this.foreground;
+    const paused=sample.phase===8||sample.phase===9||!this.foreground;
     if(paused){this.stopSounds(true);this.last={...sample};return;}
     // One brief original warning beep when danger becomes urgent. A continuing
     // threat never loops, and pause/mute observations consume the transition.
@@ -298,7 +298,7 @@ export const RaceAudioPresentation=defineSystem({
           bump.impactCount>0&&bump.impactCount===crash.consumedAcceptedCount&&bump.heavy,
         warningLevel:warning.active&&warning.raceEpoch===race.raceEpoch&&warning.mapEpoch===route.mapEpoch?warning.level:0,
         roadSurface,surfaceStep:ctx.step,skidding:terrain.skidding,offRoad:terrain.leftOutside||terrain.rightOutside,nearMisses:combo.raceEpoch===race.raceEpoch?combo.totalEvents:0,nearSide:combo.lastSide,
-        sliding:(race.phase===1||(race.phase===8&&race.resumePhase===1))&&slide.initialized&&slide.raceEpoch===race.raceEpoch&&slide.active,
+        sliding:(race.phase===1||((race.phase===8||race.phase===9)&&race.resumePhase===1))&&slide.initialized&&slide.raceEpoch===race.raceEpoch&&slide.active,
         slideGrip:slide.grip,
         draftCharge:slipstream.initialized&&slipstream.raceEpoch===race.raceEpoch?slipstream.chargeTicks:0,
         boosting:slipstream.initialized&&slipstream.raceEpoch===race.raceEpoch&&slipstream.boostTicks>0,
