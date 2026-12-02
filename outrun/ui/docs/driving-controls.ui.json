@@ -121,7 +121,12 @@
         "offset": [
           -32,
           32
-        ]
+        ],
+        "w": 150,
+        "h": 84
+      },
+      "props": {
+        "label": "PAUSE"
       }
     },
     "dc_gears": {
@@ -140,7 +145,7 @@
         ],
         "offset": [
           -32,
-          -232
+          -370
         ],
         "dir": "row",
         "gap": 24,
@@ -185,24 +190,24 @@
         ],
         "offset": [
           0,
-          -32
+          -16
         ],
-        "w": 1450,
-        "h": 60,
+        "w": 1250,
+        "h": 42,
         "pad": [
-          8,
-          16,
-          8,
-          16
+          4,
+          12,
+          4,
+          12
         ],
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 30,
-        "fitMin": 22,
-        "color": "#ffffffff",
+        "fontSize": 24,
+        "fitMin": 20,
+        "color": "#d5ece8ff",
         "textAlign": "center",
-        "bg": "#101820dd"
+        "bg": "#10182099"
       }
     }
   },

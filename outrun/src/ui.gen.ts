@@ -54,12 +54,13 @@ declare module '@gameengine/ui' {
      *
      * Properties:
      *   - `label`: text, default "PAUSE"
+     *   - `primary`: yesno, default false
      * Events: `<id>`
      * Code areas: none
      * Refs: none
      */
     'driving-action': {
-      props: { label: string | { loc: string } | LocText };
+      props: { label: string | { loc: string } | LocText; primary: boolean };
       areas: never;
       refs: never;
     };
@@ -86,12 +87,13 @@ declare module '@gameengine/ui' {
      * Properties:
      *   - `label`: text, default "LEFT"
      *   - `held`: yesno, default false
+     *   - `direction`: enum none | left | right, default "none"
      * Events: none
      * Code areas: none
      * Refs: none
      */
     'driving-hold': {
-      props: { label: string | { loc: string } | LocText; held: boolean };
+      props: { label: string | { loc: string } | LocText; held: boolean; direction: 'none' | 'left' | 'right' };
       areas: never;
       refs: never;
     };
@@ -102,14 +104,14 @@ declare module '@gameengine/ui' {
      *   - `musicLabel`: text, default "MUSIC 65%"
      *   - `sfxLabel`: text, default "SFX 80%"
      *   - `muteLabel`: text, default "MUTE ALL"
-     * Events: `music-volume`, `sfx-volume`, `mute`, `resume`
+     * Events: `music-down`, `music-up`, `sfx-down`, `sfx-up`, `mute`, `resume`
      * Code areas: none
-     * Refs: `music-volume`, `sfx-volume`, `mute`, `resume`
+     * Refs: `music-down`, `music-up`, `sfx-down`, `sfx-up`, `mute`, `resume`
      */
     'driving-pause': {
       props: { musicLabel: string | { loc: string } | LocText; sfxLabel: string | { loc: string } | LocText; muteLabel: string | { loc: string } | LocText };
       areas: never;
-      refs: 'music-volume' | 'sfx-volume' | 'mute' | 'resume';
+      refs: 'music-down' | 'music-up' | 'sfx-down' | 'sfx-up' | 'mute' | 'resume';
     };
     /**
      * Hill proof: a view, screen (ui/docs/hill-proof.ui.json)
@@ -199,7 +201,6 @@ declare module '@gameengine/ui' {
      *   - `bonus`: text, default ""
      *   - `showNotice`: yesno, default true
      *   - `showBonus`: yesno, default false
-     *   - `urgent`: yesno, default false
      *   - `routeTree`: image, default {"guid":"271b8a1d-9c98-55a9-a3ff-897996f69f73"}
      *   - `checkpointLap`: text, default "00 '42 ''36"
      *   - `showCheckpoint`: yesno, default false
@@ -215,12 +216,13 @@ declare module '@gameengine/ui' {
      *   - `checkpointBonus`: text, default ""
      *   - `showCheckpointBonus`: yesno, default false
      *   - `timeReward`: yesno, default false
+     *   - `urgent`: yesno, default false
      * Events: none
      * Code areas: none
      * Refs: none
      */
     'race-hud': {
-      props: { time: string | { loc: string } | LocText; score: string | { loc: string } | LocText; lap: string | { loc: string } | LocText; speed: string | { loc: string } | LocText; gear: string | { loc: string } | LocText; stage: string | { loc: string } | LocText; notice: string | { loc: string } | LocText; bonus: string | { loc: string } | LocText; showNotice: boolean; showBonus: boolean; urgent: boolean; routeTree: string; checkpointLap: string | { loc: string } | LocText; showCheckpoint: boolean; comboLabel: string | { loc: string } | LocText; showCombo: boolean; nearMissLabel: string | { loc: string } | LocText; showNearMiss: boolean; nearLeft: boolean; nearRight: boolean; slipstreamLabel: string | { loc: string } | LocText; showDraft: boolean; showBoost: boolean; checkpointBonus: string | { loc: string } | LocText; showCheckpointBonus: boolean; timeReward: boolean };
+      props: { time: string | { loc: string } | LocText; score: string | { loc: string } | LocText; lap: string | { loc: string } | LocText; speed: string | { loc: string } | LocText; gear: string | { loc: string } | LocText; stage: string | { loc: string } | LocText; notice: string | { loc: string } | LocText; bonus: string | { loc: string } | LocText; showNotice: boolean; showBonus: boolean; routeTree: string; checkpointLap: string | { loc: string } | LocText; showCheckpoint: boolean; comboLabel: string | { loc: string } | LocText; showCombo: boolean; nearMissLabel: string | { loc: string } | LocText; showNearMiss: boolean; nearLeft: boolean; nearRight: boolean; slipstreamLabel: string | { loc: string } | LocText; showDraft: boolean; showBoost: boolean; checkpointBonus: string | { loc: string } | LocText; showCheckpointBonus: boolean; timeReward: boolean; urgent: boolean };
       areas: never;
       refs: never;
     };
