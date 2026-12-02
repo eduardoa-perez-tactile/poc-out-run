@@ -80,16 +80,16 @@ worldTest('routes.traffic wrap jump alone never awards while real passes before 
   expect(()=>routeCanonicalOvertake(source,0,length+1,0,0)).toThrow();
 });
 
-worldTest('routes.traffic canonical activation and inactive AI precede recycle draws in unchanged stable slot order',()=>{
+worldTest('routes.traffic canonical activation and recycle keep source draw order while route lane intent uses no random tie',()=>{
   const source=data(),pool=isolated(4000);pool.active[0]=0;pool.aiCursor=1;
   pool.parked[1]=0;pool.active[1]=1;pool.z[1]=pool.previousZ[1]=0;pool.offset[1]=0;pool.ai[1]=1;pool.speed[1]=0;
   const rng=spy(),step=advanceTrafficPool(pool,player(3000),source,DT,rng.rng,{suppressPass:false,route:ROUTE});
-  expect(rng.calls).toEqual([[10,17],[0,2]]);expect(step.pool.active[0]).toBe(1);expect(step.pool.ai[0]).toBe(2);expect(step.recycleSlots).toEqual([1]);
+  expect(rng.calls).toEqual([[10,17]]);expect(step.pool.intentTicks[0]).toBe(1);expect(step.pool.offset[0]).toBe(0);expect(step.pool.active[0]).toBe(1);expect(step.pool.ai[0]).toBe(2);expect(step.recycleSlots).toEqual([1]);
   const finalized=finalizeTrafficPool(step,0xffffffff,rng.rng);
-  expect(rng.calls).toEqual([[10,17],[0,2],[0,2],[-6,7],[5,12]]);expect(finalized.pool.generation[1]).toBe(2);expect(finalized.pool.z[1]).toBe(75000);
+  expect(rng.calls).toEqual([[10,17],[0,2],[-6,7],[5,12]]);expect(finalized.pool.generation[1]).toBe(2);expect(finalized.pool.z[1]).toBe(75000);
   const aliased={...pool,z:pool.z.slice(),previousZ:pool.previousZ.slice()};aliased.z[0]=aliased.previousZ[0]=source.totalCount*150+4000;
   const second=spy(),aliasStep=advanceTrafficPool(aliased,player(3000),source,DT,second.rng,{suppressPass:false,route:ROUTE});
-  expect(second.calls).toEqual([[10,17],[0,2]]);expect(aliasStep.pool.offset[0]).toBe(step.pool.offset[0]);expect(aliasStep.pool.z[0]).toBe(aliased.z[0]);
+  expect(second.calls).toEqual([[10,17]]);expect(aliasStep.pool.offset[0]).toBe(step.pool.offset[0]);expect(aliasStep.pool.z[0]).toBe(aliased.z[0]);
 });
 
 worldTest('routes.traffic recycle uses exact integer addition with no raw alias cap and overflow is terminal without input pool writes',()=>{

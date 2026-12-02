@@ -7,10 +7,11 @@ import {buildMap01ArtProps,map01ArtStats,map01PropSamples,type Map01Atlas} from 
 import {sourceProjectionStats} from './source-projection.ts';
 import {VISIBLE_SEGMENTS} from './road-projection.ts';
 import {trafficProjection,trafficSourceFrame} from './traffic-sprites.ts';
+import {appendTrafficIntentLight} from './traffic-intent-lights.ts';
 
-export const TRAFFIC_COMPOSITE_CAPACITY=288;
-export const TRAFFIC_COMPOSITE_BYTES=72576;
-const composite=new ProjectionBuffers(TRAFFIC_COMPOSITE_CAPACITY),cars=new ProjectionBuffers(32);
+export const TRAFFIC_COMPOSITE_CAPACITY=352;
+export const TRAFFIC_COMPOSITE_BYTES=88704;
+const composite=new ProjectionBuffers(TRAFFIC_COMPOSITE_CAPACITY),cars=new ProjectionBuffers(32),signal=new ProjectionBuffers(2);
 const uvs1=new Float32Array(TRAFFIC_COMPOSITE_CAPACITY*8);
 const arrays:MeshArrays={...composite.arrays,uvs1};
 const heads=new Int16Array(VISIBLE_SEGMENTS),tails=new Int16Array(VISIBLE_SEGMENTS),links=new Int16Array(32),quadBySlot=new Int16Array(32);
@@ -90,7 +91,16 @@ export function buildTrafficComposite(data:ReadonlySourceBiomeData,viewWidth:num
       if(propSegment!==segment)break;
       appendQuad(props,prop,map01PropSamples.atlasKind[prop]!,segment,-1);prop++;
     }
-    for(let slot=heads[n]!;slot>=0;slot=links[slot]!)appendQuad(cars.arrays,quadBySlot[slot]!,1,segment,slot);
+    for(let slot=heads[n]!;slot>=0;slot=links[slot]!){
+      const q=quadBySlot[slot]!;appendQuad(cars.arrays,q,1,segment,slot);
+      signal.reset();
+      const frame=trafficCompositeSamples.frame[slot]!,image=TRAFFIC_SOURCE.models[slot]!.frames[frame-1]!;
+      appendTrafficIntentLight(signal,{left:trafficCompositeSamples.left[slot]!,right:trafficCompositeSamples.right[slot]!,
+        bottom:trafficCompositeSamples.bottom[slot]!,top:trafficCompositeSamples.top[slot]!,
+        height:(trafficCompositeSamples.top[slot]!-trafficCompositeSamples.bottom[slot]!)/trafficCompositeSamples.fraction[slot]!,
+        depth:cars.positions[q*12+2]!},image.sourceSizePx[0]!,image.sourceSizePx[1]!,pool.intentDirection[slot]!,pool.intentTicks[slot]!);
+      for(let light=0;light<signal.count;light++)appendQuad(signal.arrays,light,1,segment,slot);
+    }
   }
   if(prop!==propCount)throw new Error('Traffic composite did not consume ordered Map1 props');
   trafficCompositeStats.total=composite.count;

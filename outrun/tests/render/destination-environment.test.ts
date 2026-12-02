@@ -76,7 +76,7 @@ renderTest('environment.destination actual Map4 dense queried1000 and all32 cont
   expect(stats.queriedWindow).toBe(1000);expect(stats.sourceEligible).toBe(980);
   expect(stats.trafficSelected).toBe(32);expect(stats.trafficVisible).toBe(32);expect(stats.trafficHidden).toBe(0);
   expect(stats.props>0).toBe(true);expect(stats.total).toBe(stats.props+32);
-  expect(stats.total<=1032).toBe(true);expect(meshes.info('environment-composite')!.vertices).toBe(4128);
+  expect(stats.total<=1096).toBe(true);expect(meshes.info('environment-composite')!.vertices).toBe(4384);
   const render=ctx.render.stats({width:1280,height:720});
   expect('validationErrors' in render).toBe(true);
   if('validationErrors' in render)expect(render.validationErrors).toEqual([]);
@@ -101,7 +101,7 @@ renderTest('environment.destination projected single and two page source art',as
 },{scene:'scenes/destination-environment.scene.json',memory:'phone-low'});
 renderTest('environment.destination staged single two page cold projection and owned A B A release',async ctx=>{
   ctx.input.view(1280,720,1);await select(ctx,2,0);
-  expect(meshes.info('environment-composite')!.vertices).toBe(4128);
+  expect(meshes.info('environment-composite')!.vertices).toBe(4384);
   const initialUploads=environmentPresentationStats.uploads;
   await select(ctx,10,0);expect(environmentPresentationStats.uploads>initialUploads).toBe(true);
   console.log('environment.destination A to B ownership',{ledger:ctx.world.resource(EnvironmentResidency),groups:assets.stats().groups});
