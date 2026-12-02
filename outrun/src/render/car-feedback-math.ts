@@ -3,11 +3,13 @@ export interface CarFeedbackState {
   enabled:boolean;initialized:boolean;lastStep:number;routeEpoch:number;acceptedCount:number;speed:number;
   lean:number;lift:number;kick:number;impactTime:number;impactDir:number;impactAxis:number;
   leftAge:number;rightAge:number;leftType:number;rightType:number;leftClock:number;rightClock:number;
+  surfaceDepth:number;surfaceRoughness:number;surfaceLift:number;surfaceLean:number;settleTime:number;leftSurface:number;rightSurface:number;
 }
 export interface CarFeedbackInput {
   step:number;routeEpoch:number;acceptedCount:number;active:boolean;paused:boolean;crashing:boolean;
   speed:number;steering:number;braking:boolean;skidding:boolean;leftEffect:number;rightEffect:number;
   impactDirection:number;impactStrength?:number;impactAxis?:number;slideSlip?:number;
+  surfaceDepth?:number;surfaceRoughness?:number;leftEdge?:number;rightEdge?:number;leftSurface?:number;rightSurface?:number;surfaceEdgeEffect?:number;
 }
 export const WHEEL_PUFF_SECONDS=.28;
 export const BUMP_FEEDBACK_SECONDS=.22;
@@ -21,7 +23,7 @@ export function impactRecoil(progress:number):number {
 }
 export function emptyCarFeedback():CarFeedbackState {
   return {enabled:false,initialized:false,lastStep:0,routeEpoch:0,acceptedCount:0,speed:0,
-    lean:0,lift:0,kick:0,impactTime:0,impactDir:0,impactAxis:0,leftAge:1,rightAge:1,leftType:0,rightType:0,leftClock:0,rightClock:0};
+    lean:0,lift:0,kick:0,impactTime:0,impactDir:0,impactAxis:0,leftAge:1,rightAge:1,leftType:0,rightType:0,leftClock:0,rightClock:0,surfaceDepth:0,surfaceRoughness:0,surfaceLift:0,surfaceLean:0,settleTime:0,leftSurface:0,rightSurface:0};
 }
 /** More speed emits more frequently, without smoking on clean ordinary asphalt. */
 export function wheelPuffPeriod(speed:number):number{return .6-clamp(speed/200,0,1)*.34;}
@@ -35,7 +37,7 @@ export function cornerSlidePose(pose:number,sample:number,slip:number):{pose:num
 function puff(age:number,type:number,clock:number,wanted:number,dt:number,period:number,burst:boolean){
   age=clamp(age+dt/WHEEL_PUFF_SECONDS,0,1);clock=Math.max(0,clock-dt);
   if(age>=1)type=0;
-  if(burst||(wanted!==0&&clock===0)){age=0;type=burst?1:wanted;clock=period;}
+  if(burst||(wanted!==0&&(clock===0||(wanted>=2&&wanted!==type)))){age=0;type=burst?1:wanted;clock=period;}
   return {age,type,clock};
 }
 export function advanceCarFeedback(previous:Readonly<CarFeedbackState>,input:Readonly<CarFeedbackInput>):CarFeedbackState {
@@ -69,15 +71,30 @@ export function advanceCarFeedback(previous:Readonly<CarFeedbackState>,input:Rea
   const kick=impactTime>0&&impactAxis===0?impactDir*impactRecoil(progress)*6:0;
   const bounce=impactTime>0?Math.sin(progress*Math.PI)*2*Math.abs(impactDir):0;
   const previousHop=base.impactTime>0?Math.sin((1-base.impactTime/BUMP_FEEDBACK_SECONDS)*Math.PI)*2*Math.abs(base.impactDir):0;
-  const suspension=base.lift-previousHop;
+  const suspension=base.lift-previousHop-base.surfaceLift;
+  const surfaceDepth=clamp(input.surfaceDepth??0,0,1),surfaceRoughness=clamp(input.surfaceRoughness??0,0,1);
+  const leftSurface=input.leftSurface??0,rightSurface=input.rightSurface??0;
+  const surfaceChanged=!reset&&(leftSurface!==base.leftSurface||rightSurface!==base.rightSurface);
+  const reentered=!reset&&base.surfaceDepth>.01&&surfaceDepth<=.01;
+  const settleTime=(surfaceChanged||reentered) ? .24 : Math.max(0,base.settleTime-elapsed);
+  const moving=clamp(input.speed/55,0,1),edge=clamp((input.leftEdge??0)+(input.rightEdge??0),0,1);
+  // Short crisp road vibration: body only, source wheel puffs keep their ground anchors.
+  const phase=input.step%6<3?1:-1;
+  const rumble=(surfaceRoughness*.45+edge*.2)*moving;
+  const settle=settleTime>0?Math.sin((1-settleTime/.24)*Math.PI*2)*(settleTime/.24)*.8:0;
+  const surfaceLift=phase*rumble+settle*moving;
+  const surfaceLean=phase*((input.leftEdge??0)-(input.rightEdge??0))*.003*moving;
   const smoke=input.speed>12&&(input.braking||input.skidding||slideIntensity>=.12)?1:0;
-  const wantedLeft=input.speed>2?(input.leftEffect||smoke):0,wantedRight=input.speed>2?(input.rightEffect||smoke):0;
+  const edgeEffect=input.surfaceEdgeEffect??0;
+  const wantedLeft=input.speed>2?(input.leftEffect||((input.leftEdge??0)>.2?edgeEffect:0)||smoke):0;
+  const wantedRight=input.speed>2?(input.rightEffect||((input.rightEdge??0)>.2?edgeEffect:0)||smoke):0;
   // Still the same two source puff slots; a slide only shortens their cadence.
-  const period=wheelPuffPeriod(input.speed)*(1-slideIntensity*.25);
+  const period=wheelPuffPeriod(input.speed)*(1-slideIntensity*.25)*(1-surfaceRoughness*.35);
   // A light scrape puffs the struck wheel; firmer contact puffs both wheels.
   const left=puff(base.leftAge,base.leftType,base.leftClock,wantedLeft,elapsed,period,bump&&(strength>=.5||impactDir>0));
   const right=puff(base.rightAge,base.rightType,base.rightClock,wantedRight,elapsed,period,bump&&(strength>=.5||impactDir<0));
-  return {enabled:true,...counters,lean:base.lean+(rollTarget-base.lean)*blend,
-    lift:clamp(suspension+(liftTarget-suspension)*blend+bounce,-1.5,3.5),kick,impactTime,impactDir,impactAxis,
-    leftAge:left.age,rightAge:right.age,leftType:left.type,rightType:right.type,leftClock:left.clock,rightClock:right.clock};
+  return {enabled:true,...counters,lean:(base.lean-base.surfaceLean)+(rollTarget-(base.lean-base.surfaceLean))*blend+surfaceLean,
+    lift:clamp(suspension+(liftTarget-suspension)*blend+bounce+surfaceLift,-1.5,3.5),kick,impactTime,impactDir,impactAxis,
+    leftAge:left.age,rightAge:right.age,leftType:left.type,rightType:right.type,leftClock:left.clock,rightClock:right.clock,
+    surfaceDepth,surfaceRoughness,surfaceLift,surfaceLean,settleTime,leftSurface,rightSurface};
 }

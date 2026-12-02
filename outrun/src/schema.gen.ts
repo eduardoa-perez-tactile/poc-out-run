@@ -3638,6 +3638,48 @@ export const schemaIr = {
           "kind": "f32",
           "scalar": "f32",
           "lanes": 1
+        },
+        {
+          "name": "surfaceDepth",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "surfaceRoughness",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "surfaceLift",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "surfaceLean",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "settleTime",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "leftSurface",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "rightSurface",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
         }
       ],
       "package": "OutRun"
@@ -6271,6 +6313,13 @@ export interface VehicleFeedbackViews {
   rightType: Uint32Array;
   leftClock: Float32Array;
   rightClock: Float32Array;
+  surfaceDepth: Float32Array;
+  surfaceRoughness: Float32Array;
+  surfaceLift: Float32Array;
+  surfaceLean: Float32Array;
+  settleTime: Float32Array;
+  leftSurface: Uint32Array;
+  rightSurface: Uint32Array;
 }
 export interface VehicleFeedbackValue {
   enabled: boolean;
@@ -6291,9 +6340,16 @@ export interface VehicleFeedbackValue {
   rightType: number;
   leftClock: number;
   rightClock: number;
+  surfaceDepth: number;
+  surfaceRoughness: number;
+  surfaceLift: number;
+  surfaceLean: number;
+  settleTime: number;
+  leftSurface: number;
+  rightSurface: number;
 }
 /** VehicleFeedback (resource, presentation-only) */
-export const VehicleFeedback = typeToken<VehicleFeedbackViews, VehicleFeedbackValue>('VehicleFeedback', 'resource', { sig: 'enabled:bool:1,initialized:bool:1,lastStep:u32:1,routeEpoch:u32:1,acceptedCount:u32:1,speed:f32:1,lean:f32:1,lift:f32:1,kick:f32:1,impactTime:f32:1,impactDir:f32:1,impactAxis:u32:1,leftAge:f32:1,rightAge:f32:1,leftType:u32:1,rightType:u32:1,leftClock:f32:1,rightClock:f32:1', read: (v: VehicleFeedbackViews, i: number, o: Record<string, unknown>) => { o.enabled = v.enabled[i] !== 0; o.initialized = v.initialized[i] !== 0; o.lastStep = v.lastStep[i]; o.routeEpoch = v.routeEpoch[i]; o.acceptedCount = v.acceptedCount[i]; o.speed = v.speed[i]; o.lean = v.lean[i]; o.lift = v.lift[i]; o.kick = v.kick[i]; o.impactTime = v.impactTime[i]; o.impactDir = v.impactDir[i]; o.impactAxis = v.impactAxis[i]; o.leftAge = v.leftAge[i]; o.rightAge = v.rightAge[i]; o.leftType = v.leftType[i]; o.rightType = v.rightType[i]; o.leftClock = v.leftClock[i]; o.rightClock = v.rightClock[i]; return o; } });
+export const VehicleFeedback = typeToken<VehicleFeedbackViews, VehicleFeedbackValue>('VehicleFeedback', 'resource', { sig: 'enabled:bool:1,initialized:bool:1,lastStep:u32:1,routeEpoch:u32:1,acceptedCount:u32:1,speed:f32:1,lean:f32:1,lift:f32:1,kick:f32:1,impactTime:f32:1,impactDir:f32:1,impactAxis:u32:1,leftAge:f32:1,rightAge:f32:1,leftType:u32:1,rightType:u32:1,leftClock:f32:1,rightClock:f32:1,surfaceDepth:f32:1,surfaceRoughness:f32:1,surfaceLift:f32:1,surfaceLean:f32:1,settleTime:f32:1,leftSurface:u32:1,rightSurface:u32:1', read: (v: VehicleFeedbackViews, i: number, o: Record<string, unknown>) => { o.enabled = v.enabled[i] !== 0; o.initialized = v.initialized[i] !== 0; o.lastStep = v.lastStep[i]; o.routeEpoch = v.routeEpoch[i]; o.acceptedCount = v.acceptedCount[i]; o.speed = v.speed[i]; o.lean = v.lean[i]; o.lift = v.lift[i]; o.kick = v.kick[i]; o.impactTime = v.impactTime[i]; o.impactDir = v.impactDir[i]; o.impactAxis = v.impactAxis[i]; o.leftAge = v.leftAge[i]; o.rightAge = v.rightAge[i]; o.leftType = v.leftType[i]; o.rightType = v.rightType[i]; o.leftClock = v.leftClock[i]; o.rightClock = v.rightClock[i]; o.surfaceDepth = v.surfaceDepth[i]; o.surfaceRoughness = v.surfaceRoughness[i]; o.surfaceLift = v.surfaceLift[i]; o.surfaceLean = v.surfaceLean[i]; o.settleTime = v.settleTime[i]; o.leftSurface = v.leftSurface[i]; o.rightSurface = v.rightSurface[i]; return o; } });
 
 export interface VehiclePreviewViews {
   enabled: Uint8Array;

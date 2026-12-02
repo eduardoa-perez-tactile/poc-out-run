@@ -6,6 +6,7 @@ import {nearestTerrainRoad,terrainWheelContact,terrainHandlingCap,terrainCentrif
 import {finishCrashRecoveryAtCamera} from './crash-recovery-math.ts';
 import {sourceRouteCameraAssignment} from './route-math.ts';
 import {BUMP_MAX_DELTA} from './collision-bump-math.ts';
+import {sampleRoadSurface,applyRoadSurfaceDrag} from './road-surface-math.ts';
 import {SLIDE_MAX_DELTA} from './corner-slide-math.ts';
 
 const q=math.fround;
@@ -55,6 +56,7 @@ export function prepareRoutePlayerTick(source:TerrainDrivingSample,terrain:Terra
   const outside=contact.leftOutside||contact.rightOutside;
   if(driver.recentering||(source.legacySpeed<=0&&outside))return {...base,driving:sample(source),mode:'recenter'};
   const moved=advanceDriving(source,{...input,throttle:input.throttle&&!outside},source.manual,q(dt),false);
+  moved.legacySpeed=applyRoadSurfaceDrag(moved.legacySpeed,sampleRoadSurface(source.lateral,start.row.gap,outgoing.terrain,outgoing.roadTerrain),outgoing.terrain,q(dt));
   if(!outside&&slideDelta!==0)moved.lateral=q(moved.lateral+q(slideDelta));
   if(!outside&&bumpDelta!==0)moved.lateral=q(moved.lateral+q(bumpDelta));
   const step=sourceRouteCameraAssignment(source.distance,moved.legacySpeed,false,outgoing.totalCount,!outside&&input.throttle&&!input.brake?boostSpeed:0);
