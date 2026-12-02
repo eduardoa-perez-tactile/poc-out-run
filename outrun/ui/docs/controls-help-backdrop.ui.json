@@ -47,12 +47,23 @@
         "position": "anchored",
         "anchor": [
           0.5,
-          0.5
+          0
         ],
-        "pivot": "centre",
+        "pivot": [
+          0.5,
+          0
+        ],
         "w": "94%",
-        "h": "96%",
-        "bg": "#f7f700ff"
+        "h": "83%",
+        "bg": "#00c594ff",
+        "offset": [
+          0,
+          32
+        ],
+        "maxW": 1840,
+        "dir": "row",
+        "align": "stretch",
+        "radius": 0
       }
     },
     "hb_panel": {
@@ -61,10 +72,11 @@
       "children": [],
       "style": {
         "pad": 0,
-        "w": "100%",
-        "h": "100%",
+        "w": 0,
+        "h": "auto",
         "tile": false,
-        "bg": "#000000ff"
+        "bg": "#101820ff",
+        "grow": 1
       }
     }
   },

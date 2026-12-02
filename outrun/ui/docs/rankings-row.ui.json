@@ -11,18 +11,24 @@
       "name": "Rankings row",
       "style": {
         "dir": "row",
-        "pad": 0,
+        "pad": [
+          0,
+          12,
+          0,
+          12
+        ],
         "align": "center",
         "radius": 0,
         "w": "100%",
-        "h": 62,
+        "h": 54,
         "gap": 16
       },
       "children": [
         "rr_rank",
         "rr_score",
         "rr_name",
-        "rr_time"
+        "rr_time",
+        "rr_rule"
       ]
     },
     "rr_rank": {
@@ -30,18 +36,19 @@
       "name": "Label",
       "text": "Label",
       "style": {
-        "w": "9%",
+        "w": 0,
         "h": "100%",
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 44,
-        "fitMin": 32,
+        "fontSize": 40,
+        "fitMin": 30,
         "color": "#f7f700ff",
-        "shadowX": 2,
-        "shadowY": 2,
-        "shadowColor": "#000000ff",
-        "textAlign": "center"
+        "textAlign": "center",
+        "outline": 1,
+        "outlineColor": "#000000ff",
+        "grow": 0.8,
+        "minW": 0
       },
       "property": "rank"
     },
@@ -50,18 +57,19 @@
       "name": "Label",
       "text": "Label",
       "style": {
-        "w": "37%",
+        "w": 0,
         "h": "100%",
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
         "fontSize": 44,
-        "fitMin": 32,
+        "fitMin": 30,
         "color": "#ffffffff",
-        "shadowX": 2,
-        "shadowY": 2,
-        "shadowColor": "#000000ff",
-        "textAlign": "center"
+        "textAlign": "center",
+        "outline": 1,
+        "outlineColor": "#000000ff",
+        "grow": 4.2,
+        "minW": 0
       },
       "property": "score"
     },
@@ -70,18 +78,19 @@
       "name": "Label",
       "text": "Label",
       "style": {
-        "w": "20%",
+        "w": 0,
         "h": "100%",
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 44,
-        "fitMin": 32,
+        "fontSize": 40,
+        "fitMin": 30,
         "color": "#ffffffff",
-        "shadowX": 2,
-        "shadowY": 2,
-        "shadowColor": "#000000ff",
-        "textAlign": "center"
+        "textAlign": "center",
+        "outline": 1,
+        "outlineColor": "#000000ff",
+        "grow": 2,
+        "minW": 0
       },
       "property": "name"
     },
@@ -90,20 +99,46 @@
       "name": "Label",
       "text": "Label",
       "style": {
-        "w": "34%",
+        "w": 0,
         "h": "100%",
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 44,
-        "fitMin": 32,
+        "fontSize": 40,
+        "fitMin": 30,
         "color": "#ffffffff",
-        "shadowX": 2,
-        "shadowY": 2,
-        "shadowColor": "#000000ff",
-        "textAlign": "center"
+        "textAlign": "center",
+        "outline": 1,
+        "outlineColor": "#000000ff",
+        "grow": 3,
+        "minW": 0
       },
       "property": "time"
+    },
+    "rr_rule": {
+      "type": "element",
+      "name": "Table row rule",
+      "children": [],
+      "style": {
+        "pad": 0,
+        "position": "anchored",
+        "anchor": [
+          0,
+          1
+        ],
+        "pivot": [
+          0,
+          1
+        ],
+        "offset": [
+          0,
+          0
+        ],
+        "w": "100%",
+        "h": 1,
+        "bg": "#204249ff",
+        "attach": true
+      }
     }
   },
   "properties": {
