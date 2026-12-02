@@ -105,7 +105,7 @@ export function routeVehiclePreview(
   // Pinned PlayerCar.cpp1554–1688 drawEndDriftRound owns the goal body:
   // zero-based textures146/147/121 are one-based files147/148/122.
   // Recovery still wins. Ending autopilot ignores held accelerator/brake keys.
-  const phase=race?.phase===RacePhase.Paused?race.resumePhase:race?.phase;
+  const phase=(race?.phase===RacePhase.Paused||race?.phase===RacePhase.Resuming)?race.resumePhase:race?.phase;
   if(!recovery&&data.id===16&&race?.initialized&&
     (phase===RacePhase.EndingRoll||phase===RacePhase.EndingBrake||phase===RacePhase.Bonus||phase===RacePhase.Results)){
     let pose=0,sample=Math.floor(animationTicks*dt/VISUAL_FRAME_SECONDS)%3;

@@ -9,6 +9,7 @@ import {ROAD_HALF_WIDTH,VISIBLE_SEGMENTS} from './road-projection.ts';
 import {map01ClippedQuad} from './map01-art-buffers.ts';
 import {trafficProjection,trafficSourceFrame} from './traffic-sprites.ts';
 import {appendTrafficIntentLight} from './traffic-intent-lights.ts';
+import {projectGroundPatch} from './ground-patches.ts';
 
 export interface EnvironmentTrafficSnapshot {
   readonly slot:number;readonly modelId:number;readonly z:number;readonly offset:number;
@@ -75,9 +76,9 @@ export function createEnvironmentBuffers(){
     }
     previousData=data;previousManifest=manifest;
   }
-  function emit(left:number,right:number,bottom:number,top:number,depth:number,u0:number,u1:number,v0:number,v1:number,kind:number,segment:number,slot:number,placementId:number,objectId:number,frame:number,fraction:number,height:number){
+  function emit(left:number,right:number,bottom:number,top:number,depth:number,u0:number,u1:number,v0:number,v1:number,kind:number,segment:number,slot:number,placementId:number,objectId:number,frame:number,fraction:number,height:number,farLeft=left,farRight=right){
     const q=composite.count;
-    composite.strip(left,right,bottom,left,right,top,depth,white);
+    composite.strip(left,right,bottom,farLeft,farRight,top,depth,white);
     const uv=q*8;
     composite.uvs[uv]=u0;composite.uvs[uv+1]=v1;composite.uvs[uv+2]=u1;composite.uvs[uv+3]=v1;
     composite.uvs[uv+4]=u1;composite.uvs[uv+5]=v0;composite.uvs[uv+6]=u0;composite.uvs[uv+7]=v0;
@@ -120,13 +121,35 @@ export function createEnvironmentBuffers(){
         carValues[k+5]=p.u0;carValues[k+6]=p.u1;carValues[k+7]=p.v0;carValues[k+8]=p.v1;carValues[k+9]=p.fraction;carValues[k+10]=p.height;
       }
       const b=sourceProjectionBuffers;
+      // Ground cutouts belong underneath upright scenery and traffic, including
+      // objects whose feet overlap a patch extending across a later road row.
+      if(data.id===5)for(let segment=end-1;segment>=first;segment--){
+        const n=segment-base;if(!(b.scale[n]!>0))continue;
+        for(let i=data.objectOffsets[segment]!;i<data.objectOffsets[segment+1]!;i++){
+          const placement=data.placements[i]!,definition=data.definitions[placement.definition]!,object=data.objects[definition.objectId-1]!;
+          if(object.collision||object.showTerrain!==1)continue;
+          stats.visited++;
+          const pivot=definition.offsetX>=0?object.pivotRight:object.pivotLeft;
+          const offsetY=definition.viewportYFactor!==0?definition.viewportYFactor*view.viewWidth/data.referenceWidth:definition.offsetY;
+          const p=projectGroundPatch(data,segment,definition.side,definition.offsetX,offsetY,pivot[0]!,object.sourceSizePx[0]!,object.sourceSizePx[1]!,object.scale,view.aspect);
+          if(!p){stats.hidden++;continue;}
+          if(Math.max(p.right,p.farRight)<=-view.aspect||Math.min(p.left,p.farLeft)>=view.aspect||p.top<=-1||p.bottom>=1){stats.outside++;continue;}
+          const image=byId[object.id]!,page=manifest.pages[image.page]!,rect=image.atlasRectPx;
+          const u0=rect[0]/page.sizePx[0],u1=(rect[0]+rect[2])/page.sizePx[0];
+          const v0=(rect[1]+rect[3]*p.farV)/page.sizePx[1],v1=(rect[1]+rect[3]*p.nearV)/page.sizePx[1];
+          emit(p.left,p.right,p.bottom,p.top,.02+(VISIBLE_SEGMENTS-n)*.0001,u0,u1,v0,v1,image.page+3,segment,-1,placement.id,object.id,0,p.fraction,p.height,p.farLeft,p.farRight);
+          stats.props++;if(p.fraction<1)stats.partial++;
+        }
+      }
       for(let segment=end-1;segment>=base;segment--){
         const n=segment-base,s=b.scale[n]!;
         if(segment>=first&&s>0){
           for(let i=data.objectOffsets[segment]!;i<data.objectOffsets[segment+1]!;i++){
-            stats.visited++;const placement=data.placements[i]!,definition=data.definitions[placement.definition]!;
+            const placement=data.placements[i]!,definition=data.definitions[placement.definition]!;
             const animated=sceneFrames!==undefined&&data.id===16&&placement.id===2521;
             const object=data.objects[(animated?sceneFrames.flagger:definition.objectId)-1]!,image=byId[object.id]!,page=manifest.pages[image.page]!;
+            if(data.id===5&&!object.collision&&object.showTerrain===1)continue;
+            stats.visited++;
             const pivot=definition.offsetX>=0?object.pivotRight:object.pivotLeft;
             const center=(definition.side?b.right[n]!:b.left[n]!)+definition.offsetX*ROAD_HALF_WIDTH*view.aspect*s;
             const offsetY=definition.viewportYFactor!==0?definition.viewportYFactor*view.viewWidth/data.referenceWidth:definition.offsetY;
@@ -136,11 +159,7 @@ export function createEnvironmentBuffers(){
             const clipped=map01ClippedQuad(x,bottom,width,height,b.clip[n]!,image.atlasRectPx,page.sizePx);
             if(clipped.fraction===0){stats.hidden++;continue;}
             if(x+width<=-view.aspect||x>=view.aspect||top<=-1||bottom>=1){stats.outside++;continue;}
-            // Original snow is a sparse point-sampled cutout. Interpolating its
-            // transparent texels fills the gaps between flakes and merges patches.
-            // Keep the source dimensions, placements and painter order unchanged.
-            const snow=data.id===5&&!object.collision&&object.showTerrain===1;
-            emit(clipped.left,clipped.right,clipped.bottom,clipped.top,.02+(VISIBLE_SEGMENTS-n)*.0001,clipped.u0,clipped.u1,clipped.v0,clipped.v1,image.page+(snow?3:0),segment,-1,placement.id,object.id,animated?object.id:0,clipped.fraction,height);
+            emit(clipped.left,clipped.right,clipped.bottom,clipped.top,.02+(VISIBLE_SEGMENTS-n)*.0001,clipped.u0,clipped.u1,clipped.v0,clipped.v1,image.page,segment,-1,placement.id,object.id,animated?object.id:0,clipped.fraction,height);
             stats.props++;if(clipped.fraction<1)stats.partial++;
           }
         }

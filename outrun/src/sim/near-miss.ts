@@ -1,7 +1,7 @@
 import {defineSystem,query,read,write} from '@gameengine/runtime';
 import {NearMissCombo,NearMissFeed,RaceState,RaceOwner,RouteDriver,TerrainDriver,CrashDriver,DrivingState} from '../schema.gen.ts';
 import {advanceNearMissCombo} from './near-miss-math.ts';
-import {RacePhase} from './race-flow-math.ts';
+import {raceTimeFrozen} from './race-flow-math.ts';
 
 /** Authoritative score policy runs once after physical contact resolution. */
 export const AdvanceNearMissCombo=defineSystem({
@@ -19,7 +19,7 @@ export const AdvanceNearMissCombo=defineSystem({
       const currentFeed=feed.raceEpoch===race.raceEpoch&&feed.step===ctx.step;
       const clean=driving.legacySpeed>=60&&!terrain.leftOutside&&!terrain.rightOutside&&!terrain.recentering;
       ctx.set(NearMissCombo,advanceNearMissCombo(ctx.get(NearMissCombo),{step:ctx.step,raceEpoch:race.raceEpoch,
-        active,paused:race.phase===RacePhase.Paused,crashPhase:crash.phase,impactCount:crash.consumedAcceptedCount,
+        active,paused:raceTimeFrozen(race.phase,race.activeTick),crashPhase:crash.phase,impactCount:crash.consumedAcceptedCount,
         clean,count:active&&currentFeed?feed.count:0,side:feed.side}));
     }
   },

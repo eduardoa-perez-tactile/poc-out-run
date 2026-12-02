@@ -5,14 +5,21 @@ const q=math.fround;
 // Pinned6882721 Game.cpp538–550/638–689/881–899/1005–1080,
 // Globals.h42/68, PlayerCar.cpp656–701, Map.cpp661–662.
 export const RACE_HZ=60;
+export const RESUME_COUNTDOWN_TICKS=3*RACE_HZ;
 export const COUNTDOWN_TICKS=4*RACE_HZ; // source j=3..0, four one-second updates
 export const FINISH_POINTS_PER_SECOND=1000000;
 export const BONUS_POINTS_PER_TICK=32967; // int(1.5f*1000000/45.5f)
 export const RESULTS_HOLD_TICKS=101+52; // source stopped-car hold then fade
 export const GOAL_BRAKE_ROW=500;
 export const ENDING_ACCELERATION=q(100/6.5);
-export const RacePhase={Countdown:0,Racing:1,EndingRecovery:2,EndingRoll:3,EndingBrake:4,Bonus:5,Results:6,GameOver:7,Paused:8}as const;
+export const RacePhase={Countdown:0,Racing:1,EndingRecovery:2,EndingRoll:3,EndingBrake:4,Bonus:5,Results:6,GameOver:7,Paused:8,Resuming:9}as const;
 export type RacePhaseCode=typeof RacePhase[keyof typeof RacePhase];
+/** Pause preparation includes its final locked admission tick, even though
+ * that tick has already published the target phase for the next update. */
+export function raceTimeFrozen(phase:number,activeTick:boolean):boolean {
+  return phase===RacePhase.Paused||phase===RacePhase.Resuming||
+    (!activeTick&&phase>=RacePhase.Racing&&phase<=RacePhase.Bonus);
+}
 export type RaceDifficulty=0|1|2; // EASY, NORMAL, HARD; preserve source signs
 export interface RaceConfiguration {mapTimeSeconds:number;difficulty:RaceDifficulty;population:9|20|32;}
 
@@ -80,11 +87,25 @@ export function admitRaceTick(previous:Readonly<RaceFlow>,intent:RaceIntent,conf
     return {state,step:intent.step,mode:'locked',racingAdmitted:false,activeTick:false,resetRoute:true};
   }
   if(intent.pauseToggle&&state.phase!==RacePhase.Results&&state.phase!==RacePhase.GameOver){
-    if(state.phase===RacePhase.Paused)state.phase=state.resumePhase;
-    else {state.resumePhase=state.phase;state.phase=RacePhase.Paused;}
+    if(state.phase===RacePhase.Paused){
+      // The original start sequence already has a locked countdown. A return
+      // to moving gameplay gets its own three-second preparation window.
+      if(state.resumePhase===RacePhase.Countdown)state.phase=RacePhase.Countdown;
+      else {state.phase=RacePhase.Resuming;state.countdownTicks=RESUME_COUNTDOWN_TICKS;}
+    }else {
+      // Re-pausing a resume countdown must preserve its actual target phase.
+      if(state.phase!==RacePhase.Resuming)state.resumePhase=state.phase;
+      state.phase=RacePhase.Paused;
+    }
     return {state,step:intent.step,mode:'locked',racingAdmitted:false,activeTick:false,resetRoute:false};
   }
   if(state.phase===RacePhase.Paused)return {state,step:intent.step,mode:'locked',racingAdmitted:false,activeTick:false,resetRoute:false};
+  if(state.phase===RacePhase.Resuming){
+    state.countdownTicks=Math.max(0,state.countdownTicks-1);
+    if(state.countdownTicks===0)state.phase=state.resumePhase;
+    // The completion tick stays locked; actor admission starts next tick.
+    return {state,step:intent.step,mode:'locked',racingAdmitted:false,activeTick:false,resetRoute:false};
+  }
   if(state.phase===RacePhase.Countdown){
     state.countdownTicks=Math.max(0,state.countdownTicks-1);state.phaseTicks++;
     if(state.countdownTicks===0){state.phase=RacePhase.Racing;state.phaseTicks=0;}

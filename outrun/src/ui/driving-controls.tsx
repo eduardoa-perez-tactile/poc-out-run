@@ -27,10 +27,16 @@ export const DrivingControlsOverlay = defineUI({
     };
     const model = (): DrivingControlsModel => {
       const keys=resolveBindings(bindings()??{});
-      return {touch,keyboardHint:`${keyLabel(keys.throttle)} ACCEL · ${keyLabel(keys.brake)} BRAKE · ${keyLabel(keys.left)}/${keyLabel(keys.right)} STEER · ${keyLabel(keys.down)}/${keyLabel(keys.up)} SHIFT · SPACE PAUSE`, enabled: state()?.playing === true || (race()?.initialized === true && race()?.phase === 0), heldMask: input()?.ui ?? 0, resetVersion: resetVersion(), manual:state()?.manual===true,
+      return {touch,keyboardHint:`${keyLabel(keys.throttle)} ACCEL · ${keyLabel(keys.brake)} BRAKE · ${keyLabel(keys.left)}/${keyLabel(keys.right)} STEER · ${keyLabel(keys.down)}/${keyLabel(keys.up)} SHIFT · SPACE PAUSE`, enabled: state()?.playing === true || (race()?.initialized === true && (race()?.phase === 0 || race()?.phase === 9)), heldMask: input()?.ui ?? 0, resetVersion: resetVersion(), manual:state()?.manual===true,
       shiftEnabled:state()?.playing===true&&(!race()?.initialized||race()?.phase===1) };
     };
-    onCleanup(app.onLifecycle((lifecycle) => { if (lifecycle === 'background') cancel(); }));
+    onCleanup(app.onLifecycle((lifecycle) => {
+      if (lifecycle !== 'background') return;
+      cancel();
+      // Return from background to a deliberate pause, including when a resume
+      // countdown was in progress; foreground never resumes by itself.
+      if(state()?.active&&race()?.initialized)emit(DrivingPauseRequested,{paused:true});
+    }));
     createEffect(() => {
       const active = state()?.active === true;
       const playing = state()?.playing === true;

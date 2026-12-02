@@ -246,39 +246,10 @@
         "h": 36
       }
     },
-    "dp_menu_background": {
-      "type": "element",
-      "name": "Shared coastal menu backdrop",
-      "children": [],
-      "style": {
-        "pad": 0,
-        "position": "anchored",
-        "anchor": [
-          0,
-          0
-        ],
-        "pivot": [
-          0,
-          0
-        ],
-        "offset": [
-          0,
-          0
-        ],
-        "w": "100%",
-        "h": "100%",
-        "image": {
-          "guid": "fb5cf2ab-df81-4246-bdd2-afbb8178300a"
-        },
-        "fit": "cover",
-        "safeArea": "full"
-      }
-    },
     "dp_screen": {
       "type": "element",
       "name": "Full-screen pause composition",
       "children": [
-        "dp_menu_background",
         "root"
       ],
       "style": {

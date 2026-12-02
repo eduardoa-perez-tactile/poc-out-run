@@ -1,10 +1,13 @@
 import {worldTest,expect} from '@gameengine/test';
 import type {ReadonlySourceBiomeData} from '../../src/schema.gen.ts';
-import {loadSourceBiome,type SourceBiomeId} from '../../src/content/biome.ts';
+import {loadSourceBiome,trackHeight,type SourceBiomeId} from '../../src/content/biome.ts';
 import type {EnvironmentArtManifest} from '../../src/content/environments/environment-art.ts';
 import {createEnvironmentBuffers,ENVIRONMENT_BYTES,type EnvironmentTrafficSnapshot} from '../../src/render/environment-buffers.ts';
 import {sourceProjectionBuffers,sourceProjectionStats} from '../../src/render/source-projection.ts';
 import {TRAFFIC_SOURCE} from '../../src/content/vehicles/traffic-source.manifest.ts';
+import {buildSourceRoad} from '../../src/render/source-projection.ts';
+import {projectGroundPatch} from '../../src/render/ground-patches.ts';
+import {CAMERA_D,HORIZON_Y} from '../../src/render/road-projection.ts';
 const SCENE={scene:'scenes/map01-data.scene.json'};
 const VIEW={cameraOriginZ:45000,lateral:0,viewWidth:1280,aspect:16/9};
 // Metadata-only UV selector fixture, not packed art or a GPU/source-pixel claim.
@@ -20,33 +23,61 @@ function manifest(data:ReadonlySourceBiomeData):EnvironmentArtManifest{
 function bytes(arrays:ReturnType<ReturnType<typeof createEnvironmentBuffers>['build']>){return arrays.positions.byteLength+arrays.normals!.byteLength+arrays.tangents!.byteLength+arrays.uvs!.byteLength+arrays.uvs1!.byteLength+arrays.colors!.byteLength+arrays.indices!.byteLength;}
 function rejected(fn:()=>unknown){let failed=false;try{fn();}catch{failed=true;}expect(failed).toBe(true);}
 
-worldTest('environment.snow original patch placements keep source scale and painter order with point sampling',()=>{
+worldTest('environment.snow source patches lie on the road and taper with depth beneath upright scenery',()=>{
   const data=loadSourceBiome(5),art=manifest(data),renderer=createEnvironmentBuffers();
   const before=JSON.stringify(data);let snow0=0,snow1=0,other=0;
   for(const cameraOriginZ of [55000,100000]){
     const mesh=renderer.build(data,{...VIEW,cameraOriginZ},art,[]);
-    let previousRow=Infinity,previousId=-1;
+    let previousRow=Infinity,previousId=-1,seenUpright=false;
     for(let i=0;i<renderer.stats.total;i++){
       const row=renderer.samples.segment[i]!,id=renderer.samples.objectId[i]!,placement=renderer.samples.placementId[i]!;
       const object=data.objects[id-1]!,kind=renderer.samples.kind[i]!;
+      const snow=id>=1&&id<=6;
+      if(snow)expect(seenUpright).toBe(false);
+      else if(!seenUpright){seenUpright=true;previousRow=Infinity;previousId=-1;}
       expect(row).toBeLessThanOrEqual(previousRow);
       if(row===previousRow)expect(placement).toBeGreaterThan(previousId);
       previousRow=row;previousId=placement;
-      const snow=id>=1&&id<=6;
       expect(kind).toBe(id%2+(snow?3:0));
       for(let vertex=0;vertex<4;vertex++)expect(mesh.uvs1![i*8+vertex*2]).toBe(kind);
       if(snow){
         expect(object.showTerrain).toBe(1);expect(object.collision).toBe(false);
         const sourceScale=id===1||id===4?Math.fround(2.1):id===2||id===5?1.5:1;
         expect(object.scale).toBe(sourceScale);
-        const sourceHeight=object.sourceSizePx[1]!*sourceProjectionBuffers.scale[row-Math.floor(cameraOriginZ/150)]!*VIEW.aspect*(.3/170*1600)*sourceScale*3.43;
-        expect(renderer.samples.fullHeight[i]!).toBeCloseTo(sourceHeight,5);
+        const n=row-Math.floor(cameraOriginZ/150),depth=object.sourceSizePx[1]!*(.3/170*1600)*sourceScale*3.43;
+        const farZ=Math.min(row*150+depth,(Math.floor(cameraOriginZ/150)+200)*150);
+        const groundTop=HORIZON_Y+(trackHeight(data,farZ)-sourceProjectionStats.cameraY)*CAMERA_D/(farZ-cameraOriginZ);
+        const p=i*12,nearWidth=mesh.positions[p+3]!-mesh.positions[p]!,farWidth=mesh.positions[p+6]!-mesh.positions[p+9]!;
+        expect(mesh.positions[p+7]!).toBeCloseTo(groundTop,5);
+        expect(mesh.positions[p+1]!).toBeCloseTo(Math.max(sourceProjectionBuffers.ground[n]!,sourceProjectionBuffers.clip[n]!),5);
+        expect(farWidth).toBeLessThan(nearWidth);
+        expect(renderer.samples.fullHeight[i]!).toBeCloseTo(groundTop-sourceProjectionBuffers.ground[n]!,5);
         if(kind===3)snow0++;else snow1++;
       }else other++;
     }
   }
   expect(snow0).toBeGreaterThan(0);expect(snow1).toBeGreaterThan(0);expect(other).toBeGreaterThan(0);
   expect(JSON.stringify(data)).toBe(before);
+},SCENE);
+
+worldTest('environment.snow crest clipping trims the road footprint without turning it into a billboard',()=>{
+  const data=loadSourceBiome(5),segment=374;
+  buildSourceRoad(data,55000,0,VIEW.aspect);
+  const n=segment-Math.floor(55000/150);
+  sourceProjectionBuffers.clip[n]=-1000;
+  const full=projectGroundPatch(data,segment,false,0,0,0,151,30,1,VIEW.aspect)!;
+  expect(full!==null).toBe(true);
+  const bottom=full.bottom,top=full.top,left=full.left,right=full.right,farLeft=full.farLeft,farRight=full.farRight;
+  // The projection cache stores the crest in Float32, so use that actual
+  // plane rather than expecting an unrepresentable double-precision midpoint.
+  const cutoff=Math.fround((bottom+top)/2),t=(cutoff-bottom)/(top-bottom);
+  sourceProjectionBuffers.clip[n]=cutoff;
+  const clipped=projectGroundPatch(data,segment,false,0,0,0,151,30,1,VIEW.aspect)!;
+  expect(clipped.bottom).toBe(cutoff);
+  expect(clipped.left).toBeCloseTo(left+(farLeft-left)*t,7);expect(clipped.right).toBeCloseTo(right+(farRight-right)*t,7);
+  expect(clipped.nearV).toBeCloseTo(1-t,7);expect(clipped.top).toBe(top);
+  sourceProjectionBuffers.clip[n]=top+.001;
+  expect(projectGroundPatch(data,segment,false,0,0,0,151,30,1,VIEW.aspect)).toBe(null);
 },SCENE);
 
 worldTest('environment.geometry actual destination data reuse fixed storage and preserve source inputs',()=>{

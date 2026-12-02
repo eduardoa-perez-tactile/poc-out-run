@@ -13,7 +13,7 @@ export const CarFeedbackPresentation=defineSystem({
   resources:[write(VehicleFeedback),read(DrivingState),read(DrivingInput),read(RaceState),read(CornerSlideState),read(CollisionBumpState)],
   run(ctx,owners){
     const previous=ctx.get(VehicleFeedback),driving=ctx.get(DrivingState),input=ctx.get(DrivingInput),race=ctx.get(RaceState),slide=ctx.get(CornerSlideState),bump=ctx.get(CollisionBumpState);
-    const phase=race.phase===RacePhase.Paused?race.resumePhase:race.phase;
+    const phase=(race.phase===RacePhase.Paused||race.phase===RacePhase.Resuming)?race.resumePhase:race.phase;
     let surface=sampleRoadSurface(0,0,0,0),edgeEffect=0;
     let active=false,epoch=race.routeEpoch,count=0,crashing=false,leftEffect=0,rightEffect=0,skidding=false,direction=-1,strength=1,axis=0;
     if(owners.count===1){
