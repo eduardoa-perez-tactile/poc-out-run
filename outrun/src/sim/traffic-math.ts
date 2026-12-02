@@ -281,6 +281,6 @@ export function startTrafficImpact(pool:TrafficPoolValue,slot:number,epoch:numbe
   pool.impactRestoreSpeed[slot]=pool.impactTicks[slot]!>0?pool.impactRestoreSpeed[slot]!:pool.speed[slot]!;
   pool.speed[slot]=f(pool.speed[slot]!*f(1-f((heavy?.2:.08)*severity)));
   pool.impactTicks[slot]=18;
-  pool.impactDelta[slot]=f((direction<0?-1:1)*f(.025*severity));
+  pool.impactDelta[slot]=direction===0?0:f((direction<0?-1:1)*f(.025*severity));
   return true;
 }

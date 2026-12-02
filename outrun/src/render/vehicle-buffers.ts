@@ -19,7 +19,7 @@ export const vehicleBufferStats={visible:0,impact:0,warning:0,vertices:VEHICLE_Q
 export interface VehicleFeedbackTransform {
   lean:number;lift:number;kick:number;
   leftAge:number;rightAge:number;leftType:number;rightType:number;
-  impactTime?:number;impactDir?:number;
+  impactTime?:number;impactDir?:number;impactAxis?:number;
 }
 export interface VehicleWarningRectangle {active:boolean;level:number;left:number;right:number;bottom:number;top:number;}
 const WHITE=[255,255,255],YELLOW=[255,200,0],ORANGE=[255,64,0],AMBER=[255,145,0],RED=[255,18,8];
@@ -42,7 +42,8 @@ function impactClusters(feedback:Readonly<VehicleFeedbackTransform>,unit:number)
   const time=feedback.impactTime??0,dir=feedback.impactDir??0;
   if(!(time>0&&time<=BUMP_FEEDBACK_SECONDS)||Math.abs(dir)<.2)return;
   const phase=Math.max(0,Math.min(1,1-time/BUMP_FEEDBACK_SECONDS)),strength=Math.min(1,Math.abs(dir)),side=dir<0?1:-1;
-  const x=(side*43+feedback.kick)*unit,y=-.9+10*unit;
+  const longitudinal=feedback.impactAxis===1;
+  const x=(longitudinal?0:side*43+feedback.kick)*unit,y=-.9+(longitudinal?(dir<0?34:6):10)*unit;
   let slot=VISUAL_POOL_CAPACITY;
   const pixel=(dx:number,dy:number,w:number,h:number,rgb:readonly number[])=>{
     const l=x+Math.round(dx)*unit,b=y+Math.round(dy)*unit;
@@ -56,7 +57,8 @@ function impactClusters(feedback:Readonly<VehicleFeedbackTransform>,unit:number)
   // Six crisp fragments only on firm impacts; no random source, glow or cloud.
   if(strength>=.7&&phase<.9){
     for(let i=0;i<6;i++){
-      const dx=side*(2+i*.5+phase*(9+i*2));
+      const direction=longitudinal?(i%2===0?-1:1):side;
+      const dx=direction*(2+i*.5+phase*(9+i*2));
       const dy=(i%3)*2+phase*(8+i*2)-phase*phase*18;
       pixel(dx,dy,i%2===0?2:1,1,phase<.4&&i%2===0?YELLOW:ORANGE);
     }

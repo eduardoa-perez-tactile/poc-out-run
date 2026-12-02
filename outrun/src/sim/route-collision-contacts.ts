@@ -8,6 +8,7 @@ import {readCollisionLedger,writeCollisionLedger,type CollisionEvaluation} from 
 import {sweptRouteContact,routeCollisionPose} from './route-collision-motion.ts';
 import {sampleRouteZ} from './route-space.ts';
 import {isMinorCollision,collisionBumpStrength,heavyImpactStrength} from './collision-response.ts';
+import {trafficContactNormal} from './contact-resolution.ts';
 import type {TrafficPassCandidate} from './traffic-math.ts';
 
 const q=math.fround;
@@ -89,13 +90,18 @@ export function queryRouteCollisionContacts(rawPlayer:CollisionPlayerMotion,pool
   const player=options.mode==='endpoint'?endpoint(rawPlayer,data):rawPlayer;
   need(!options.goal||data.id===16,'goal suppression requires real goal map');
   if(data.id===16)return {contact:null,ledger:[],eligibilityMask:options.locked?0:0xffffffff};
-  const start=routeCollisionPose(player,false,data),overlaps:CollisionKey[]=[];
+  const start=routeCollisionPose(player,false,data),overlaps:CollisionKey[]=[],resting:CollisionKey[]=[];
   const collect=(key:CollisionKey,_slot:number,motion:CollisionStaticMotion|CollisionTrafficMotion,hull:CollisionHull)=>{
-    if(collisionOverlaps(start,PLAYER_COLLIDER,routeCollisionPose(motion,false,data),hull))overlaps.push(key);
+    const other=routeCollisionPose(motion,false,data);
+    if(collisionOverlaps(start,PLAYER_COLLIDER,other,hull))overlaps.push(key);
+    // Keep an already accepted exact lifetime disarmed across the solver's
+    // two-unit skin. This does not enlarge hit acceptance or the overlap bound.
+    else if(key.kind==='traffic'&&ledger.some(old=>same(old,key))&&collisionOverlaps(start,
+      {halfWidth:q(PLAYER_COLLIDER.halfWidth+2.01),halfLength:q(PLAYER_COLLIDER.halfLength+2.01)},other,hull))resting.push(key);
   };
   roadside(data,{...player,z1:player.z0},collect);traffic(pool,collect);
   need(overlaps.length<=COLLISION_MAX_START_OVERLAPS,'physical start-overlap bound exceeded');
-  const pruned=pruneCollisionLedger(ledger,overlaps);
+  const pruned=pruneCollisionLedger(ledger,[...overlaps,...resting]);
   if(options.locked||player.barrier)return {contact:null,ledger:pruned,eligibilityMask:0};
   let contact:CollisionContact|null=null,graceMask=0xffffffff;
   const grace=options.graceContact;
@@ -149,6 +155,8 @@ export function evaluateRouteCollisionDriver(previous:CollisionDriverValue,drivi
   const playerSpeed=options.playerMovementSpeed??(options.mode==='endpoint'?driving.legacySpeed:q(player.z1-player.z0));
   const trafficSpeed=contact.kind==='traffic'?(options.contactSpeeds?.[contact.slot]??q(pool.z[contact.slot]!-pool.previousZ[contact.slot]!)):0;
   const minor=isMinorCollision(contact,playerSpeed,trafficSpeed),heavy=contact.kind==='traffic'&&!minor;
+  const normal=contact.kind==='traffic'?trafficContactNormal(contact.witness,player,pool,contact.slot,data):undefined;
   return {driver,eligibilityMask:result.eligibilityMask,hit,bump:contact.kind==='traffic'||minor,heavy,playerMovementSpeed:playerSpeed,
+    contactAxis:normal?.axis,contactDirection:normal?.direction,
     bumpStrength:heavy?heavyImpactStrength(playerSpeed,trafficSpeed):collisionBumpStrength(playerSpeed,trafficSpeed)};
 }

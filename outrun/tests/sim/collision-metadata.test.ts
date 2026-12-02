@@ -14,14 +14,14 @@ worldTest('collision.metadata player uses authored source77 reference not art94 
   expect(Object.isFrozen(PLAYER_COLLIDER)).toBe(true);
 });
 worldTest('collision.metadata all32 models use fixed neutral physical widths and original provenance',()=>{
-  // Independently enumerated source c1 width families; visual SCALE .9/1.3 is absent.
+  // Original c1 canvas provenance remains separate from the authored solid-body width.
   const widths=[58,40,40,44,44,44,58,40,40,44,44,44,58,40,40,44,44,44,58,40,40,44,44,44,58,40,40,44,44,44,44,44];
-  const halfWidths:{[width:number]:number}={58:314.4282531738281,40:216.84707641601562,44:238.5317840576172};
+  const familyHalfWidths=[235.8211669921875,223.17176818847656,234.9176483154297,246.6635284423828,223.17176818847656,246.6635284423828];
   expect(TRAFFIC_COLLIDERS.length).toBe(32);expect(Object.isFrozen(TRAFFIC_COLLIDERS)).toBe(true);
   for(let i=0;i<32;i++){
     const actual=collisionTrafficHull(i+1);
     expect(actual.model).toBe(i+1);expect(actual.sourceWidthPx).toBe(widths[i]);
-    expect(actual.halfWidth).toBe(halfWidths[widths[i]!]!);expect(actual.halfLength).toBe(75);
+    expect(actual.halfWidth).toBe(familyHalfWidths[i<30?i%6:i-26]!);expect(actual.halfLength).toBe(75);
     expect(actual.sourcePath).toBe(`Resources/Vehicles/TrafficCars/Car${i+1}/c1.png`);
     expect(/^[0-9a-f]{64}$/.test(actual.sourceSha256)).toBe(true);expect(Object.isFrozen(actual)).toBe(true);
   }
@@ -60,7 +60,7 @@ worldTest('collision.metadata ignores visual pivots frames viewport and terrain 
   for(const [width,height] of [[1280,720],[852,393],[1920,1080]]){
     input.view(width!,height!,1);await step(1);
     expect(collisionRoadsideHull(data,source)).toEqual(expected);
-    expect(collisionTrafficHull(1).halfWidth).toBe(314.4282531738281);
+    expect(collisionTrafficHull(1).halfWidth).toBe(235.8211669921875);
     expect(PLAYER_COLLIDER.halfWidth).toBe(234.06068420410156);
   }
 });

@@ -6,11 +6,11 @@ const q=math.fround;
 export const BUMP_MAX_DELTA=q(.02),BUMP_TICKS=12,BUMP_GRACE_TICKS=24,HEAVY_BUMP_GRACE_TICKS=18;
 export interface CollisionBumpValue {
   initialized:boolean;raceEpoch:number;mapEpoch:number;lastStep:number;impactCount:number;
-  ticks:number;delta:number;direction:number;strength:number;graceTicks:number;heavy:boolean;
+  ticks:number;delta:number;direction:number;strength:number;graceTicks:number;heavy:boolean;contactAxis:number;
   contactKind:number;contactMapId:number;contactId:number;contactEpoch:number;contactGeneration:number;
 }
 export function emptyCollisionBump(raceEpoch=0,mapEpoch=0):CollisionBumpValue {
-  return {initialized:true,raceEpoch,mapEpoch,lastStep:0,impactCount:0,ticks:0,delta:0,direction:0,strength:0,heavy:false,
+  return {initialized:true,raceEpoch,mapEpoch,lastStep:0,impactCount:0,ticks:0,delta:0,direction:0,strength:0,heavy:false,contactAxis:0,
     graceTicks:0,contactKind:0,contactMapId:0,contactId:0,contactEpoch:0,contactGeneration:0};
 }
 export function cancelCollisionBump(previous:Readonly<CollisionBumpValue>):CollisionBumpValue {
@@ -19,12 +19,12 @@ export function cancelCollisionBump(previous:Readonly<CollisionBumpValue>):Colli
 /** The counter is the collision authority's acceptedCount, so presentation can
  * observe the direction even if it missed the single event delivery frame. */
 export function startCollisionBump(previous:Readonly<CollisionBumpValue>,hit:Readonly<ContactAcceptedValue>,
-  impactCount:number,step:number,fallbackDirection:number,severity=.65,heavy=false):CollisionBumpValue {
-  const separation=q(hit.playerX-hit.otherX);
-  const direction=separation<0?-1:separation>0?1:fallbackDirection<0?-1:1;
+  impactCount:number,step:number,fallbackDirection:number,severity=.65,heavy=false,contactAxis=0,normalDirection?:number):CollisionBumpValue {
+  const separation=contactAxis===1?q(hit.playerZ-hit.otherZ):q(hit.playerX-hit.otherX),side=normalDirection??separation;
+  const direction=side<0?-1:side>0?1:fallbackDirection<0?-1:1;
   const strength=q(Math.max(.3,Math.min(1,severity)));
-  return {...previous,lastStep:step,impactCount,ticks:BUMP_TICKS,delta:q(direction*q(BUMP_MAX_DELTA*strength)),
-    direction,strength,heavy,graceTicks:heavy?HEAVY_BUMP_GRACE_TICKS:BUMP_GRACE_TICKS,contactKind:hit.kind,contactMapId:hit.mapId,
+  return {...previous,lastStep:step,impactCount,ticks:BUMP_TICKS,delta:contactAxis===1?0:q(direction*q(BUMP_MAX_DELTA*strength)),
+    direction,strength,heavy,contactAxis,graceTicks:heavy?HEAVY_BUMP_GRACE_TICKS:BUMP_GRACE_TICKS,contactKind:hit.kind,contactMapId:hit.mapId,
     contactId:hit.id,contactEpoch:hit.epoch,contactGeneration:hit.generation};
 }
 export function advanceCollisionBump(previous:Readonly<CollisionBumpValue>,input:{step:number;raceEpoch:number;mapEpoch:number;
