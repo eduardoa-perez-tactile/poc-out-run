@@ -5,6 +5,7 @@ export interface RaceHudModel {
   time:string;score:string;lap:string;speed:string;gear:string;stage:string;
   notice:string;bonus:string;showNotice:boolean;showBonus:boolean;urgent:boolean;
   routeTree:string;checkpointLap:string;showCheckpoint:boolean;
+  checkpointBonus?:string;showCheckpointBonus?:boolean;timeReward?:boolean;
   comboLabel?:string;comboFill?:number;showCombo?:boolean;
   nearMissLabel?:string;showNearMiss?:boolean;nearLeft?:boolean;nearRight?:boolean;
   slipstreamLabel?:string;showDraft?:boolean;showBoost?:boolean;
@@ -44,25 +45,48 @@ export function formatRaceTime(ticks:number):string{
   const hundredths=Math.floor(Math.max(0,ticks)*100/60);
   return `${String(Math.floor(hundredths/6000)).padStart(2,'0')}:${String(Math.floor(hundredths/100)%60).padStart(2,'0')}.${String(hundredths%100).padStart(2,'0')}`;
 }
-/** Presentation memory: the source tree changes at the checkpoint, not at biome entry. */
+export interface CheckpointHudSource {
+  initialized:boolean;routeEpoch:number;mapId:number;checkpointCount:number;checkpointStep:number;bonusSeconds:number;
+}
+type RouteHudRace=Pick<RaceStateValue,'raceEpoch'|'consumedCheckpoints'|'mapId'|'phase'|'stageTicks'|'lastStageTicks'>
+  &Partial<Pick<RaceStateValue,'routeEpoch'|'resumePhase'|'remainingTicks'|'processedStep'>>;
+export const CHECKPOINT_TALLY_TICKS=48,CHECKPOINT_SETTLE_TICKS=18;
+/** Presentation memory: checkpoint art and the timer tally observe the durable
+ * producer. The actual race receives its entire bonus immediately, as before.
+ * stageTicks is active race time since the checkpoint: pauses freeze it and a
+ * skipped render lands at the correct point without replaying the animation. */
 export function createRouteHudFeedback(){
-  let epoch=-1,checkpoints=0,tree=1,checkpointMap=0;
-  return (race:Readonly<Pick<RaceStateValue,'raceEpoch'|'consumedCheckpoints'|'mapId'|'phase'|'stageTicks'|'lastStageTicks'>>)=>{
-    if(race.raceEpoch!==epoch){
-      epoch=race.raceEpoch;checkpoints=0;tree=1;checkpointMap=0;
+  let epoch=-1,checkpoints=0,tree=1,checkpointMap=0,bonus=0,producerStep=0;
+  return (race:Readonly<RouteHudRace>,source?:Readonly<CheckpointHudSource>)=>{
+    if(race.raceEpoch!==epoch||race.consumedCheckpoints<checkpoints){
+      epoch=race.raceEpoch;checkpoints=race.consumedCheckpoints;
+      tree=checkpoints>0?Math.min(15,Math.max(1,race.mapId)):1;
+      checkpointMap=0;bonus=0;producerStep=0;
     }
-    if(race.consumedCheckpoints!==checkpoints){
+    const valid=source?.initialized===true&&source.routeEpoch===race.routeEpoch&&source.mapId===race.mapId&&
+      source.checkpointCount===race.consumedCheckpoints&&source.checkpointStep>0&&source.checkpointStep<=(race.processedStep??0);
+    if(race.consumedCheckpoints>checkpoints){
       checkpoints=race.consumedCheckpoints;
-      if(checkpoints>0){
-        tree=Math.min(15,Math.max(1,race.mapId));checkpointMap=race.mapId;
-      }
+      tree=Math.min(15,Math.max(1,race.mapId));checkpointMap=race.mapId;bonus=0;producerStep=0;
     }
-    // Source Game.cpp increments its blink counter through 20 inclusive (21 ticks).
-    const racing=race.phase===1;
-    const showCheckpoint=racing&&checkpoints>0&&race.mapId===checkpointMap&&
-      race.stageTicks<315&&Math.floor(race.stageTicks/21)%2===0;
+    // Recover a producer that arrives one presentation observation later, while
+    // first-observation/hot-reload baselines remain silent (checkpointMap===0).
+    if(checkpointMap===race.mapId&&valid&&producerStep===0){
+      producerStep=source.checkpointStep;bonus=Math.max(0,Math.trunc(source.bonusSeconds));
+    }
+    const racing=race.phase===1,paused=race.phase===8&&race.resumePhase===1;
+    const checkpoint=(racing||paused)&&checkpoints>0&&race.mapId===checkpointMap;
+    const age=Math.max(0,race.stageTicks),tally=checkpoint&&bonus>0&&age<CHECKPOINT_TALLY_TICKS;
+    const timeReward=racing&&checkpoint&&bonus>0&&age<CHECKPOINT_TALLY_TICKS+CHECKPOINT_SETTLE_TICKS;
+    // Source Game.cpp increments its blink counter through20 inclusive (21ticks).
+    // Hold the original checkpoint artwork steady during the brief bonus payoff.
+    const showCheckpoint=racing&&checkpoint&&age<315&&(timeReward||Math.floor(age/21)%2===0);
+    const pending=tally?Math.ceil(bonus*60*(1-age/CHECKPOINT_TALLY_TICKS)):0;
+    const displayTime=tally&&race.remainingTicks!==undefined
+      ?String(Math.ceil(Math.max(0,race.remainingTicks-pending)/60)):undefined;
     return {routeTree:routeTreeArt(tree),checkpointLap:formatRaceTime(race.lastStageTicks)
-      .replace(':'," '").replace('.'," ''"),showCheckpoint};
+      .replace(':'," '").replace('.'," ''"),showCheckpoint,
+      checkpointBonus:bonus>0?`+${bonus} SEC`:'',showCheckpointBonus:showCheckpoint&&bonus>0,timeReward,displayTime};
   };
 }
 /** Source Globals.h HUD_SPEED_FACTOR1.65f; UI never feeds displayed values back. */
@@ -71,7 +95,7 @@ export function raceHudModel(race:Readonly<RaceStateValue>,driving:Readonly<Driv
   const finishing=race.phase>=2&&race.phase<=5;
   const notice=race.phase===0?(race.countdownTicks>180?'READY':String(Math.max(1,Math.ceil(race.countdownTicks/60)))):
     race.phase===1&&race.phaseTicks<45?'GO!':finishing?'GOAL!':race.phase===8?'PAUSED':'';
-  return {...nearMissHudModel(race,combo),...draft,...(feedback??{routeTree:routeTreeArt(1),checkpointLap:'',showCheckpoint:false}),time:String(Math.ceil(race.remainingTicks/60)),score:formatRaceScore(race.score),lap:formatRaceTime(race.stageTicks),
+  return {...nearMissHudModel(race,combo),...draft,...(feedback??{routeTree:routeTreeArt(1),checkpointLap:'',showCheckpoint:false}),time:feedback?.displayTime??String(Math.ceil(race.remainingTicks/60)),score:formatRaceScore(race.score),lap:formatRaceTime(race.stageTicks),
     speed:String(Math.trunc(Math.fround(Math.fround(driving.legacySpeed+draft.extraSpeed)*Math.fround(1.65)))),
     gear:`${driving.manual?'MANUAL':'AUTO'} · ${driving.gear===0?'LOW':'HIGH'}`,
     stage:race.mapId===16?'GOAL':`STAGE ${Math.min(mode!==0?15:5,race.stage+1)}/${mode!==0?15:5}`,notice,

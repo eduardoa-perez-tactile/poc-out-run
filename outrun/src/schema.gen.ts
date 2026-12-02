@@ -80,6 +80,50 @@ export const schemaIr = {
       "package": "OutRun"
     },
     {
+      "name": "CheckpointFeedback",
+      "kind": "resource",
+      "sim": false,
+      "fields": [
+        {
+          "name": "initialized",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
+          "name": "routeEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "mapId",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "checkpointCount",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "checkpointStep",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "bonusSeconds",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        }
+      ],
+      "package": "OutRun"
+    },
+    {
       "name": "CollisionBumpState",
       "kind": "resource",
       "sim": true,
@@ -4927,6 +4971,25 @@ export interface Map01VisualSlotValue {
 }
 /** Map01VisualSlot (component, presentation-only) */
 export const Map01VisualSlot = typeToken<Map01VisualSlotViews, Map01VisualSlotValue>('Map01VisualSlot', 'component', { sig: 'slot:u32:1', read: (v: Map01VisualSlotViews, i: number, o: Record<string, unknown>) => { o.slot = v.slot[i]; return o; } });
+
+export interface CheckpointFeedbackViews {
+  initialized: Uint8Array;
+  routeEpoch: Uint32Array;
+  mapId: Uint32Array;
+  checkpointCount: Uint32Array;
+  checkpointStep: Uint32Array;
+  bonusSeconds: Uint32Array;
+}
+export interface CheckpointFeedbackValue {
+  initialized: boolean;
+  routeEpoch: number;
+  mapId: number;
+  checkpointCount: number;
+  checkpointStep: number;
+  bonusSeconds: number;
+}
+/** CheckpointFeedback (resource, presentation-only) */
+export const CheckpointFeedback = typeToken<CheckpointFeedbackViews, CheckpointFeedbackValue>('CheckpointFeedback', 'resource', { sig: 'initialized:bool:1,routeEpoch:u32:1,mapId:u32:1,checkpointCount:u32:1,checkpointStep:u32:1,bonusSeconds:u32:1', read: (v: CheckpointFeedbackViews, i: number, o: Record<string, unknown>) => { o.initialized = v.initialized[i] !== 0; o.routeEpoch = v.routeEpoch[i]; o.mapId = v.mapId[i]; o.checkpointCount = v.checkpointCount[i]; o.checkpointStep = v.checkpointStep[i]; o.bonusSeconds = v.bonusSeconds[i]; return o; } });
 
 export interface CollisionBumpStateViews {
   initialized: Uint8Array;
