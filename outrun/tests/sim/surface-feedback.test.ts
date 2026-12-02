@@ -28,11 +28,20 @@ worldTest('surface.feedback original per-wheel puffs stay camera-facing while ro
   expect(uvs[8]).toBe(Math.fround(wheel.atlasRectPx[0]/1024));
   const grown=buildVehicleBuffers(0,0,0,3.2,false,undefined,false,{...rough,leftAge:.4});
   const grownPositions=Array.from(grown.positions),grownHeight=grownPositions[p+7]!-grownPositions[p+1]!;
-  // Birth is grounded; mid-life original art grows and rises rather than
-  // appearing to slide flat down the road. It still vanishes at expiry.
-  expect(grownPositions[p+1]!>positions[p+1]!).toBe(true);
+  // The upper plume grows, but its base stays attached to the tire instead of
+  // lifting the entire sprite. It still vanishes at expiry.
+  expect(Math.abs(grownPositions[p+1]!-positions[p+1]!)<.000001).toBe(true);
   expect(grownHeight>height).toBe(true);
   expect(grownPositions[p]!<positions[p]!).toBe(true);
+  for(const type of [1,2]){
+    const born=Array.from(buildVehicleBuffers(0,0,0,3.2,false,undefined,false,
+      {...rough,leftType:type,rightType:type,leftAge:0,rightAge:0}).positions);
+    for(const age of [.4,.9]){
+      const aged=buildVehicleBuffers(0,0,0,3.2,false,undefined,false,
+        {...rough,leftType:type,rightType:type,leftAge:age,rightAge:age});
+      for(const slot of [1,2])expect(Math.abs(aged.positions[slot*12+1]!-born[slot*12+1]!)<.000001).toBe(true);
+    }
+  }
   const expired=buildVehicleBuffers(0,0,0,3.2,false,undefined,false,{...rough,leftAge:1});
   expect(Array.from(expired.indices!).slice(6,12).every(value=>value===0)).toBe(true);
   expect(world.hash()).toBe(hash);
