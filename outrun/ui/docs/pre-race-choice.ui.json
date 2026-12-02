@@ -1,0 +1,286 @@
+{
+  "$schemaVersion": 1,
+  "guid": "e47d047d-4199-4d30-b152-5aac1287336b",
+  "name": "pre-race-choice",
+  "title": "Pre-race arcade choice",
+  "kind": "widget",
+  "root": "root",
+  "nodes": {
+    "root": {
+      "type": "element",
+      "name": "Pre-race button",
+      "children": [
+        "prc_label",
+        "prc_marker",
+        "prc_top",
+        "prc_bottom",
+        "prc_left",
+        "prc_right"
+      ],
+      "style": {
+        "w": "100%",
+        "h": "100%",
+        "pad": [
+          8,
+          24,
+          8,
+          24
+        ],
+        "dir": "row",
+        "align": "center",
+        "justify": "center",
+        "bg": "#101820ff",
+        "radius": 0
+      }
+    },
+    "prc_label": {
+      "type": "label",
+      "name": "Action label",
+      "text": "{label}",
+      "style": {
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 40,
+        "fitMin": 28,
+        "w": "100%",
+        "h": "auto",
+        "textAlign": "center",
+        "color": "#ffffffff",
+        "outline": 1,
+        "outlineColor": "#000000ff"
+      }
+    },
+    "prc_marker": {
+      "type": "element",
+      "name": "Selected row marker",
+      "children": [],
+      "style": {
+        "pad": 0,
+        "position": "anchored",
+        "anchor": [
+          0,
+          0.5
+        ],
+        "pivot": [
+          0,
+          0.5
+        ],
+        "offset": [
+          10,
+          0
+        ],
+        "w": 4,
+        "h": 40,
+        "bg": "#f7f700ff",
+        "hide": true,
+        "attach": true
+      }
+    },
+    "prc_top": {
+      "type": "element",
+      "name": "Top edge",
+      "children": [],
+      "style": {
+        "pad": 0,
+        "position": "anchored",
+        "anchor": [
+          0,
+          0
+        ],
+        "pivot": [
+          0,
+          0
+        ],
+        "offset": [
+          0,
+          0
+        ],
+        "w": "100%",
+        "h": 3,
+        "bg": "#00c594ff",
+        "attach": true
+      }
+    },
+    "prc_bottom": {
+      "type": "element",
+      "name": "Bottom edge",
+      "children": [],
+      "style": {
+        "pad": 0,
+        "position": "anchored",
+        "anchor": [
+          0,
+          1
+        ],
+        "pivot": [
+          0,
+          1
+        ],
+        "offset": [
+          0,
+          0
+        ],
+        "w": "100%",
+        "h": 3,
+        "bg": "#00c594ff",
+        "attach": true
+      }
+    },
+    "prc_left": {
+      "type": "element",
+      "name": "Left edge",
+      "children": [],
+      "style": {
+        "pad": 0,
+        "position": "anchored",
+        "anchor": [
+          0,
+          0
+        ],
+        "pivot": [
+          0,
+          0
+        ],
+        "offset": [
+          0,
+          0
+        ],
+        "w": 3,
+        "h": "100%",
+        "bg": "#00c594ff",
+        "attach": true
+      }
+    },
+    "prc_right": {
+      "type": "element",
+      "name": "Right edge",
+      "children": [],
+      "style": {
+        "pad": 0,
+        "position": "anchored",
+        "anchor": [
+          1,
+          0
+        ],
+        "pivot": [
+          1,
+          0
+        ],
+        "offset": [
+          0,
+          0
+        ],
+        "w": 3,
+        "h": "100%",
+        "bg": "#00c594ff",
+        "attach": true
+      }
+    }
+  },
+  "behaviour": "button",
+  "transition": {
+    "type": "instant"
+  },
+  "properties": {
+    "label": {
+      "type": "text",
+      "default": "CHOOSE"
+    },
+    "selected": {
+      "type": "yesno",
+      "default": false,
+      "poses": {
+        "yes": {
+          "set": {
+            "root": {
+              "bg": "#1b2b35ff"
+            },
+            "prc_label": {
+              "color": "#f7f700ff"
+            },
+            "prc_marker": {
+              "hide": false
+            },
+            "prc_top": {
+              "bg": "#f7f700ff"
+            },
+            "prc_bottom": {
+              "bg": "#f7f700ff"
+            },
+            "prc_left": {
+              "bg": "#f7f700ff"
+            },
+            "prc_right": {
+              "bg": "#f7f700ff"
+            }
+          }
+        }
+      }
+    },
+    "primary": {
+      "type": "yesno",
+      "default": false,
+      "poses": {
+        "yes": {
+          "set": {
+            "root": {
+              "bg": "#f7f700ff"
+            },
+            "prc_label": {
+              "color": "#101820ff",
+              "outline": 0
+            },
+            "prc_marker": {
+              "bg": "#101820ff"
+            },
+            "prc_top": {
+              "bg": "#f7f700ff"
+            },
+            "prc_bottom": {
+              "bg": "#f7f700ff"
+            },
+            "prc_left": {
+              "bg": "#f7f700ff"
+            },
+            "prc_right": {
+              "bg": "#f7f700ff"
+            }
+          }
+        }
+      }
+    }
+  },
+  "states": {
+    "pressed": {
+      "set": {
+        "root": {
+          "bg": "#253742ff"
+        },
+        "prc_label": {
+          "color": "#f7f700ff",
+          "outline": 1
+        },
+        "prc_top": {
+          "bg": "#ffffffff"
+        },
+        "prc_bottom": {
+          "bg": "#ffffffff"
+        },
+        "prc_left": {
+          "bg": "#ffffffff"
+        },
+        "prc_right": {
+          "bg": "#ffffffff"
+        }
+      }
+    },
+    "disabled": {
+      "set": {
+        "root": {
+          "opacity": 0.45
+        }
+      }
+    }
+  }
+}

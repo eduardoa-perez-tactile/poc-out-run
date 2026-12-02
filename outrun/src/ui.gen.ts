@@ -164,6 +164,22 @@ declare module '@gameengine/ui' {
       refs: never;
     };
     /**
+     * Pre-race arcade choice: a widget, button (ui/docs/pre-race-choice.ui.json)
+     *
+     * Properties:
+     *   - `label`: text, default "CHOOSE"
+     *   - `selected`: yesno, default false
+     *   - `primary`: yesno, default false
+     * Events: `<id>`
+     * Code areas: none
+     * Refs: none
+     */
+    'pre-race-choice': {
+      props: { label: string | { loc: string } | LocText; selected: boolean; primary: boolean };
+      areas: never;
+      refs: never;
+    };
+    /**
      * Pre race controls: a view, screen (ui/docs/pre-race-controls.ui.json)
      *
      * Properties:
@@ -178,12 +194,13 @@ declare module '@gameengine/ui' {
      *   - `secondarySelected`: yesno, default false
      *   - `tertiarySelected`: yesno, default false
      *   - `showHomeLinks`: yesno, default true
+     *   - `acceptLabel`: text, default "CONTINUE"
      * Events: `primary`, `secondary`, `tertiary`, `back`, `accept`, `previous`, `next`, `rankings`, `help`
      * Code areas: none
      * Refs: `primary`, `secondary`, `tertiary`, `back`, `accept`, `previous`, `next`, `rankings`, `help`
      */
     'pre-race-controls': {
-      props: { screen: 'home' | 'options' | 'mode' | 'gears' | 'car'; heading: string | { loc: string } | LocText; primaryLabel: string | { loc: string } | LocText; secondaryLabel: string | { loc: string } | LocText; detailLabel: string | { loc: string } | LocText; availabilityLabel: string | { loc: string } | LocText; selectedRow: number; primarySelected: boolean; secondarySelected: boolean; tertiarySelected: boolean; showHomeLinks: boolean };
+      props: { screen: 'home' | 'options' | 'mode' | 'gears' | 'car'; heading: string | { loc: string } | LocText; primaryLabel: string | { loc: string } | LocText; secondaryLabel: string | { loc: string } | LocText; detailLabel: string | { loc: string } | LocText; availabilityLabel: string | { loc: string } | LocText; selectedRow: number; primarySelected: boolean; secondarySelected: boolean; tertiarySelected: boolean; showHomeLinks: boolean; acceptLabel: string | { loc: string } | LocText };
       areas: never;
       refs: 'primary' | 'secondary' | 'tertiary' | 'back' | 'accept' | 'previous' | 'next' | 'rankings' | 'help';
     };

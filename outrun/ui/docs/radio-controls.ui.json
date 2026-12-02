@@ -37,57 +37,59 @@
     },
     "rc_previous": {
       "type": "use",
-      "doc": "menu-choice",
+      "doc": "pre-race-choice",
       "key": "previous",
       "style": {
         "position": "anchored",
         "anchor": [
-          0.43,
-          1
+          0.08,
+          0.5
         ],
         "pivot": [
           0.5,
-          1
+          0.5
         ],
         "offset": [
           0,
-          -24
+          0
         ],
-        "w": "10%",
-        "h": 104
+        "w": 144,
+        "h": 120
       },
       "props": {
-        "label": "<"
+        "label": "<",
+        "primary": false
       }
     },
     "rc_next": {
       "type": "use",
-      "doc": "menu-choice",
+      "doc": "pre-race-choice",
       "key": "next",
       "style": {
         "position": "anchored",
         "anchor": [
-          0.57,
-          1
+          0.92,
+          0.5
         ],
         "pivot": [
           0.5,
-          1
+          0.5
         ],
         "offset": [
           0,
-          -24
+          0
         ],
-        "w": "10%",
-        "h": 104
+        "w": 144,
+        "h": 120
       },
       "props": {
-        "label": ">"
+        "label": ">",
+        "primary": false
       }
     },
     "rc_start": {
       "type": "use",
-      "doc": "menu-choice",
+      "doc": "pre-race-choice",
       "key": "start",
       "style": {
         "position": "anchored",
@@ -101,18 +103,19 @@
         ],
         "offset": [
           -32,
-          -24
+          -32
         ],
-        "w": "24%",
-        "h": 104
+        "w": 340,
+        "h": 112
       },
       "props": {
-        "label": "START RACE"
+        "label": "START RACE",
+        "primary": true
       }
     },
     "rc_back": {
       "type": "use",
-      "doc": "menu-choice",
+      "doc": "pre-race-choice",
       "key": "back",
       "style": {
         "position": "anchored",
@@ -126,45 +129,52 @@
         ],
         "offset": [
           32,
-          -24
+          -32
         ],
-        "w": "20%",
-        "h": 104
+        "w": 280,
+        "h": 112
       },
       "props": {
-        "label": "BACK"
+        "label": "BACK",
+        "primary": false
       }
     },
     "rc_hint": {
       "type": "label",
       "name": "Radio keyboard hint",
-      "text": "ARROWS SELECT · ENTER CONFIRM · ESC BACK",
+      "text": "LEFT / RIGHT TUNE   ENTER START   ESC BACK",
       "style": {
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 32,
-        "color": "#00c594ff",
+        "fontSize": 30,
+        "fitMin": 26,
+        "color": "#ffffffff",
         "textAlign": "center",
-        "shadowX": 2,
-        "shadowY": 2,
-        "shadowColor": "#000000ff",
+        "outline": 1,
+        "outlineColor": "#000000ff",
         "position": "anchored",
         "anchor": [
           0.5,
-          1
+          0
         ],
         "pivot": [
           0.5,
-          1
+          0
         ],
         "offset": [
           0,
-          -140
+          32
         ],
-        "w": "90%",
-        "h": 44,
-        "bg": "#000000d9"
+        "w": 840,
+        "h": 48,
+        "pad": [
+          6,
+          16,
+          6,
+          16
+        ],
+        "bg": "#101820e6"
       }
     }
   },
