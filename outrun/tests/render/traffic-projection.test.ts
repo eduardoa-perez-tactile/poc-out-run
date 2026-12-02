@@ -104,7 +104,7 @@ renderTest('traffic.art projection real source crest crops geometry and retains 
 renderTest('traffic.art projection controlled maximum population emits all32 road cars in fixed capacity',async ctx=>{
   await fixture(ctx,9);
   expect(trafficCompositeStats.visible).toBe(32);expect(trafficCompositeStats.total).toBe(32);
-  expect(trafficCompositeStats.capacity).toBe(288);expect(meshes.info('map01-art-props')!.vertices).toBe(288*4);
+  expect(trafficCompositeStats.capacity).toBe(352);expect(meshes.info('map01-art-props')!.vertices).toBe(352*4);
   const slot=7,q=quad(slot),sample=sourcePoint(slot,q);
   const actual=ctx.render.probe({width:W,height:H,points:[sample.point]}).points[0]!.rgba;
   const control=(await gpuSource(ctx,slot,q.frame,[sample.texel]))[0]!;

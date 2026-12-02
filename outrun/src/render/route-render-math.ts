@@ -24,7 +24,7 @@ export type RouteEnvironment=
   |(RouteEnvironmentCommon&{readonly kind:'map1';readonly mapId:1;readonly manifest:typeof MAP01_ART})
   |(RouteEnvironmentCommon&{readonly kind:'destination';readonly mapId:DestinationEnvironmentId;readonly manifest:EnvironmentArtManifest});
 
-/** Map1 keeps its original two-texture shader/288-quad compositor. Never relax
+/** Map1 keeps its original source-texture compositor. Never relax
  * destinationEnvironment's map2..16 guard to make the original atlas fit it. */
 export function resolveRouteEnvironment(mapId:number):RouteEnvironment {
   if(mapId===1)return {kind:'map1',mapId:1,manifest:MAP01_ART,group:MAP01_ART.assetId,
@@ -49,8 +49,8 @@ export function interpolateRouteView(
     lateral:driving.previousLateral+(driving.lateral-driving.previousLateral)*t,playing:driving.playing};
 }
 
-type MutableSnapshot={slot:number;modelId:number;z:number;offset:number;side:number;motionTicks:number};
-const POOL_ARRAYS=['z','previousZ','offset','previousOffset','speed','target','side','ai','active','generation','passed','moving','cooldown','parked','motionTicks']as const;
+type MutableSnapshot={slot:number;modelId:number;z:number;offset:number;side:number;motionTicks:number;intentTicks:number;intentDirection:number};
+const POOL_ARRAYS=['z','previousZ','offset','previousOffset','speed','target','side','ai','active','generation','passed','moving','cooldown','parked','motionTicks','intentTicks','intentDirection']as const;
 /** Interpolate exact source raw aliases before canonicalizing. sampleRouteZ
  * accepts integers; retain the render fraction separately rather than frounding
  * an odd raw coordinate above2^24 or mixing canonical positions across a lap. */
@@ -65,7 +65,7 @@ function canonicalRenderZ(data:ReadonlySourceBiomeData,previous:number,current:n
  * the Map1 pool is a projection DTO, never written back to SIM. Pass alpha1 to
  * buildTrafficComposite: interpolation has already happened from raw integers. */
 export function createRouteTrafficAdapter(){
-  const poses:MutableSnapshot[]=Array.from({length:32},(_,slot)=>({slot,modelId:slot+1,z:0,offset:0,side:0,motionTicks:0}));
+  const poses:MutableSnapshot[]=Array.from({length:32},(_,slot)=>({slot,modelId:slot+1,z:0,offset:0,side:0,motionTicks:0,intentTicks:0,intentDirection:0}));
   const snapshots:EnvironmentTrafficSnapshot[]=[],map01Pool=createEmptyTrafficPool();
   return {snapshots,map01Pool,
     sample(data:ReadonlySourceBiomeData,pool:Readonly<TrafficPoolValue>,coordinates:Readonly<RouteTrafficCoordinatesValue>,alpha:number,playing:boolean):readonly EnvironmentTrafficSnapshot[]{
@@ -84,7 +84,7 @@ export function createRouteTrafficAdapter(){
         const offset=pool.previousOffset[slot]!+(pool.offset[slot]!-pool.previousOffset[slot]!)*t;
         map01Pool.z[slot]=z;map01Pool.previousZ[slot]=z;map01Pool.offset[slot]=offset;map01Pool.previousOffset[slot]=offset;
         const pose=poses[slot]!;
-        pose.z=z;pose.offset=offset;pose.side=pool.side[slot]!;pose.motionTicks=pool.motionTicks[slot]!;
+        pose.z=z;pose.offset=offset;pose.side=pool.side[slot]!;pose.motionTicks=pool.motionTicks[slot]!;pose.intentTicks=pool.intentTicks[slot]!;pose.intentDirection=pool.intentDirection[slot]!;
         snapshots.push(pose);
       }
       return snapshots;

@@ -8,14 +8,15 @@ import {buildSourceRoad,sourceProjectionBuffers,sourceProjectionStats} from './s
 import {ROAD_HALF_WIDTH,VISIBLE_SEGMENTS} from './road-projection.ts';
 import {map01ClippedQuad} from './map01-art-buffers.ts';
 import {trafficProjection,trafficSourceFrame} from './traffic-sprites.ts';
+import {appendTrafficIntentLight} from './traffic-intent-lights.ts';
 
 export interface EnvironmentTrafficSnapshot {
   readonly slot:number;readonly modelId:number;readonly z:number;readonly offset:number;
-  readonly side:number;readonly motionTicks:number;
+  readonly side:number;readonly motionTicks:number;readonly intentTicks?:number;readonly intentDirection?:number;
 }
 export interface EnvironmentView {readonly cameraOriginZ:number;readonly lateral:number;readonly viewWidth:number;readonly aspect:number;}
-export const ENVIRONMENT_CAPACITY=1032;
-export const ENVIRONMENT_BYTES=260064;
+export const ENVIRONMENT_CAPACITY=1096;
+export const ENVIRONMENT_BYTES=276192;
 const PIN='6882721c99bc79365f815f68d389bf5078129e68';
 const white=new Uint8Array([255,255,255]);
 function require(condition:boolean,message:string):asserts condition{if(!condition)throw new Error(message);}
@@ -146,6 +147,14 @@ export function createEnvironmentBuffers(){
         for(let slot=0;slot<32;slot++)if(carRows[slot]===segment){
           const k=slot*12,t=traffic[inputBySlot[slot]!]!;
           emit(carValues[k]!,carValues[k+1]!,carValues[k+2]!,carValues[k+3]!,carValues[k+4]!,carValues[k+5]!,carValues[k+6]!,carValues[k+7]!,carValues[k+8]!,2,segment,slot,-1,t.modelId,carFrames[slot]!,carValues[k+9]!,carValues[k+10]!);
+          const image=TRAFFIC_SOURCE.models[t.modelId-1]!.frames[carFrames[slot]!-1]!;
+          const firstLight=composite.count;
+          appendTrafficIntentLight(composite,{left:carValues[k]!,right:carValues[k+1]!,bottom:carValues[k+2]!,top:carValues[k+3]!,
+            height:carValues[k+10]!,depth:carValues[k+4]!},image.sourceSizePx[0]!,image.sourceSizePx[1]!,t.intentDirection??0,t.intentTicks??0);
+          for(let light=firstLight;light<composite.count;light++){
+            for(let vertex=0;vertex<4;vertex++)uvs1[light*8+vertex*2]=2;
+            samples.kind[light]=2;samples.segment[light]=segment;samples.slot[light]=slot;samples.objectId[light]=t.modelId;
+          }
           stats.trafficVisible++;
         }
       }

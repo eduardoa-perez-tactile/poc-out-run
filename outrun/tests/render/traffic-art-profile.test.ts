@@ -31,19 +31,19 @@ renderTest('traffic.art.profile canonical source busy drive measures composite r
       }
     }
     const stats=render.stats({width:1280,height:720});
-    expect(trafficCompositeStats.total).toBeLessThanOrEqual(288);
+    expect(trafficCompositeStats.total).toBeLessThanOrEqual(352);
     expect(trafficCompositeStats.visible).toBeLessThanOrEqual(32);
-    const mesh=meshes.info('map01-art-props')!;expect(mesh.vertices).toBe(288*4);
+    const mesh=meshes.info('map01-art-props')!;expect(mesh.vertices).toBe(352*4);
     // SDK0.1.34 MeshInfo reports52-byte vertices +32-bit indices; its
     // stored byte count excludes the separate UV1 stream. Raw API submission
     // still includes UV1 and remains pinned independently below.
-    expect(mesh.triangles).toBe(288*2);
-    expect(mesh.bytes).toBe(288*4*52+288*6*4);
+    expect(mesh.triangles).toBe(352*2);
+    expect(mesh.bytes).toBe(352*4*52+352*6*4);
     expect(trafficCompositeStats.submittedBytes).toBe(TRAFFIC_COMPOSITE_BYTES);
     // One road, one shared props/traffic mesh and two panoramas: replacement,
-    // never an additional car uploader. Actual loose+cooked sample=4/469016.
+    // never an additional car uploader. Actual loose+cooked sample=4/485144.
     expect(map01ArtStats.frameUploadCalls).toBe(4);
-    expect(map01ArtStats.frameSubmittedBytes).toBe(469016);
+    expect(map01ArtStats.frameSubmittedBytes).toBe(485144);
     // Observed8 includes source world/player/UI/present work. A10-draw ceiling
     // allows limited UI batching variance while forbidding per-car draw growth.
     expect(stats.drawCalls).toBeLessThanOrEqual(10);
@@ -82,7 +82,7 @@ renderTest('traffic.art.profile canonical source busy drive measures composite r
   expect(resumed.z.some((z,slot)=>resumed.active[slot]!==0&&(z!==paused.z[slot]||resumed.motionTicks[slot]!==paused.motionTicks[slot]))).toBe(true);
   const resumedFrame=render.stats({width:1280,height:720});
   expect(resumedFrame.drawCalls).toBeGreaterThan(0);expect(resumedFrame.drawCalls).toBeLessThanOrEqual(10);
-  expect(map01ArtStats.frameUploadCalls).toBe(4);expect(map01ArtStats.frameSubmittedBytes).toBe(469016);
+  expect(map01ArtStats.frameUploadCalls).toBe(4);expect(map01ArtStats.frameSubmittedBytes).toBe(485144);
   console.log('traffic.art.profile resumed frame',{draws:resumedFrame.drawCalls,visible:trafficCompositeStats.visible,distance:resumedDriving.distance});
   // Resume deliberately extends the original814-frame profile by15 fixed
   // frames before its first recording; this is new input coverage, not a claim

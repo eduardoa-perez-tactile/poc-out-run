@@ -1,6 +1,7 @@
 import {math,type Rng} from '@gameengine/runtime';
 import type {ReadonlySourceBiomeData,TrafficPoolValue,TrafficResetRequestedValue} from '../schema.gen.ts';
 import type {TrafficContactDeparture} from './collision-motion.ts';
+import {advanceTrafficIntents,clearTrafficIntent} from './traffic-intent.ts';
 import {sampleRouteZ} from './route-space.ts';
 import {sourceRouteTrafficZ,sourceRouteTransferZ} from './route-math.ts';
 import {routeTrafficInteger,addRouteTrafficZ,routeCanonicalOvertake,validateTrafficRouteDomain,type TrafficRouteDomain} from './route-traffic-math.ts';
@@ -16,7 +17,7 @@ export const TRAFFIC_LANE_LIMIT=f(.9);
 export const TRAFFIC_SPAWN_LANE_LIMIT=f(6*f(.15));
 export const TRAFFIC_AI_RATE=f(.3);
 export const TRAFFIC_EVASIVE_COOLDOWN=200;
-const ARRAY_FIELDS=['z','previousZ','offset','previousOffset','speed','target','side','ai','active','generation','passed','moving','cooldown','parked','motionTicks','impactTicks','impactDelta','impactRestoreSpeed'] as const;
+const ARRAY_FIELDS=['z','previousZ','offset','previousOffset','speed','target','side','ai','active','generation','passed','moving','cooldown','parked','motionTicks','impactTicks','impactDelta','impactRestoreSpeed','intentTicks','intentDirection'] as const;
 export type TrafficRandom=Pick<Rng,'range'>;
 export type TrafficResetRequest=TrafficResetRequestedValue;
 export interface TrafficPlayerSample {
@@ -38,7 +39,7 @@ export function createEmptyTrafficPool():TrafficPoolValue {
     z:Array(32).fill(0),previousZ:Array(32).fill(0),offset:Array(32).fill(0),previousOffset:Array(32).fill(0),
     speed:Array(32).fill(0),target:Array(32).fill(0),side:Array(32).fill(0),ai:Array(32).fill(0),active:Array(32).fill(0),
     generation:Array(32).fill(0),passed:Array(32).fill(0),moving:Array(32).fill(0),cooldown:Array(32).fill(0),parked:Array(32).fill(0),motionTicks:Array(32).fill(0),
-    impactTicks:Array(32).fill(0),impactDelta:Array(32).fill(0),impactRestoreSpeed:Array(32).fill(0)};
+    impactTicks:Array(32).fill(0),impactDelta:Array(32).fill(0),impactRestoreSpeed:Array(32).fill(0),intentTicks:Array(32).fill(0),intentDirection:Array(32).fill(0)};
 }
 function population(value:number):void {
   if(value!==9&&value!==20&&value!==32)throw new Error(`Traffic population must be9/20/32, got ${value}`);
@@ -80,10 +81,10 @@ function maxHundreds(count:number):number {return count===9?7:count===20?9:11;}
 function park(pool:TrafficPoolValue,slot:number,z:number,limit:number,route?:TrafficRouteDomain):void {
   pool.z[slot]=route?Math.max(0,routeTrafficInteger(z)):f(Math.max(0,Math.min(limit,z)));pool.previousZ[slot]=pool.z[slot]!;
   pool.previousOffset[slot]=pool.offset[slot]!;pool.active[slot]=0;pool.speed[slot]=0;pool.parked[slot]=1;
-  pool.target[slot]=0;pool.moving[slot]=0;pool.cooldown[slot]=0;clearImpact(pool,slot);
+  pool.target[slot]=0;pool.moving[slot]=0;pool.cooldown[slot]=0;clearTrafficIntent(pool,slot);clearImpact(pool,slot);
 }
 function clearImpact(pool:TrafficPoolValue,slot:number):void {pool.impactTicks[slot]=0;pool.impactDelta[slot]=0;pool.impactRestoreSpeed[slot]=0;}
-function clearPhase(pool:TrafficPoolValue,slot:number):void {pool.target[slot]=0;pool.moving[slot]=0;pool.cooldown[slot]=0;pool.motionTicks[slot]=0;clearImpact(pool,slot);}
+function clearPhase(pool:TrafficPoolValue,slot:number):void {pool.target[slot]=0;pool.moving[slot]=0;pool.cooldown[slot]=0;pool.motionTicks[slot]=0;clearTrafficIntent(pool,slot);clearImpact(pool,slot);}
 
 export function resetTrafficPool(previous:TrafficPoolValue,request:TrafficResetRequest,_player:TrafficPlayerSample,data:ReadonlySourceBiomeData,rng:TrafficRandom,route?:TrafficRouteDomain):TrafficPoolValue {
   population(request.population);sameMap(request.mapId,data);
@@ -221,12 +222,16 @@ export function advanceTrafficPool(pool:TrafficPoolValue,player:TrafficPlayerSam
       next.speed[slot]=remaining===1?next.impactRestoreSpeed[slot]!:approach(next.speed[slot]!,next.impactRestoreSpeed[slot]!,f(next.impactRestoreSpeed[slot]!/60));
       next.impactTicks[slot]=remaining-1;
       if(remaining===1)clearImpact(next,slot);
-    }else moveAI(next,slot,player,data,dt,rng,route);
+    }else if(!route)moveAI(next,slot,player,data,dt,rng);
     // Publish the source two-frame/three-step cadence from fixed-step state.
     // Dropped renders and asset IO cannot lose pause or lifetime transitions.
     // This field is output-only: no physical or RNG decision reads it.
     if(next.active[slot]!==0&&next.speed[slot]!>0)next.motionTicks[slot]=(next.motionTicks[slot]!+1)%6;
     if(options.suppressPass){next.previousZ[slot]=next.z[slot]!;next.previousOffset[slot]=next.offset[slot]!;}
+  }
+  if(route){
+    advanceTrafficIntents(next,player,data,dt);
+    if(options.suppressPass)for(let slot=0;slot<next.population;slot++)next.previousOffset[slot]=next.offset[slot]!;
   }
   const result:TrafficStep={pool:next,passCandidates,recycleSlots,limitZ:limit};
   if(departures)result.departures=departures;
@@ -277,6 +282,7 @@ function finishTrafficPool(step:TrafficStep,eligibilityMask:number,rng:TrafficRa
 export function startTrafficImpact(pool:TrafficPoolValue,slot:number,epoch:number,generation:number,
   direction:number,strength:number,heavy:boolean):boolean {
   if(slot<0||slot>=pool.population||pool.parked[slot]!==0||pool.epoch!==epoch||pool.generation[slot]!==generation)return false;
+  clearTrafficIntent(pool,slot);
   const severity=f(Math.max(.3,Math.min(1,strength)));
   pool.impactRestoreSpeed[slot]=pool.impactTicks[slot]!>0?pool.impactRestoreSpeed[slot]!:pool.speed[slot]!;
   pool.speed[slot]=f(pool.speed[slot]!*f(1-f((heavy?.2:.08)*severity)));
