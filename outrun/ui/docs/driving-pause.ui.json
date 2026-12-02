@@ -8,163 +8,242 @@
   "nodes": {
     "root": {
       "type": "element",
-      "name": "Driving pause",
+      "name": "Panel",
+      "children": [
+        "dp_face"
+      ],
       "style": {
-        "w": 1080,
-        "h": 720,
-        "pad": 3,
-        "bg": "#f7f700ff",
+        "pad": 2,
+        "w": 880,
+        "h": 620,
+        "bg": "#00c594ff",
         "radius": 0,
-        "align": "center",
-        "justify": "center",
-        "gap": 0,
         "position": "anchored",
         "anchor": [
           0.5,
           0.5
         ],
         "pivot": "centre",
-        "offset": [
-          0,
-          0
-        ],
-        "dir": "column"
-      },
-      "children": [
-        "dp_face"
-      ]
-    },
-    "dp_title": {
-      "type": "label",
-      "name": "Label",
-      "text": "PAUSED",
-      "style": {
-        "fontSize": 64,
-        "color": "#ffffffff",
-        "h": 84,
-        "font": {
-          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
-        },
-        "shadowX": 2,
-        "shadowY": 2,
-        "shadowColor": "#000000ff",
-        "w": "100%",
-        "textAlign": "center"
-      }
-    },
-    "dp_resume": {
-      "type": "use",
-      "doc": "menu-choice",
-      "key": "resume",
-      "style": {
-        "w": "100%",
-        "h": 104
-      },
-      "props": {
-        "label": "RESUME"
-      }
-    },
-    "dp_volume_row": {
-      "type": "element",
-      "name": "Element",
-      "children": [
-        "dp_music",
-        "dp_sfx"
-      ],
-      "style": {
-        "pad": 0,
-        "dir": "row",
-        "w": "100%",
-        "h": 104,
-        "gap": 20
-      }
-    },
-    "dp_music": {
-      "type": "use",
-      "doc": "menu-choice",
-      "key": "music-volume",
-      "style": {
-        "w": 0,
-        "grow": 1,
-        "h": 104
-      },
-      "props": {
-        "label": {
-          "property": "musicLabel"
-        }
-      }
-    },
-    "dp_sfx": {
-      "type": "use",
-      "doc": "menu-choice",
-      "key": "sfx-volume",
-      "style": {
-        "w": 0,
-        "grow": 1,
-        "h": 104
-      },
-      "props": {
-        "label": {
-          "property": "sfxLabel"
-        }
-      }
-    },
-    "dp_mute": {
-      "type": "use",
-      "doc": "menu-choice",
-      "key": "mute",
-      "style": {
-        "w": "100%",
-        "h": 104
-      },
-      "props": {
-        "label": {
-          "property": "muteLabel"
-        }
-      }
-    },
-    "dp_hint": {
-      "type": "label",
-      "name": "Pause keyboard hint",
-      "text": "SPACE: RESUME",
-      "style": {
-        "font": {
-          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
-        },
-        "fontSize": 32,
-        "color": "#00c594ff",
-        "textAlign": "center",
-        "shadowX": 2,
-        "shadowY": 2,
-        "shadowColor": "#000000ff",
-        "w": "100%",
-        "h": 44
+        "dir": "column",
+        "align": "stretch"
       }
     },
     "dp_face": {
       "type": "element",
-      "name": "Element",
+      "name": "Panel",
       "children": [
+        "dp_accent",
         "dp_title",
         "dp_volume_row",
+        "dp_sfx_row",
         "dp_mute",
         "dp_resume",
         "dp_hint"
       ],
       "style": {
         "pad": [
-          44,
-          48,
-          44,
-          48
+          24,
+          32,
+          24,
+          32
         ],
-        "bg": "#000000ff",
-        "w": "100%",
-        "h": "100%",
+        "w": "auto",
+        "h": 0,
+        "bg": "#101820ff",
         "dir": "column",
         "align": "center",
         "justify": "center",
-        "gap": 24
+        "gap": 16,
+        "grow": 1
+      }
+    },
+    "dp_accent": {
+      "type": "element",
+      "name": "Panel",
+      "children": [],
+      "style": {
+        "pad": 0,
+        "w": 96,
+        "h": 4,
+        "bg": "#f7f700ff"
+      }
+    },
+    "dp_title": {
+      "type": "label",
+      "name": "PAUSED",
+      "text": "PAUSED",
+      "style": {
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 58,
+        "color": "#f7f700ff",
+        "textAlign": "center",
+        "w": "100%",
+        "h": 68
+      }
+    },
+    "dp_volume_row": {
+      "type": "element",
+      "name": "Panel",
+      "children": [
+        "dp_music_down",
+        "dp_music",
+        "dp_music_up"
+      ],
+      "style": {
+        "pad": 0,
+        "w": "100%",
+        "h": 88,
+        "dir": "row",
+        "gap": 16,
+        "align": "center"
+      }
+    },
+    "dp_sfx_row": {
+      "type": "element",
+      "name": "Panel",
+      "children": [
+        "dp_sfx_down",
+        "dp_sfx",
+        "dp_sfx_up"
+      ],
+      "style": {
+        "pad": 0,
+        "w": "100%",
+        "h": 88,
+        "dir": "row",
+        "gap": 16,
+        "align": "center"
+      }
+    },
+    "dp_music_down": {
+      "type": "use",
+      "doc": "driving-action",
+      "key": "music-down",
+      "style": {
+        "w": 88,
+        "h": 88
+      },
+      "props": {
+        "label": "-",
+        "primary": false
+      }
+    },
+    "dp_music_up": {
+      "type": "use",
+      "doc": "driving-action",
+      "key": "music-up",
+      "style": {
+        "w": 88,
+        "h": 88
+      },
+      "props": {
+        "label": "+",
+        "primary": false
+      }
+    },
+    "dp_sfx_down": {
+      "type": "use",
+      "doc": "driving-action",
+      "key": "sfx-down",
+      "style": {
+        "w": 88,
+        "h": 88
+      },
+      "props": {
+        "label": "-",
+        "primary": false
+      }
+    },
+    "dp_sfx_up": {
+      "type": "use",
+      "doc": "driving-action",
+      "key": "sfx-up",
+      "style": {
+        "w": 88,
+        "h": 88
+      },
+      "props": {
+        "label": "+",
+        "primary": false
+      }
+    },
+    "dp_music": {
+      "type": "label",
+      "name": "MUSIC65%",
+      "text": "MUSIC65%",
+      "style": {
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 36,
+        "color": "#ffffffff",
+        "textAlign": "center",
+        "w": 0,
+        "grow": 1,
+        "h": 48
+      },
+      "property": "musicLabel"
+    },
+    "dp_sfx": {
+      "type": "label",
+      "name": "SFX80%",
+      "text": "SFX80%",
+      "style": {
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 36,
+        "color": "#ffffffff",
+        "textAlign": "center",
+        "w": 0,
+        "grow": 1,
+        "h": 48
+      },
+      "property": "sfxLabel"
+    },
+    "dp_mute": {
+      "type": "use",
+      "doc": "driving-action",
+      "key": "mute",
+      "style": {
+        "w": "100%",
+        "h": 72
+      },
+      "props": {
+        "label": {
+          "property": "muteLabel"
+        },
+        "primary": false
+      }
+    },
+    "dp_resume": {
+      "type": "use",
+      "doc": "driving-action",
+      "key": "resume",
+      "style": {
+        "w": "100%",
+        "h": 92
+      },
+      "props": {
+        "label": "RESUME RACE",
+        "primary": true
+      }
+    },
+    "dp_hint": {
+      "type": "label",
+      "name": "SPACE: RESUME",
+      "text": "SPACE: RESUME",
+      "style": {
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 28,
+        "color": "#00c594ff",
+        "textAlign": "center",
+        "w": "100%",
+        "h": 36
       }
     }
   },
@@ -172,7 +251,7 @@
     "behaviour": "dialog",
     "dims": true,
     "tapOutside": "none",
-    "safe": false
+    "safe": true
   },
   "transition": {
     "type": "instant"

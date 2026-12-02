@@ -62,6 +62,14 @@ export const DrivingControlsOverlay = defineUI({
           onIntent: (name) => {
             if (name === 'resume') emit(DrivingPauseRequested, { paused: false });
             else if(name==='mute')toggleMute();
+            else if(name==='music-down'||name==='music-up'){
+              const value=getRaceAudioSettings().musicVolume+(name==='music-up'?.1:-.1);
+              setRaceAudioSettings({musicVolume:Math.max(0,Math.min(1,Math.round(value*100)/100))});
+            }
+            else if(name==='sfx-down'||name==='sfx-up'){
+              const value=getRaceAudioSettings().sfxVolume+(name==='sfx-up'?.1:-.1);
+              setRaceAudioSettings({sfxVolume:Math.max(0,Math.min(1,Math.round(value*100)/100))});
+            }
             else if(name==='music-volume')setRaceAudioSettings({musicVolume:((Math.floor(getRaceAudioSettings().musicVolume*4+0.001)+1)%5)/4});
             else if(name==='sfx-volume')setRaceAudioSettings({sfxVolume:((Math.floor(getRaceAudioSettings().sfxVolume*4+0.001)+1)%5)/4});
           },
