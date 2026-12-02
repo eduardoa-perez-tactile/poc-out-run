@@ -1,4 +1,4 @@
-import {material,unlit,texture2d,uv,uniform,wgsl,fn} from '@gameengine/materials';
+import {material,unlit,texture2d,uv,uniform,wgsl,fn,vertexColor,mix} from '@gameengine/materials';
 const selectedAtlas=fn('traffic_composite_texel','vec4f',wgsl`
 fn traffic_composite_texel(props: texture_2d<f32>, propsSampler: sampler,
   traffic: texture_2d<f32>, trafficSampler: sampler,
@@ -24,6 +24,8 @@ export default material('SourceTrafficComposite',{
     // LOD0 matches authored noMip cook even when loose PNGs allocate mip levels.
     // Traffic point is a source-reference candidate pending near/mid/far review.
     const texel=selectedAtlas(propsAtlas,trafficAtlas,sceneAtlas,uv(),uv(1).x,propsSize,trafficSize,sceneSize,propsFiltered,trafficFiltered);
-    return unlit({color:texel.rgb,alpha:texel.a});
+    // Opaque source quads retain their exact texture result. Alpha-zero
+    // vertices add solid pixel lamp clusters in the same painter/material.
+    return unlit({color:mix(vertexColor().rgb,texel.rgb,vertexColor().a),alpha:mix(1,texel.a,vertexColor().a)});
   },
 });

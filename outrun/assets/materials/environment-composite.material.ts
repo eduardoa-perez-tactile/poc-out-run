@@ -1,4 +1,4 @@
-import {material,unlit,texture2d,uv,uniform,wgsl,fn} from '@gameengine/materials';
+import {material,unlit,texture2d,uv,uniform,wgsl,fn,vertexColor,mix} from '@gameengine/materials';
 
 const selectedTexel=fn('environment_composite_texel','vec4f',wgsl`
 fn environment_composite_texel(page0: texture_2d<f32>, sampler0: sampler,
@@ -33,6 +33,8 @@ export default material('DestinationEnvironmentComposite',{
   params:{page0:texture2d(),page1:texture2d(),traffic:texture2d(),trafficSize:uniform.vec2([1024,1280])},
   surface:({page0,page1,traffic,trafficSize})=>{
     const texel=selectedTexel(page0,page1,traffic,uv(),uv(1).x,trafficSize);
-    return unlit({color:texel.rgb,alpha:texel.a});
+    // Opaque source quads retain their exact texture result. Alpha-zero
+    // vertices add solid pixel lamp clusters in the same painter/material.
+    return unlit({color:mix(vertexColor().rgb,texel.rgb,vertexColor().a),alpha:mix(1,texel.a,vertexColor().a)});
   },
 });

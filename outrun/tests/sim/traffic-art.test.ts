@@ -79,7 +79,7 @@ worldTest('traffic.art composite is fixed capacity stable far segment order and 
   const expected=Array.from({length:count},(_,q)=>({positions:Array.from(original.positions.subarray(q*12,q*12+12)),uvs:Array.from(original.uvs!.subarray(q*8,q*8+8)),segment:map01PropSamples.segment[q]}));
   const result=buildTrafficComposite(data,1280,aspect,atlas,pool,.5,true);
   expect(trafficCompositeStats.visible).toBe(32);expect(trafficCompositeStats.props).toBe(count);
-  expect(result.positions.length).toBe(288*12);expect(result.uvs1!.length).toBe(288*8);
+  expect(result.positions.length).toBe(352*12);expect(result.uvs1!.length).toBe(352*8);
   expect(result.positions.byteLength+result.normals!.byteLength+result.tangents!.byteLength+result.uvs!.byteLength+result.uvs1!.byteLength+result.colors!.byteLength+result.indices!.byteLength).toBe(TRAFFIC_COMPOSITE_BYTES);
   let prop=0,previous=Infinity,lastKind=0,lastSlot=-1;
   for(let q=0;q<trafficCompositeStats.total;q++){
@@ -96,7 +96,7 @@ worldTest('traffic.art composite is fixed capacity stable far segment order and 
   const stable=buildTrafficComposite(data,1280,aspect,atlas,pool,.5,true);expect(stable.positions===result.positions).toBe(true);
 });
 
-worldTest('traffic.art full composite capacity emits 256 props and 32 cars without truncation',()=>{
+worldTest('traffic.art full composite capacity emits 256 props 32 cars and 64 intent clusters without truncation',()=>{
   const source=loadMap01(),base=flat(),placements=Array.from({length:256},(_,id)=>({id,segment:330+Math.floor(id/2),slot:id%2,definition:id%2}));
   const offsets=Array(1001).fill(0);for(const placement of placements)offsets[placement.segment+1]++;
   for(let i=1;i<offsets.length;i++)offsets[i]+=offsets[i-1];
@@ -106,10 +106,10 @@ worldTest('traffic.art full composite capacity emits 256 props and 32 cars witho
   const pool=createEmptyTrafficPool();pool.initialized=true;pool.population=32;
   for(let slot=0;slot<32;slot++){
     pool.active[slot]=1;pool.generation[slot]=1;pool.z[slot]=pool.previousZ[slot]=52000+slot*30;
-    pool.offset[slot]=pool.previousOffset[slot]=(slot%4-1.5)*.3;
+    pool.offset[slot]=pool.previousOffset[slot]=(slot%4-1.5)*.3;pool.intentTicks[slot]=1;pool.intentDirection[slot]=1;
   }
   buildSourceRoad(data,45000,0,16/9);
   const buffers=buildTrafficComposite(data,1280,16/9,{sizePx:[1024,1024],byObjectId:map01AtlasLookup([{objectId:1,sourceSizePx:[2,2],atlasRectPx:[2,2,2,2]}])},pool,1,true);
-  expect(trafficCompositeStats.props).toBe(256);expect(trafficCompositeStats.visible).toBe(32);expect(trafficCompositeStats.total).toBe(288);
-  expect(buffers.indices![288*6-1]).toBe(288*4-1);
+  expect(trafficCompositeStats.props).toBe(256);expect(trafficCompositeStats.visible).toBe(32);expect(trafficCompositeStats.total).toBe(352);
+  expect(buffers.indices![352*6-1]).toBe(352*4-1);
 });
