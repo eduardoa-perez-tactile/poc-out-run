@@ -12,26 +12,25 @@
       "style": {
         "w": "100%",
         "h": "100%",
-        "pad": [
-          44,
-          96,
-          44,
-          96
+        "pad": 0,
+        "position": "anchored",
+        "anchor": [
+          0,
+          0
         ],
-        "dir": "column",
-        "gap": 8,
-        "align": "center",
-        "fit": "cover"
+        "pivot": [
+          0,
+          0
+        ],
+        "offset": [
+          0,
+          0
+        ]
       },
       "children": [
-        "rs_title",
-        "rs_subtitle",
-        "rs_header",
-        "rs_table",
-        "rs_draft",
-        "rs_entry",
-        "rs_filters",
-        "rs_bottom"
+        "rs_content",
+        "rs_close",
+        "rs_countdown"
       ]
     },
     "rs_title": {
@@ -40,17 +39,16 @@
       "text": "BEST OUTRUNNERS",
       "style": {
         "w": "100%",
-        "h": 84,
+        "h": 72,
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 64,
-        "fitMin": 48,
+        "fontSize": 58,
+        "fitMin": 44,
         "color": "#ffffffff",
         "textAlign": "center",
-        "shadowX": 2,
-        "shadowY": 2,
-        "shadowColor": "#000000ff"
+        "outline": 1,
+        "outlineColor": "#000000ff"
       }
     },
     "rs_subtitle": {
@@ -59,17 +57,16 @@
       "text": "Label",
       "style": {
         "w": "100%",
-        "h": 46,
+        "h": 44,
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
         "fontSize": 32,
-        "fitMin": 28,
-        "color": "#00c594ff",
+        "fitMin": 26,
+        "color": "#ffffffff",
         "textAlign": "center",
-        "shadowX": 2,
-        "shadowY": 2,
-        "shadowColor": "#000000ff"
+        "outline": 1,
+        "outlineColor": "#000000ff"
       },
       "property": "subtitle"
     },
@@ -83,11 +80,17 @@
         "rs_head_record"
       ],
       "style": {
-        "pad": 0,
+        "pad": [
+          0,
+          12,
+          0,
+          12
+        ],
         "w": "100%",
-        "h": 50,
+        "h": 44,
         "dir": "row",
-        "gap": 16
+        "gap": 16,
+        "align": "center"
       }
     },
     "rs_head_rank": {
@@ -95,18 +98,19 @@
       "name": "Label",
       "text": "RANK",
       "style": {
-        "w": "9%",
+        "w": 0,
         "h": "100%",
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 40,
-        "fitMin": 28,
+        "fontSize": 30,
+        "fitMin": 24,
         "color": "#00c594ff",
         "textAlign": "center",
-        "shadowX": 2,
-        "shadowY": 2,
-        "shadowColor": "#000000ff"
+        "outline": 1,
+        "outlineColor": "#000000ff",
+        "grow": 0.8,
+        "minW": 0
       }
     },
     "rs_head_score": {
@@ -114,18 +118,19 @@
       "name": "Label",
       "text": "SCORE",
       "style": {
-        "w": "37%",
+        "w": 0,
         "h": "100%",
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 40,
-        "fitMin": 28,
+        "fontSize": 30,
+        "fitMin": 24,
         "color": "#00c594ff",
         "textAlign": "center",
-        "shadowX": 2,
-        "shadowY": 2,
-        "shadowColor": "#000000ff"
+        "outline": 1,
+        "outlineColor": "#000000ff",
+        "grow": 4.2,
+        "minW": 0
       }
     },
     "rs_head_name": {
@@ -133,18 +138,19 @@
       "name": "Label",
       "text": "NAME",
       "style": {
-        "w": "20%",
+        "w": 0,
         "h": "100%",
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 40,
-        "fitMin": 28,
+        "fontSize": 30,
+        "fitMin": 24,
         "color": "#00c594ff",
         "textAlign": "center",
-        "shadowX": 2,
-        "shadowY": 2,
-        "shadowColor": "#000000ff"
+        "outline": 1,
+        "outlineColor": "#000000ff",
+        "grow": 2,
+        "minW": 0
       }
     },
     "rs_head_record": {
@@ -152,18 +158,19 @@
       "name": "Label",
       "text": "RECORD",
       "style": {
-        "w": "34%",
+        "w": 0,
         "h": "100%",
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 40,
-        "fitMin": 28,
+        "fontSize": 30,
+        "fitMin": 24,
         "color": "#00c594ff",
         "textAlign": "center",
-        "shadowX": 2,
-        "shadowY": 2,
-        "shadowColor": "#000000ff"
+        "outline": 1,
+        "outlineColor": "#000000ff",
+        "grow": 3,
+        "minW": 0
       }
     },
     "rs_table": {
@@ -175,9 +182,7 @@
       "style": {
         "pad": 0,
         "w": "100%",
-        "h": 0,
-        "grow": 1,
-        "minH": 434,
+        "h": 378,
         "dir": "column",
         "gap": 0
       }
@@ -196,17 +201,16 @@
       "text": "Label",
       "style": {
         "w": "100%",
-        "h": 54,
+        "h": 52,
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 44,
+        "fontSize": 42,
         "fitMin": 30,
         "color": "#f7f700ff",
         "textAlign": "center",
-        "shadowX": 2,
-        "shadowY": 2,
-        "shadowColor": "#000000ff"
+        "outline": 1,
+        "outlineColor": "#000000ff"
       },
       "show": "entry",
       "property": "draft"
@@ -224,9 +228,9 @@
       "style": {
         "pad": 0,
         "w": "100%",
-        "h": 104,
+        "h": 112,
         "dir": "row",
-        "gap": 10,
+        "gap": 12,
         "align": "center",
         "justify": "center"
       },
@@ -234,11 +238,13 @@
     },
     "rs_previousLetter": {
       "type": "use",
-      "doc": "menu-choice",
+      "doc": "pre-race-choice",
       "key": "previous-letter",
       "style": {
-        "w": "19%",
-        "h": 104
+        "w": 0,
+        "grow": 1,
+        "minW": 0,
+        "h": 112
       },
       "props": {
         "label": "<"
@@ -246,11 +252,13 @@
     },
     "rs_nextLetter": {
       "type": "use",
-      "doc": "menu-choice",
+      "doc": "pre-race-choice",
       "key": "next-letter",
       "style": {
-        "w": "19%",
-        "h": 104
+        "w": 0,
+        "grow": 1,
+        "minW": 0,
+        "h": 112
       },
       "props": {
         "label": ">"
@@ -258,11 +266,13 @@
     },
     "rs_addLetter": {
       "type": "use",
-      "doc": "menu-choice",
+      "doc": "pre-race-choice",
       "key": "add-letter",
       "style": {
-        "w": "19%",
-        "h": 104
+        "w": 0,
+        "grow": 1,
+        "minW": 0,
+        "h": 112
       },
       "props": {
         "label": "ADD"
@@ -270,11 +280,13 @@
     },
     "rs_erase": {
       "type": "use",
-      "doc": "menu-choice",
+      "doc": "pre-race-choice",
       "key": "erase",
       "style": {
-        "w": "19%",
-        "h": 104
+        "w": 0,
+        "grow": 1,
+        "minW": 0,
+        "h": 112
       },
       "props": {
         "label": "DELETE"
@@ -282,14 +294,17 @@
     },
     "rs_confirm": {
       "type": "use",
-      "doc": "menu-choice",
+      "doc": "pre-race-choice",
       "key": "confirm",
       "style": {
-        "w": "19%",
-        "h": 104
+        "w": 0,
+        "grow": 1,
+        "minW": 0,
+        "h": 112
       },
       "props": {
-        "label": "SAVE"
+        "label": "SAVE",
+        "primary": true
       }
     },
     "rs_filters": {
@@ -303,7 +318,7 @@
       "style": {
         "pad": 0,
         "w": "100%",
-        "h": 104,
+        "h": 112,
         "dir": "row",
         "gap": 12,
         "justify": "center"
@@ -311,11 +326,13 @@
     },
     "rs_nextMode": {
       "type": "use",
-      "doc": "menu-choice",
+      "doc": "pre-race-choice",
       "key": "next-mode",
       "style": {
-        "w": "31%",
-        "h": 104
+        "w": 0,
+        "grow": 1,
+        "minW": 0,
+        "h": 112
       },
       "props": {
         "label": "MODE >"
@@ -323,11 +340,13 @@
     },
     "rs_nextDifficulty": {
       "type": "use",
-      "doc": "menu-choice",
+      "doc": "pre-race-choice",
       "key": "next-difficulty",
       "style": {
-        "w": "31%",
-        "h": 104
+        "w": 0,
+        "grow": 1,
+        "minW": 0,
+        "h": 112
       },
       "props": {
         "label": "DIFFICULTY >"
@@ -335,31 +354,16 @@
     },
     "rs_nextTraffic": {
       "type": "use",
-      "doc": "menu-choice",
+      "doc": "pre-race-choice",
       "key": "next-traffic",
       "style": {
-        "w": "31%",
-        "h": 104
+        "w": 0,
+        "grow": 1,
+        "minW": 0,
+        "h": 112
       },
       "props": {
         "label": "TRAFFIC >"
-      }
-    },
-    "rs_bottom": {
-      "type": "element",
-      "name": "Element",
-      "children": [
-        "rs_close",
-        "rs_status",
-        "rs_countdown"
-      ],
-      "style": {
-        "pad": 0,
-        "w": "100%",
-        "h": 104,
-        "dir": "row",
-        "align": "center",
-        "gap": 20
       }
     },
     "rs_status": {
@@ -367,19 +371,18 @@
       "name": "Label",
       "text": "Label",
       "style": {
-        "w": 0,
-        "grow": 1,
-        "h": "100%",
+        "w": "100%",
+        "grow": 0,
+        "h": 44,
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 32,
+        "fontSize": 30,
         "fitMin": 24,
-        "color": "#00c594ff",
+        "color": "#ffffffff",
         "textAlign": "center",
-        "shadowX": 2,
-        "shadowY": 2,
-        "shadowColor": "#000000ff"
+        "outline": 1,
+        "outlineColor": "#000000ff"
       },
       "property": "status"
     },
@@ -388,31 +391,92 @@
       "name": "Label",
       "text": "Label",
       "style": {
-        "w": 90,
-        "h": "100%",
+        "w": 112,
+        "h": 72,
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 44,
-        "fitMin": 32,
+        "fontSize": 52,
+        "fitMin": 40,
         "color": "#f7f700ff",
         "textAlign": "center",
-        "shadowX": 2,
-        "shadowY": 2,
-        "shadowColor": "#000000ff"
+        "outline": 1,
+        "outlineColor": "#000000ff",
+        "position": "anchored",
+        "anchor": [
+          1,
+          0
+        ],
+        "pivot": [
+          1,
+          0
+        ],
+        "offset": [
+          -32,
+          32
+        ]
       },
       "property": "countdown"
     },
     "rs_close": {
       "type": "use",
-      "doc": "menu-choice",
+      "doc": "pre-race-choice",
       "key": "close",
       "style": {
+        "position": "anchored",
+        "anchor": [
+          0,
+          1
+        ],
+        "pivot": [
+          0,
+          1
+        ],
+        "offset": [
+          32,
+          -32
+        ],
         "w": 280,
-        "h": 104
+        "h": 112
       },
       "props": {
         "label": "BACK"
+      }
+    },
+    "rs_content": {
+      "type": "element",
+      "name": "Rankings board content",
+      "children": [
+        "rs_title",
+        "rs_subtitle",
+        "rs_header",
+        "rs_table",
+        "rs_draft",
+        "rs_entry",
+        "rs_filters",
+        "rs_status"
+      ],
+      "style": {
+        "pad": 0,
+        "position": "anchored",
+        "anchor": [
+          0.5,
+          0
+        ],
+        "pivot": [
+          0.5,
+          0
+        ],
+        "offset": [
+          0,
+          32
+        ],
+        "w": "84%",
+        "maxW": 1640,
+        "h": "auto",
+        "dir": "column",
+        "align": "center",
+        "gap": 8
       }
     }
   },

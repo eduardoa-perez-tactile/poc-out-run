@@ -44,7 +44,7 @@
       ],
       "style": {
         "pad": 3,
-        "bg": "#f7f700ff",
+        "bg": "#00c594ff",
         "position": "anchored",
         "anchor": [
           0.5,
@@ -52,7 +52,10 @@
         ],
         "pivot": "centre",
         "w": "94%",
-        "h": "96%"
+        "h": "96%",
+        "dir": "row",
+        "align": "stretch",
+        "radius": 0
       }
     },
     "rb_panel": {
@@ -61,9 +64,10 @@
       "children": [],
       "style": {
         "pad": 0,
-        "bg": "#000000ff",
-        "w": "100%",
-        "h": "100%"
+        "bg": "#101820ff",
+        "w": 0,
+        "h": "auto",
+        "grow": 1
       }
     }
   },
