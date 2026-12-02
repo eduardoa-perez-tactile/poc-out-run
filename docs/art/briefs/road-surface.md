@@ -25,7 +25,8 @@ this brief itself does not claim native visual acceptance.
 
 The original smoke/dust frames are inherently broad (smoke60×20, sand69×26),
 so their full texture remains camera-facing with its original aspect rather than
-rotated90°. Their birth stays at the wheel, then smoke rises up to10 source pixels
-and granular effects up to6 with slight outward drift. Puffs grow briefly before
-shrinking to zero at expiry. This replaces the previous downward road-sliding
-trajectory while preserving the original pixels, two-slot bound and body anchors.
+rotated90°. Their base stays at the rear-wheel contact throughout the entire
+lifetime. Original frames and modest expansion form the upper plume; no vertical
+anchor translation lifts smoke or dust away from the tire. Outward drift stays
+below one source pixel, and puffs shrink to zero at expiry. Preserve the original
+pixels, two-slot bound and body anchors.
