@@ -69,6 +69,7 @@ worldTest('collision.impact actual race heavy contact retains steering and both 
   await step(1);
   const bump=world.resource(CollisionBumpState),hitPool=world.get(owner,TrafficPool),driving=world.resource(DrivingState);
   expect(bump.heavy).toBe(true);expect(bump.graceTicks).toBe(18);
+  expect(bump.contactAxis).toBe(1);expect(bump.delta).toBe(0);
   expect(driving.legacySpeed>=110&&driving.legacySpeed<=130).toBe(true);
   expect([world.get(owner,CrashDriver).phase,world.get(owner,CrashDriver).pendingStep]).toEqual([0,0]);
   expect(hitPool.impactTicks[0]).toBe(18);expect(hitPool.speed[0]!<100).toBe(true);
@@ -78,7 +79,7 @@ worldTest('collision.impact actual race heavy contact retains steering and both 
   const current=world.resource(CollisionBumpState),collision=world.get(owner,CollisionDriver),npc=world.get(owner,TrafficPool);
   const ordinary=prepareRoutePlayerTick(driving,terrain,crash,{throttle:true,brake:false,left:false,right:true,up:false,down:false},DT,map);
   expect(Math.abs(collision.ls-q(ordinary.driving.lateral+current.delta))<1e-7).toBe(true);
-  expect(npc.previousOffset[0]).toBe(0);expect(npc.offset[0]!<0).toBe(true);
+  expect(npc.previousOffset[0]).toBe(0);expect(npc.offset[0]).toBe(0);
   expect(world.resource(DrivingState).steering>0).toBe(true);expect(world.get(owner,CrashDriver).phase).toBe(0);
   expect(collision.acceptedCount).toBe(bump.impactCount);expect(npc.generation[0]).toBe(hitPool.generation[0]);
   world.setResource(RaceState,{phase:8,resumePhase:1});await step(1);

@@ -7,7 +7,7 @@ import {isMinorCollision,collisionBumpStrength,heavyImpactStrength} from './coll
 const f=math.fround;
 const STAGES=Object.freeze({'continuous':0,'pre-jump':1,'post-jump':2,'final-bound':3});
 export interface CollisionEvaluation {
-  driver:CollisionDriverValue;eligibilityMask:number;hit:ContactAcceptedValue|null;bump?:boolean;bumpStrength?:number;heavy?:boolean;playerMovementSpeed?:number;
+  driver:CollisionDriverValue;eligibilityMask:number;hit:ContactAcceptedValue|null;bump?:boolean;bumpStrength?:number;heavy?:boolean;playerMovementSpeed?:number;contactAxis?:0|1;contactDirection?:number;
 }
 function ledger(driver:CollisionDriverValue):CollisionKey[]{
   if(driver.ledgerCount>64)throw new Error('Collision ledger exceeds its64-key capacity');
