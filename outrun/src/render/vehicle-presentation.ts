@@ -54,7 +54,7 @@ export const VehiclePresentation=defineSystem({
     const feedback=ctx.resource(VehicleFeedback);
     const slide=ctx.resource(CornerSlideState),race=ctx.resource(RaceState);
     const slideVisible=feedback.enabled[0]!==0&&race.initialized[0]!==0&&
-      (race.phase[0]===1||(race.phase[0]===8&&race.resumePhase[0]===1))&&
+      (race.phase[0]===1||((race.phase[0]===8||race.phase[0]===9)&&race.resumePhase[0]===1))&&
       slide.initialized[0]!==0&&slide.raceEpoch[0]===race.raceEpoch[0]&&slide.active[0]!==0;
     const body=cornerSlidePose(pose,sample,slideVisible?slide.slip[0]!:0);
     const transform=feedback.enabled[0]!==0?{
@@ -64,7 +64,7 @@ export const VehiclePresentation=defineSystem({
     }:undefined;
     const warning=ctx.get(CollisionWarningState);
     const visibleWarning=warning.active&&warning.raceEpoch===race.raceEpoch[0]&&race.initialized[0]!==0&&
-      (race.phase[0]===1||(race.phase[0]===8&&race.resumePhase[0]===1))?warning:undefined;
+      (race.phase[0]===1||((race.phase[0]===8||race.phase[0]===9)&&race.resumePhase[0]===1))?warning:undefined;
     const data=buildVehicleBuffers(body.pose,body.sample,preview.effect[0]!,preview.scale[0]!,placeholder,preview.useWheelEffects[0]!==0?wheelEffects:undefined,preview.hidden[0]!==0,transform,visibleWarning);
     if(meshes.info('player-car')===null)meshes.create('player-car',data);
     else meshes.update('player-car',data);

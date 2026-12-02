@@ -11,7 +11,7 @@ function modeCode(mode:RaceControlMode):number {
   return mode==='player'?RaceControl.Player:mode==='recovery'?RaceControl.Recovery:mode==='roll'?RaceControl.Roll:mode==='brake'?RaceControl.Brake:RaceControl.Locked;
 }
 function flow(value:RaceStateValue):RaceFlow {
-  if(!Number.isInteger(value.phase)||value.phase<0||value.phase>8||!Number.isInteger(value.resumePhase)||value.resumePhase<0||value.resumePhase>8||value.outcome>3)throw new Error('Invalid persisted race phase');
+  if(!Number.isInteger(value.phase)||value.phase<0||value.phase>9||!Number.isInteger(value.resumePhase)||value.resumePhase<0||value.resumePhase>8||value.outcome>3)throw new Error('Invalid persisted race phase');
   return {...value,phase:value.phase as RacePhaseCode,resumePhase:value.resumePhase as RacePhaseCode,outcome:value.outcome as 0|1|2|3};
 }
 function configuration(value:RaceStateValue):RaceConfiguration {

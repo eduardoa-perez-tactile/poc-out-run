@@ -17,7 +17,7 @@ export const CaptureDrivingInput = defineSystem({
     const pending = ctx.resource(PendingDrivingKeyboard);
     const bindings=resolveBindings(ctx.get(DrivingBindings));
     const race = ctx.resource(RaceState);
-    const countdown = raceOwners.count===1 && race.initialized[0]!==0 && race.phase[0]===0;
+    const countdown = raceOwners.count===1 && race.initialized[0]!==0 && (race.phase[0]===0||race.phase[0]===9);
     // The editor sends one physical keydown and suppresses repeats. Preserve a
     // key held on the radio screen while the race scene resets DrivingInput.
     const waiting = state.active[0]===0 || (raceOwners.count===1 && race.initialized[0]===0) ||

@@ -4,7 +4,7 @@ import {SlipstreamState,RaceState,RaceMode,RaceOwner,RouteDriver,RouteTrafficCoo
 import {originalRouteSources} from '../content/route-boot.ts';
 import {hydrateRouteTrafficPool} from './route-traffic-state.ts';
 import {advanceSlipstream,draftTarget,cancelSlipstream} from './slipstream-math.ts';
-import {RacePhase} from './race-flow-math.ts';
+import {raceTimeFrozen} from './race-flow-math.ts';
 
 // Both route preparation sites read the same current fixed-step extra speed.
 export const BeginSlipstream=defineSystem({
@@ -21,7 +21,7 @@ export const BeginSlipstream=defineSystem({
       const data=originalRouteSources(ctx.get(RaceMode).value).get(route.mapId as import('../content/biome.ts').SourceBiomeId,route.gradient as -1|0|1);
       const raw=hydrateRouteTrafficPool(chunk.get(TrafficPool,row),chunk.get(RouteTrafficCoordinates,row),
         {mapId:route.mapId,routeEpoch:route.routeEpoch,mapEpoch:route.mapEpoch},data);
-      const bits=input.keyboard|input.ui,paused=race.phase===RacePhase.Paused;
+      const bits=input.keyboard|input.ui,paused=raceTimeFrozen(race.phase,race.activeTick);
       const active=race.racingAdmitted&&route.routeEpoch===race.routeEpoch&&driving.active&&!route.goalEntered;
       const blocked=crash.phase!==0||terrain.recentering||terrain.leftOutside||terrain.rightOutside||driving.legacySpeed<60;
       const target=active&&!paused&&!blocked?draftTarget(raw,data,route.camera+data.playerOffsetZ,driving.lateral,previous,driving.legacySpeed):null;
@@ -39,7 +39,7 @@ export const FinishSlipstream=defineSystem({
   resources:[write(SlipstreamState),read(RaceState)],
   run(ctx,owners){
     const race=ctx.get(RaceState),previous=ctx.get(SlipstreamState);
-    if(owners.count!==1||!previous.initialized||race.phase===RacePhase.Paused)return;
+    if(owners.count!==1||!previous.initialized||raceTimeFrozen(race.phase,race.activeTick))return;
     for(const chunk of owners.chunks())for(let row=0;row<chunk.length;row++){
       const route=chunk.get(RouteDriver,row),terrain=chunk.get(TerrainDriver,row),crash=chunk.get(CrashDriver,row);
       const hit=crash.consumedAcceptedCount>previous.lastImpactCount;

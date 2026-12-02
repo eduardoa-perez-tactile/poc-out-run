@@ -15,7 +15,7 @@ export interface SlipstreamHudState {
 }
 /** Read the fixed-step boost only; the display never changes speed or charges it. */
 export function slipstreamHudModel(race:Pick<RaceStateValue,'initialized'|'raceEpoch'|'phase'|'resumePhase'>,slipstream?:Readonly<SlipstreamHudState>){
-  const phase=race.phase===8?race.resumePhase:race.phase;
+  const phase=(race.phase===8||race.phase===9)?race.resumePhase:race.phase;
   const active=race.initialized&&phase===1&&slipstream?.initialized===true&&slipstream.raceEpoch===race.raceEpoch;
   const showBoost=active&&slipstream.boostTicks>0;
   const showDraft=active&&!showBoost&&(slipstream.chargeTicks>0||slipstream.armedTicks>0);
@@ -30,7 +30,7 @@ export interface NearMissHudState {
 }
 /** Fixed-step combo time freezes with the race; presentation never grants points. */
 export function nearMissHudModel(race:Pick<RaceStateValue,'initialized'|'raceEpoch'|'phase'|'resumePhase'>,combo?:Readonly<NearMissHudState>){
-  const phase=race.phase===8?race.resumePhase:race.phase;
+  const phase=(race.phase===8||race.phase===9)?race.resumePhase:race.phase;
   const active=race.initialized&&phase===1&&combo?.initialized===true&&combo.raceEpoch===race.raceEpoch;
   const showCombo=active&&combo.chain>0;
   const showNearMiss=active&&combo.totalEvents>0&&combo.idleTicks<30;
@@ -74,7 +74,7 @@ export function createRouteHudFeedback(){
     if(checkpointMap===race.mapId&&valid&&producerStep===0){
       producerStep=source.checkpointStep;bonus=Math.max(0,Math.trunc(source.bonusSeconds));
     }
-    const racing=race.phase===1,paused=race.phase===8&&race.resumePhase===1;
+    const racing=race.phase===1,paused=(race.phase===8||race.phase===9)&&race.resumePhase===1;
     const checkpoint=(racing||paused)&&checkpoints>0&&race.mapId===checkpointMap;
     const age=Math.max(0,race.stageTicks),tally=checkpoint&&bonus>0&&age<CHECKPOINT_TALLY_TICKS;
     const timeReward=racing&&checkpoint&&bonus>0&&age<CHECKPOINT_TALLY_TICKS+CHECKPOINT_SETTLE_TICKS;
@@ -93,7 +93,7 @@ export function createRouteHudFeedback(){
 export function raceHudModel(race:Readonly<RaceStateValue>,driving:Readonly<DrivingStateValue>,mode=0,feedback?:ReturnType<ReturnType<typeof createRouteHudFeedback>>,combo?:Readonly<NearMissHudState>,slipstream?:Readonly<SlipstreamHudState>):RaceHudModel{
   const draft=slipstreamHudModel(race,slipstream);
   const finishing=race.phase>=2&&race.phase<=5;
-  const notice=race.phase===0?(race.countdownTicks>180?'READY':String(Math.max(1,Math.ceil(race.countdownTicks/60)))):
+  const notice=race.phase===9?String(Math.max(1,Math.ceil(race.countdownTicks/60))):race.phase===0?(race.countdownTicks>180?'READY':String(Math.max(1,Math.ceil(race.countdownTicks/60)))):
     race.phase===1&&race.phaseTicks<45?'GO!':finishing?'GOAL!':race.phase===8?'PAUSED':'';
   return {...nearMissHudModel(race,combo),...draft,...(feedback??{routeTree:routeTreeArt(1),checkpointLap:'',showCheckpoint:false}),time:feedback?.displayTime??String(Math.ceil(race.remainingTicks/60)),score:formatRaceScore(race.score),lap:formatRaceTime(race.stageTicks),
     speed:String(Math.trunc(Math.fround(Math.fround(driving.legacySpeed+draft.extraSpeed)*Math.fround(1.65)))),

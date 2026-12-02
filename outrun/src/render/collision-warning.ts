@@ -21,7 +21,7 @@ export const CollisionWarningPresentation=defineSystem({
     for(const chunk of owners.chunks())for(let row=0;row<chunk.length;row++){
       const route=chunk.get(RouteDriver,row),pool=chunk.get(TrafficPool,row),terrain=chunk.get(TerrainDriver,row),crash=chunk.get(CrashDriver,row);
       if(!chunk.get(RaceOwner,row).enabled||!route.initialized||route.goalEntered||route.routeEpoch!==race.routeEpoch||crash.phase!==0||terrain.recentering){clear();return;}
-      if(race.phase===RacePhase.Paused){
+      if((race.phase===RacePhase.Paused||race.phase===RacePhase.Resuming)){
         if(previous.raceEpoch!==race.raceEpoch||previous.mapEpoch!==route.mapEpoch)clear();
         return;
       }

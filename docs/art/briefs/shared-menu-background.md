@@ -20,7 +20,8 @@ bloom, scanlines, logos, lettering, UI, borders, cars or people baked into the b
 
 Generation uses the built-in image tool. The coordinator records final prompt and actual
 canvas after inspecting the output. Review as a backdrop behind representative menus at
-1280×720 and852×393, including new radio foreground layout and pause/results panels. This
+1280×720 and852×393, including the radio foreground layout and results panel. Pause is an
+intentional exception: its panel overlays frozen gameplay, with no menu scenery. This
 brief states intent; generation alone does not establish in-game approval.
 
 Final generation prompt (built-in image tool):
