@@ -16,7 +16,7 @@ worldTest('corner.exit.presentation compact original bonus yields to race and ch
   const slip={initialized:true,raceEpoch:2,chargeTicks:0,armedTicks:0,boostTicks:90,extraSpeed:20};
   expect(raceHudModel(race,driver,0,undefined,undefined,slip,exit).speed).toBe('363');
   expect(raceHudModel({...race,phaseTicks:0},driver,0,undefined,undefined,undefined,exit).showBonus).toBe(false);
-  const checkpoint={routeTree:'',checkpointLap:'',showCheckpoint:true,checkpointBonus:'+60 SEC',showCheckpointBonus:true,timeReward:true};
+  const checkpoint={routeTree:'',checkpointLap:'',showCheckpoint:true,checkpointBonus:'+60 SEC',showCheckpointBonus:true,timeReward:true,displayTime:undefined};
   expect(raceHudModel(race,driver,0,checkpoint,undefined,undefined,exit).showBonus).toBe(false);
   expect(cornerExitHudModel({...race,phase:8},exit).showExit).toBe(false);
   expect(cornerExitHudModel(race,{...exit,noticeTicks:0}).showExit).toBe(false);
