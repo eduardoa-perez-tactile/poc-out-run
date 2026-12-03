@@ -3,6 +3,9 @@
 // short effects and coastal ambience belong to the resident bank; wind streams.
 export const AUDIO_BANK_KEY='audio/race/core.bank';
 export const RACE_SOUNDS={
+  // Dedicated voice identities for the original wind/tire recordings.
+  "speedWind": "audio/race/sfx/speed-wind",
+  "speedRoad": "audio/race/sfx/speed-road",
   "countdown": "audio/race/sfx/countdown",
   "survivalStart": "audio/race/sfx/survival-start",
   "survivalFinishFirst": "audio/race/sfx/survival-finish-first",
@@ -54,6 +57,8 @@ export const RACE_SOUNDS={
 } as const;
 export type RaceSoundName=keyof typeof RACE_SOUNDS;
 export const RACE_SOUND_DURATIONS={
+  "speedWind": 1.52,
+  "speedRoad": 0.100091,
   "countdown": 0.467125,
   "survivalStart": 3.599977,
   "survivalFinishFirst": 4.16,

@@ -14,7 +14,9 @@ export const VISUAL_POOL_CAPACITY = 3;
 // Proposed review cadence (20 fps). The source's draw counters vary with speed;
 // this is presentation timing only and cannot control crash/recovery duration.
 export const VISUAL_FRAME_SECONDS = .05;
-export const WHEEL_ANCHORS_PX = [[-32,-3],[32,-3]] as const; // x right/y down from body's ground anchor.
+// Source smoke has two transparent bottom texels. Lower the canvas baseline
+// so its visible foot meets the rear tyre/road contact instead of the bumper.
+export const WHEEL_ANCHORS_PX = [[-32,1],[32,1]] as const; // x right/y down from body's ground anchor.
 export function poseRange(pose: number): { first: number; last: number; heldFirst: number; loop: boolean } {
   if (pose >= 0 && pose < 18) {
     const group = Math.floor(pose / 3), direction = pose % 3;

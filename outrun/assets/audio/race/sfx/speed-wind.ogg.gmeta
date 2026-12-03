@@ -1,0 +1,6 @@
+guid = "91e6d8cc-1fdb-58b2-ace0-f49ec290d6fe"
+importer = "audio"
+[settings]
+codec = "adpcm"
+mono = true
+cooldown = 0.06

@@ -1,11 +1,12 @@
 import type { MeshArrays } from '@gameengine/runtime';
+import {applySpeedProjection,type SpeedFeedbackVisual} from './speed-feedback-math.ts';
 import { FERRARI1 } from '../content/vehicles/ferrari1.manifest.ts';
 import { previewFrame, effectFrame, WHEEL_ANCHORS_PX, VISUAL_POOL_CAPACITY } from '../content/vehicles/vehicle-poses.ts';
 import {BUMP_FEEDBACK_SECONDS} from './car-feedback-math.ts';
 // Original body/two-wheel slots remain fixed. Small flat-color clusters share
 // this material/mesh, with unused geometry overwritten to degenerates each frame.
-export const VEHICLE_IMPACT_QUADS=12,VEHICLE_WARNING_QUADS=8;
-export const VEHICLE_QUAD_CAPACITY=VISUAL_POOL_CAPACITY+VEHICLE_IMPACT_QUADS+VEHICLE_WARNING_QUADS;
+export const VEHICLE_IMPACT_QUADS=12,VEHICLE_WARNING_QUADS=8,VEHICLE_SPEED_QUADS=16;
+export const VEHICLE_QUAD_CAPACITY=VISUAL_POOL_CAPACITY+VEHICLE_IMPACT_QUADS+VEHICLE_WARNING_QUADS+VEHICLE_SPEED_QUADS;
 const positions=new Float32Array(VEHICLE_QUAD_CAPACITY*12);
 const normals=new Float32Array(VEHICLE_QUAD_CAPACITY*12);
 const tangents=new Float32Array(VEHICLE_QUAD_CAPACITY*16);
@@ -22,7 +23,7 @@ export interface VehicleFeedbackTransform {
   impactTime?:number;impactDir?:number;impactAxis?:number;
 }
 export interface VehicleWarningRectangle {active:boolean;level:number;left:number;right:number;bottom:number;top:number;}
-const WHITE=[255,255,255],YELLOW=[255,200,0],ORANGE=[255,64,0],AMBER=[255,145,0],RED=[255,18,8];
+const WHITE=[255,255,255],YELLOW=[255,200,0],ORANGE=[255,64,0],AMBER=[255,145,0],RED=[255,18,8],SPEED_CYAN=[190,245,255];
 function flatQuad(slot:number,left:number,bottom:number,right:number,top:number,z:number,rgb:readonly number[]):void {
   const p=slot*12,v=slot*4,k=slot*6;
   positions[p]=left;positions[p+1]=bottom;positions[p+2]=z;
@@ -79,7 +80,7 @@ function warningCorners(warning:Readonly<VehicleWarningRectangle>):void {
   stroke(l,b,l+arm,b+thick);stroke(l,b,l+thick,b+arm);
   stroke(r-arm,b,r,b+thick);stroke(r-thick,b,r,b+arm);
 }
-export function buildVehicleBuffers(pose:number,sample:number,effect:number,scale:number,placeholder=false,wheelEffects?:readonly [number,number],hidden=false,feedback?:Readonly<VehicleFeedbackTransform>,warning?:Readonly<VehicleWarningRectangle>):MeshArrays {
+export function buildVehicleBuffers(pose:number,sample:number,effect:number,scale:number,placeholder=false,wheelEffects?:readonly [number,number],hidden=false,feedback?:Readonly<VehicleFeedbackTransform>,warning?:Readonly<VehicleWarningRectangle>,speed?:Readonly<SpeedFeedbackVisual>):MeshArrays {
   positions.fill(0);normals.fill(0);tangents.fill(0);uvs.fill(0);indices.fill(0);colors.fill(255);
   vehicleBufferStats.visible=vehicleBufferStats.impact=vehicleBufferStats.warning=0;
   // Keep the fixed pool and its asset pin alive. Alpha0 is the opaque loading
@@ -103,8 +104,8 @@ export function buildVehicleBuffers(pose:number,sample:number,effect:number,scal
     const size=puff?(.35+puffAge*1.6)*(1-puffAge):1;
     const spriteUnit=unit*size;
     const anchorX=slot===0?0:(WHEEL_ANCHORS_PX[slot-1]![0]+(puff?(slot===1?-1:1)*puffAge*.75:0))*unit;
-    // Keep the entire puff lifetime rooted at the tire contact. Source frames
-    // and modest expansion form its upper plume without lifting its base.
+    // Keep the entire puff lifetime rooted at the lower tyre contact baseline.
+    // The catalog compensates source bottom padding; growth adds no lift.
     const anchorY=-.9-(slot===0?0:WHEEL_ANCHORS_PX[slot-1]![1]*unit);
     const left=anchorX-ax*spriteUnit,right=left+w*spriteUnit;
     const top=anchorY+ay*spriteUnit,bottom=top-h*spriteUnit;
@@ -141,5 +142,26 @@ export function buildVehicleBuffers(pose:number,sample:number,effect:number,scal
   }
   if(liveFeedback)impactClusters(liveFeedback,unit);
   if(warning&&!placeholder&&pose<18)warningCorners(warning);
+  if(speed?.enabled){
+    applySpeedProjection(buffers,speed.zoom);
+    speedStreaks(speed);
+  }
   return buffers;
+}
+
+/** Restrained source-palette pixel dashes live only in the outer18% of the view.
+ * They share the existing solid-colour channel and never cross road/traffic. */
+function speedStreaks(speed:Readonly<SpeedFeedbackVisual>):void {
+  if(speed.streaks<.04)return;
+  let slot=VISUAL_POOL_CAPACITY+VEHICLE_IMPACT_QUADS+VEHICLE_WARNING_QUADS;
+  const px=2/720;
+  for(let side=-1;side<=1;side+=2)for(let i=0;i<8;i++){
+    const phase=(speed.clock+i*.137)%1;
+    const y=.32-phase*.92;
+    const outer=speed.aspect*(.88+((i*3)%5)*.021);
+    const len=(.025+.055*phase)*speed.streaks;
+    const x=side*outer;
+    const left=side<0?x-len:x,right=side<0?x:x+len;
+    flatQuad(slot++,left,y,right,y+px*(i%3===0?2:1),.18,i%3===0?YELLOW:SPEED_CYAN);
+  }
 }
