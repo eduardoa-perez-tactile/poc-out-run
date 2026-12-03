@@ -24,6 +24,18 @@ export function slipstreamHudModel(race:Pick<RaceStateValue,'initialized'|'raceE
     active&&slipstream.armedTicks>0?'DRAFT READY · PULL OUT':`DRAFT ${charge}%`,
     extraSpeed:showBoost?Math.max(0,Math.min(20,slipstream.extraSpeed)):0};
 }
+export interface CornerExitHudState {
+  initialized:boolean;raceEpoch:number;quality:number;boostTicks:number;extraSpeed:number;noticeTicks:number;
+}
+/** Reuse the original compact bonus strip: no moving overlay over the road. */
+export function cornerExitHudModel(race:Pick<RaceStateValue,'initialized'|'raceEpoch'|'phase'|'resumePhase'>,exit?:Readonly<CornerExitHudState>){
+  const phase=(race.phase===8||race.phase===9)?race.resumePhase:race.phase;
+  const active=race.initialized&&phase===1&&exit?.initialized===true&&exit.raceEpoch===race.raceEpoch;
+  const extraSpeed=active&&exit.boostTicks>0?Math.max(0,Math.min(12,exit.extraSpeed)):0;
+  const quality=active?Math.max(0,Math.min(1,exit.quality)):0;
+  return {showExit:active&&race.phase===1&&exit.noticeTicks>0,
+    exitLabel:`${quality>=.75?'GREAT':'CLEAN'} EXIT · +${Math.round((8+quality*4)*1.65)} KM/H`,extraSpeed};
+}
 export interface NearMissHudState {
   initialized:boolean;raceEpoch:number;chain:number;multiplier:number;idleTicks:number;holdTicks:number;
   totalEvents:number;lastSide:number;lastPoints:number;
@@ -90,17 +102,19 @@ export function createRouteHudFeedback(){
   };
 }
 /** Source Globals.h HUD_SPEED_FACTOR1.65f; UI never feeds displayed values back. */
-export function raceHudModel(race:Readonly<RaceStateValue>,driving:Readonly<DrivingStateValue>,mode=0,feedback?:ReturnType<ReturnType<typeof createRouteHudFeedback>>,combo?:Readonly<NearMissHudState>,slipstream?:Readonly<SlipstreamHudState>):RaceHudModel{
-  const draft=slipstreamHudModel(race,slipstream);
+export function raceHudModel(race:Readonly<RaceStateValue>,driving:Readonly<DrivingStateValue>,mode=0,feedback?:ReturnType<ReturnType<typeof createRouteHudFeedback>>,combo?:Readonly<NearMissHudState>,slipstream?:Readonly<SlipstreamHudState>,exit?:Readonly<CornerExitHudState>):RaceHudModel{
+  const draft=slipstreamHudModel(race,slipstream),corner=cornerExitHudModel(race,exit);
+  const extraSpeed=Math.min(20,Math.max(draft.extraSpeed,corner.extraSpeed));
   const finishing=race.phase>=2&&race.phase<=5;
   const notice=race.phase===9?String(Math.max(1,Math.ceil(race.countdownTicks/60))):race.phase===0?(race.countdownTicks>180?'READY':String(Math.max(1,Math.ceil(race.countdownTicks/60)))):
     race.phase===1&&race.phaseTicks<45?'GO!':finishing?'GOAL!':race.phase===8?'PAUSED':'';
+  const showExit=corner.showExit&&notice.length===0&&!feedback?.showCheckpoint&&!feedback?.timeReward;
   return {...nearMissHudModel(race,combo),...draft,...(feedback??{routeTree:routeTreeArt(1),checkpointLap:'',showCheckpoint:false}),time:feedback?.displayTime??String(Math.ceil(race.remainingTicks/60)),score:formatRaceScore(race.score),lap:formatRaceTime(race.stageTicks),
-    speed:String(Math.trunc(Math.fround(Math.fround(driving.legacySpeed+draft.extraSpeed)*Math.fround(1.65)))),
+    speed:String(Math.trunc(Math.fround(Math.fround(driving.legacySpeed+extraSpeed)*Math.fround(1.65)))),
     gear:`${driving.manual?'MANUAL':'AUTO'} · ${driving.gear===0?'LOW':'HIGH'}`,
     stage:race.mapId===16?'GOAL':`STAGE ${Math.min(mode!==0?15:5,race.stage+1)}/${mode!==0?15:5}`,notice,
-    bonus:`TIME BONUS ${Math.floor(race.bonusDeciseconds/10)}.${race.bonusDeciseconds%10} S`,
-    showNotice:notice.length>0,showBonus:finishing,urgent:race.remainingTicks<=10*60&&race.phase===1};
+    bonus:showExit?corner.exitLabel:`TIME BONUS ${Math.floor(race.bonusDeciseconds/10)}.${race.bonusDeciseconds%10} S`,
+    showNotice:notice.length>0,showBonus:finishing||showExit,urgent:race.remainingTicks<=10*60&&race.phase===1};
 }
 export function raceResultsModel(race:Readonly<RaceStateValue>,mode=0):RaceResultsModel{
   return {title:race.outcome===1?'FINISH!':race.outcome===3?'GAME OVER':'TIME UP',score:formatRaceScore(race.score),
