@@ -1,6 +1,6 @@
 import {app,audio,gameengine,defineSystem,query,read,type AudioVoice,type SoundOptions} from '@gameengine/runtime';
 import {createEffect,defineUI,onCleanup,useResource} from '@gameengine/ui';
-import {RaceState,RaceMode,DrivingState,DrivingInput,RouteDriver,RouteTrafficCoordinates,TerrainDriver,CrashDriver,TrafficPool,NearMissCombo,SlipstreamState,CornerSlideState,CollisionBumpState,CollisionWarningState} from '../schema.gen.ts';
+import {RaceState,RaceMode,DrivingState,DrivingInput,RouteDriver,RouteTrafficCoordinates,TerrainDriver,CrashDriver,TrafficPool,NearMissCombo,SlipstreamState,CornerSlideState,CollisionBumpState,CollisionWarningState,CornerExitState} from '../schema.gen.ts';
 import {originalRouteSources} from '../content/route-boot.ts';
 import type {SourceBiomeId} from '../content/biome.ts';
 import {sampleRoadSurface,type RoadSurfaceSample} from '../sim/road-surface-math.ts';
@@ -14,6 +14,7 @@ export interface RaceAudioSample {
   nearMisses?:number;nearSide?:number;
   draftCharge?:number;boosting?:boolean;boostCount?:number;
   sliding?:boolean;slideGrip?:number;
+  cornerExits?:number;cornerExitNoticeTicks?:number;cornerExitQuality?:number;
   heavyImpact?:boolean;
   warningLevel?:number;
   roadSurface?:RoadSurfaceSample;surfaceStep?:number;
@@ -186,6 +187,14 @@ export class RaceAudioController {
     }else if(previous&&sample.crashPhase===0&&sample.impacts>previous.impacts){
       this.cue('crash',sample.heavyImpact?45:35,sample.heavyImpact?0.6:0.25);
     }
+    // A compact original score tick rewards the completed clean exit once.
+    // Baselines, expired/cancelled exits, pause, mute and background observations
+    // consume counts without queuing a delayed celebration on return.
+    if(previous&&phase===1&&previousPhase===1&&sample.crashPhase===0&&!sample.offRoad&&
+      sample.impacts===previous.impacts&&sample.checkpoints===previous.checkpoints&&
+      (sample.cornerExitNoticeTicks??0)>0&&(sample.cornerExits??0)>(previous.cornerExits??0)){
+      this.cue('scoreBonus',30,.18+.08*clamp(sample.cornerExitQuality??0,0,1),0,.22);
+    }
     const nearMiss=previous&&phase===1&&sample.crashPhase===0&&(sample.nearMisses??0)>(previous.nearMisses??0);
     const boost=previous&&phase===1&&sample.crashPhase===0&&(sample.boostCount??0)>(previous.boostCount??0);
     const draft=previous&&phase===1&&sample.crashPhase===0&&(sample.draftCharge??0)>=15&&(previous.draftCharge??0)<15;
@@ -303,10 +312,10 @@ export const RaceAudioPresentation=defineSystem({
   name:'RaceAudioPresentation',stage:'LateUpdate',after:['RaceAudioLifecycle','CollisionWarningPresentation'],
   query:query(read(RouteDriver),read(RouteTrafficCoordinates),read(TerrainDriver),read(CrashDriver),read(TrafficPool)),
   runIf:{any:[{query:query(read(RouteDriver))},{resource:RaceState,field:'initialized',value:true}]},
-  resources:[read(RaceState),read(RaceMode),read(DrivingState),read(DrivingInput),read(NearMissCombo),read(SlipstreamState),read(CornerSlideState),read(CollisionBumpState),read(CollisionWarningState)],
+  resources:[read(RaceState),read(RaceMode),read(DrivingState),read(DrivingInput),read(NearMissCombo),read(SlipstreamState),read(CornerSlideState),read(CollisionBumpState),read(CollisionWarningState),read(CornerExitState)],
   run(ctx,q){
     if(!activeController||ctx.step===0)return;
-    const race=ctx.get(RaceState),driving=ctx.get(DrivingState),held=ctx.get(DrivingInput),combo=ctx.get(NearMissCombo),slipstream=ctx.get(SlipstreamState),slide=ctx.get(CornerSlideState),bump=ctx.get(CollisionBumpState),warning=ctx.get(CollisionWarningState),source=originalRouteSources(ctx.get(RaceMode).value);
+    const race=ctx.get(RaceState),driving=ctx.get(DrivingState),held=ctx.get(DrivingInput),combo=ctx.get(NearMissCombo),slipstream=ctx.get(SlipstreamState),slide=ctx.get(CornerSlideState),bump=ctx.get(CollisionBumpState),warning=ctx.get(CollisionWarningState),exit=ctx.get(CornerExitState),source=originalRouteSources(ctx.get(RaceMode).value);
     if(!race.initialized||q.count!==1){activeController.deactivate();return;}
     for(const chunk of q.chunks())for(let row=0;row<chunk.length;row++){
       const route=chunk.get(RouteDriver,row),coordinates=chunk.get(RouteTrafficCoordinates,row),terrain=chunk.get(TerrainDriver,row),crash=chunk.get(CrashDriver,row),pool=chunk.get(TrafficPool,row);
@@ -326,6 +335,9 @@ export const RaceAudioPresentation=defineSystem({
         roadSurface,surfaceStep:ctx.step,skidding:terrain.skidding,offRoad:terrain.leftOutside||terrain.rightOutside,nearMisses:combo.raceEpoch===race.raceEpoch?combo.totalEvents:0,nearSide:combo.lastSide,
         sliding:(race.phase===1||((race.phase===8||race.phase===9)&&race.resumePhase===1))&&slide.initialized&&slide.raceEpoch===race.raceEpoch&&slide.active,
         slideGrip:slide.grip,
+        cornerExits:exit.initialized&&exit.raceEpoch===race.raceEpoch?exit.rewardCount:0,
+        cornerExitNoticeTicks:exit.initialized&&exit.raceEpoch===race.raceEpoch&&exit.mapEpoch===route.mapEpoch?exit.noticeTicks:0,
+        cornerExitQuality:exit.quality,
         draftCharge:slipstream.initialized&&slipstream.raceEpoch===race.raceEpoch?slipstream.chargeTicks:0,
         boosting:slipstream.initialized&&slipstream.raceEpoch===race.raceEpoch&&slipstream.boostTicks>0,
         boostCount:slipstream.initialized&&slipstream.raceEpoch===race.raceEpoch?slipstream.boostCount:0,traffic:nearest<0?0:nearest+1,

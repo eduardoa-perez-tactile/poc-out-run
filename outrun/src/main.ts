@@ -14,6 +14,7 @@ export {AdvanceNearMissCombo} from './sim/near-miss.ts';
 export {BeginSlipstream,FinishSlipstream} from './sim/slipstream.ts';
 export {BeginCollisionBump,FinishCollisionBump} from './sim/collision-bump.ts';
 export {BeginCornerSlide,FinishCornerSlide} from './sim/corner-slide.ts';
+export {BeginCornerExit,FinishCornerExit} from './sim/corner-exit.ts';
 export { ForkPreviewInput, ForkPreviewControl, AdvanceForkTransition } from './sim/fork-preview.ts';
 
 export {Map01Presentation} from "./render/map01-presentation.ts";
