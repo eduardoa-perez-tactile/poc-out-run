@@ -37,14 +37,15 @@
         "dp_volume_row",
         "dp_sfx_row",
         "dp_mute",
+        "dp_motion",
         "dp_resume",
         "dp_hint"
       ],
       "style": {
         "pad": [
-          24,
+          20,
           32,
-          24,
+          20,
           32
         ],
         "w": "auto",
@@ -53,7 +54,7 @@
         "dir": "column",
         "align": "center",
         "justify": "center",
-        "gap": 16,
+        "gap": 12,
         "grow": 1
       }
     },
@@ -76,11 +77,11 @@
         "font": {
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
-        "fontSize": 58,
+        "fontSize": 48,
         "color": "#f7f700ff",
         "textAlign": "center",
         "w": "100%",
-        "h": 68
+        "h": 56
       }
     },
     "dp_volume_row": {
@@ -94,7 +95,7 @@
       "style": {
         "pad": 0,
         "w": "100%",
-        "h": 88,
+        "h": 72,
         "dir": "row",
         "gap": 16,
         "align": "center"
@@ -111,7 +112,7 @@
       "style": {
         "pad": 0,
         "w": "100%",
-        "h": 88,
+        "h": 72,
         "dir": "row",
         "gap": 16,
         "align": "center"
@@ -122,8 +123,8 @@
       "doc": "driving-action",
       "key": "music-down",
       "style": {
-        "w": 88,
-        "h": 88
+        "w": 68,
+        "h": 68
       },
       "props": {
         "label": "-",
@@ -135,8 +136,8 @@
       "doc": "driving-action",
       "key": "music-up",
       "style": {
-        "w": 88,
-        "h": 88
+        "w": 68,
+        "h": 68
       },
       "props": {
         "label": "+",
@@ -148,8 +149,8 @@
       "doc": "driving-action",
       "key": "sfx-down",
       "style": {
-        "w": 88,
-        "h": 88
+        "w": 68,
+        "h": 68
       },
       "props": {
         "label": "-",
@@ -161,8 +162,8 @@
       "doc": "driving-action",
       "key": "sfx-up",
       "style": {
-        "w": 88,
-        "h": 88
+        "w": 68,
+        "h": 68
       },
       "props": {
         "label": "+",
@@ -209,7 +210,7 @@
       "key": "mute",
       "style": {
         "w": "100%",
-        "h": 72
+        "h": 60
       },
       "props": {
         "label": {
@@ -224,7 +225,7 @@
       "key": "resume",
       "style": {
         "w": "100%",
-        "h": 92
+        "h": 80
       },
       "props": {
         "label": "RESUME RACE",
@@ -270,6 +271,21 @@
           0
         ]
       }
+    },
+    "dp_motion": {
+      "type": "use",
+      "doc": "driving-action",
+      "key": "reduced-motion",
+      "style": {
+        "w": "100%",
+        "h": 64
+      },
+      "props": {
+        "label": {
+          "property": "motionLabel"
+        },
+        "primary": false
+      }
     }
   },
   "view": {
@@ -293,6 +309,15 @@
     "muteLabel": {
       "type": "text",
       "default": "MUTE ALL"
+    },
+    "motionLabel": {
+      "type": "text",
+      "default": "REDUCED MOTION OFF"
+    }
+  },
+  "samples": {
+    "reducedMotion": {
+      "motionLabel": "REDUCED MOTION ON"
     }
   }
 }
