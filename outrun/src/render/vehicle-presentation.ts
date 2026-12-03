@@ -3,6 +3,7 @@ import { RoadProofState,VehiclePreview,VehicleVisualSlot,PreRaceSelection,Vehicl
 import { PLAYER_COLORS } from '../content/vehicles/player-colors.ts';
 import { buildVehicleBuffers } from './vehicle-buffers.ts';
 import { VISUAL_FRAME_SECONDS } from '../content/vehicles/vehicle-poses.ts';
+import {getSpeedFeedback} from './speed-feedback.ts';
 import { cornerSlidePose } from './car-feedback-math.ts';
 const wheelEffects:[number,number]=[0,0];
 export const VehiclePresentation=defineSystem({
@@ -65,7 +66,7 @@ export const VehiclePresentation=defineSystem({
     const warning=ctx.get(CollisionWarningState);
     const visibleWarning=warning.active&&warning.raceEpoch===race.raceEpoch[0]&&race.initialized[0]!==0&&
       (race.phase[0]===1||((race.phase[0]===8||race.phase[0]===9)&&race.resumePhase[0]===1))?warning:undefined;
-    const data=buildVehicleBuffers(body.pose,body.sample,preview.effect[0]!,preview.scale[0]!,placeholder,preview.useWheelEffects[0]!==0?wheelEffects:undefined,preview.hidden[0]!==0,transform,visibleWarning);
+    const data=buildVehicleBuffers(body.pose,body.sample,preview.effect[0]!,preview.scale[0]!,placeholder,preview.useWheelEffects[0]!==0?wheelEffects:undefined,preview.hidden[0]!==0,transform,visibleWarning,getSpeedFeedback());
     if(meshes.info('player-car')===null)meshes.create('player-car',data);
     else meshes.update('player-car',data);
   },

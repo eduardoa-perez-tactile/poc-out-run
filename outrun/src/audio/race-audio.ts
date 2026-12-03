@@ -54,7 +54,7 @@ export function toggleMute():void {setRaceAudioSettings({muted:!settings.muted})
 export function setVolumes(musicVolume:number,sfxVolume:number):void {setRaceAudioSettings({musicVolume,sfxVolume});}
 
 const voices=new Set<RaceSoundName>(['showmanStart','showmanCongratulations','tenSeconds','hurryUp','womanCrash','womanDie','checkpointVoice1','checkpointVoice2','checkpointVoice3','crowd','crowdCongratulations']);
-type LoopName='engineRun'|'brake'|'skid'|'drift'|'offRoad'|'scoreBonus'|'trafficEngine1'|'trafficEngine2'|'trafficEngine3';
+type LoopName='speedWind'|'speedRoad'|'engineRun'|'brake'|'skid'|'drift'|'offRoad'|'scoreBonus'|'trafficEngine1'|'trafficEngine2'|'trafficEngine3';
 interface HeldVoice {voice:AudioVoice;volume:number;pitch:number;}
 interface Shot {name:RaceSoundName;voice:AudioVoice;until:number;priority:number;ui:boolean;}
 const MAX_SHOTS=6;
@@ -71,10 +71,14 @@ export class RaceAudioController {
   private foreground=true;
   private now=0;
   private lastWarningAt=-Infinity;
+  private speedAudioAt:number|null=null;
+  private windGain=0;
+  private roadGain=0;
   constructor(private backend:RaceAudioBackend=audio,private preferences:()=>Readonly<RaceAudioSettings>=()=>settings){}
   get voiceCount():number{return this.loops.size+this.shots.length;}
   private level():number {const p=this.preferences();return p.muted?0:p.sfxVolume;}
   private stopSounds(keepUi=false):void {
+    this.windGain=0;this.roadGain=0;this.speedAudioAt=null;
     for(const loop of this.loops.values())loop.voice.stop();this.loops.clear();
     this.shots=this.shots.filter(shot=>{if(keepUi&&shot.ui)return true;shot.voice.stop();return false;});
   }
@@ -92,8 +96,29 @@ export class RaceAudioController {
   private loop(name:LoopName,enabled:boolean,volume:number,pitch=1):void {
     const old=this.loops.get(name),level=this.level()*volume;
     if(!enabled||!this.foreground||level<=0){if(old){old.voice.stop();this.loops.delete(name);}return;}
-    if(!old){const voice=this.backend.voice(RACE_SOUNDS[name],{bus:'SFX',volume:level,pitch,loop:true,maxVoices:1,priority:name==='engineRun'?50:20});this.loops.set(name,{voice,volume:level,pitch});}
+    if(!old){const voice=this.backend.voice(RACE_SOUNDS[name],{bus:'SFX',volume:level,pitch,loop:true,maxVoices:1,priority:name==='engineRun'?50:name==='speedWind'||name==='speedRoad'?10:20});this.loops.set(name,{voice,volume:level,pitch});}
     else if(Math.abs(old.volume-level)>0.005||Math.abs(old.pitch-pitch)>0.005){old.voice.set({volume:level,pitch});old.volume=level;old.pitch=pitch;}
+  }
+  private speedBed(sample:RaceAudioSample,phase:number,crashing:boolean):void {
+    // Held voices keep their playback position; a short envelope follows real
+    // presentation time rather than making braking/boost gain changes click.
+    const dt=this.speedAudioAt===null?1/60:clamp(this.now-this.speedAudioAt,0,.1);
+    this.speedAudioAt=this.now;
+    const active=phase===1&&!crashing;
+    const speed=active?clamp((sample.speed-45)/180,0,1):0;
+    const intensity=speed*speed*(3-2*speed);
+    const boost=active&&sample.boosting===true;
+    // These are background beds below music/engine/collision cues. The source
+    // tire recording remains separate from the existing surface contact voice.
+    const cueDuck=this.shots.some(shot=>voices.has(shot.name)&&shot.until>this.now)?.55:1;
+    const windTarget=intensity*(boost?.18:.12)*cueDuck;
+    const roadTarget=intensity*(sample.offRoad?.025:.055)*(boost?1.12:1)*cueDuck;
+    const follow=(current:number,target:number)=>current+(target-current)*(1-Math.exp(-dt/(target>current?.18:.28)));
+    this.windGain=follow(this.windGain,windTarget);this.roadGain=follow(this.roadGain,roadTarget);
+    if(this.windGain<.001&&windTarget===0)this.windGain=0;
+    if(this.roadGain<.001&&roadTarget===0)this.roadGain=0;
+    this.loop('speedWind',this.windGain>0,this.windGain,.85+speed*.3);
+    this.loop('speedRoad',this.roadGain>0,this.roadGain,.82+speed*.18);
   }
   private music(sample:RaceAudioSample):void {
     const prefs=this.preferences(),phase=logicalPhase(sample);
@@ -181,6 +206,7 @@ export class RaceAudioController {
     if(phase===6&&previousPhase!==6)this.cue('crowdCongratulations',60,0.5);
     if(phase===7&&previousPhase!==7){this.stopSounds();this.cue('womanDie',80,0.8);this.cue('gameOver',70,0.65);}
     const driving=phase>=1&&phase<=4&&sample.speed>0,crashing=sample.crashPhase!==0;
+    this.speedBed(sample,phase,crashing);
     const braking=(sample.held&2)!==0,accelerating=(sample.held&1)!==0;
     if(driving&&accelerating&&(!previous||previous.speed<=0))this.cue('engineStart',50,0.5);
     const pitch=clamp((0.75+sample.speed/360+(sample.gear?0:0.1))*(sample.boosting?1.06:1),0.75,1.9);
