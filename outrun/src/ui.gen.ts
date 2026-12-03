@@ -104,14 +104,15 @@ declare module '@gameengine/ui' {
      *   - `musicLabel`: text, default "MUSIC 65%"
      *   - `sfxLabel`: text, default "SFX 80%"
      *   - `muteLabel`: text, default "MUTE ALL"
-     * Events: `music-down`, `music-up`, `sfx-down`, `sfx-up`, `mute`, `resume`
+     *   - `motionLabel`: text, default "REDUCED MOTION OFF"
+     * Events: `music-down`, `music-up`, `sfx-down`, `sfx-up`, `mute`, `reduced-motion`, `resume`
      * Code areas: none
-     * Refs: `music-down`, `music-up`, `sfx-down`, `sfx-up`, `mute`, `resume`
+     * Refs: `music-down`, `music-up`, `sfx-down`, `sfx-up`, `mute`, `reduced-motion`, `resume`
      */
     'driving-pause': {
-      props: { musicLabel: string | { loc: string } | LocText; sfxLabel: string | { loc: string } | LocText; muteLabel: string | { loc: string } | LocText };
+      props: { musicLabel: string | { loc: string } | LocText; sfxLabel: string | { loc: string } | LocText; muteLabel: string | { loc: string } | LocText; motionLabel: string | { loc: string } | LocText };
       areas: never;
-      refs: 'music-down' | 'music-up' | 'sfx-down' | 'sfx-up' | 'mute' | 'resume';
+      refs: 'music-down' | 'music-up' | 'sfx-down' | 'sfx-up' | 'mute' | 'reduced-motion' | 'resume';
     };
     /**
      * Hill proof: a view, screen (ui/docs/hill-proof.ui.json)

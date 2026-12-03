@@ -1,3 +1,4 @@
+import {getCameraMotionSettings,subscribeCameraMotionSettings,setCameraMotionSettings} from '../content/camera-settings.ts';
 import {TouchShift} from '../input/driving-input.ts';
 import { app,platform } from '@gameengine/runtime';
 import {touchDrivingControls} from './driving-controller-policy.ts';
@@ -20,6 +21,8 @@ export const DrivingControlsOverlay = defineUI({
     let pause: ViewHandle<DrivingPauseModel> | null = null;
     const [sound,setSound]=createSignal(getRaceAudioSettings());
     onCleanup(subscribeRaceAudioSettings(setSound));
+    const [motion,setMotion]=createSignal(getCameraMotionSettings());
+    onCleanup(subscribeCameraMotionSettings(setMotion));
     const cancel = () => {
       if (!state()?.active) return;
       setResetVersion((value) => value + 1);
@@ -45,7 +48,7 @@ export const DrivingControlsOverlay = defineUI({
       const audio=sound();
       const pauseModel:DrivingPauseModel={
         musicLabel:`MUSIC ${Math.round(audio.musicVolume*100)}%`,sfxLabel:`SFX ${Math.round(audio.sfxVolume*100)}%`,
-        muteLabel:audio.muted?'UNMUTE ALL':'MUTE ALL'};
+        muteLabel:audio.muted?'UNMUTE ALL':'MUTE ALL',motionLabel:`REDUCED MOTION ${motion().reducedMotion?'ON':'OFF'}`};
       untrack(() => {
         if (active && !controls) controls = views.push(DrivingControlsView, next, {
           onIntent(name, payload) {
@@ -68,6 +71,7 @@ export const DrivingControlsOverlay = defineUI({
           onIntent: (name) => {
             if (name === 'resume') emit(DrivingPauseRequested, { paused: false });
             else if(name==='mute')toggleMute();
+            else if(name==='reduced-motion')setCameraMotionSettings({reducedMotion:!getCameraMotionSettings().reducedMotion});
             else if(name==='music-down'||name==='music-up'){
               const value=getRaceAudioSettings().musicVolume+(name==='music-up'?.1:-.1);
               setRaceAudioSettings({musicVolume:Math.max(0,Math.min(1,Math.round(value*100)/100))});

@@ -33,7 +33,7 @@ const privateGroups=Object.freeze([SHARED,...Array.from({length:16},(_,index)=>g
 const remove=(slot:number)=>{const name=names[slot]!;if(meshes.info(name)!==null)meshes.destroy(name);};
 const clear=()=>{for(let slot=0;slot<names.length;slot++)remove(slot);};
 function upload(slot:number,arrays:MeshArrays){
-  if(slot!==4)applySpeedProjection(arrays,getSpeedFeedback().zoom);
+  if(slot!==4)applySpeedProjection(arrays,getSpeedFeedback().zoom,getSpeedFeedback());
   const name=names[slot]!;if(meshes.info(name)===null)meshes.create(name,arrays);else meshes.update(name,arrays);
   const bytes=arrays.positions.byteLength+(arrays.normals?.byteLength??0)+(arrays.tangents?.byteLength??0)+
     (arrays.uvs?.byteLength??0)+(arrays.uvs1?.byteLength??0)+(arrays.colors?.byteLength??0)+(arrays.indices?.byteLength??0);
