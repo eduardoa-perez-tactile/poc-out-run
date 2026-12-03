@@ -40,3 +40,19 @@ It follows the drawn wheel's lean/kick laterally and downward acceleration compr
 while `min(roadContactY,drawnContactY)` prevents upward chassis lift from lifting the plume.
 Remove age drift only from the smoke emitter root. Keep the plume upright and preserve
 source art/UVs, scale growth, frame timing, lifetime, body placement and other dust/snow effects.
+
+
+Camera feedback extends the same optical world transform, without new art or moving the HUD.
+Anticipation samples current/12/24-row road curves (25/45/30% weighting), respecting mirrored
+carriageways. At full speed, bend anticipation is bounded to0.8% of viewport width and slide
+sway to0.4%, with smooth settling. A side hit supplies a strength-scaled horizontal recoil;
+a front/rear hit supplies the corresponding vertical recoil, with one small springback over
+0.24seconds. Total lateral movement is capped at1.9% of viewport width, vertical at0.6% of
+viewport height. No random continuous shake is added.
+
+Every world layer, car, wheel effect and impact marker shares that transform. A small centred
+coverage scale equal to the needed offset margin prevents exposed viewport edges even during
+boost zoom1. The source sky stays full-bleed; UI remains fixed. Pauses/resume countdowns freeze
+movement, and new race/map ownership resets transient contacts. The saved REDUCED MOTION option
+immediately disables these offsets, speed zoom and boost streaks, including when changed while
+paused; it does not change driving physics, audio, HUD or source sprite feedback.

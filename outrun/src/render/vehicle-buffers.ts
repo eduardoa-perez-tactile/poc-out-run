@@ -153,7 +153,7 @@ export function buildVehicleBuffers(pose:number,sample:number,effect:number,scal
   if(liveFeedback)impactClusters(liveFeedback,unit);
   if(warning&&!placeholder&&pose<18)warningCorners(warning);
   if(speed?.enabled){
-    applySpeedProjection(buffers,speed.zoom);
+    applySpeedProjection(buffers,speed.zoom,speed);
     speedStreaks(speed);
   }
   return buffers;

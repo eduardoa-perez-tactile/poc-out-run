@@ -64,13 +64,14 @@ export const DrivingControlsView = defineView<DrivingControlsModel>({
   },
 });
 
-export interface DrivingPauseModel {musicLabel?:string;sfxLabel?:string;muteLabel?:string;}
+export interface DrivingPauseModel {musicLabel?:string;sfxLabel?:string;muteLabel?:string;motionLabel?:string;}
 export const DrivingPauseView = defineView<DrivingPauseModel>({
   name: 'DrivingPause', layer: 'overlay', blockInput: true, dims: true,
-  description: 'Driving pause and sound levels.', samples: { paused: {} },
+  description: 'Driving pause, sound levels and reduced camera motion.', samples: { paused: {}, reducedMotion:{motionLabel:'REDUCED MOTION ON'} },
   render: (model, { intent }) => <Widget id="driving-pause" doc="driving-pause" props={{
     musicLabel:()=>model().musicLabel??'MUSIC 65%',
     sfxLabel:()=>model().sfxLabel??'SFX 80%',muteLabel:()=>model().muteLabel??'MUTE ALL',
+    motionLabel:()=>model().motionLabel??'REDUCED MOTION OFF',
   }} onIntent={(_, event) => {
     const action=event.path.at(-1);
     if(action)intent(action);
