@@ -14,9 +14,11 @@ export const VISUAL_POOL_CAPACITY = 3;
 // Proposed review cadence (20 fps). The source's draw counters vary with speed;
 // this is presentation timing only and cannot control crash/recovery duration.
 export const VISUAL_FRAME_SECONDS = .05;
-// Source smoke has two transparent bottom texels. Lower the canvas baseline
-// so its visible foot meets the rear tyre/road contact instead of the bumper.
+// Legacy canvas anchors remain for dust/snow. Smoke uses its measured alpha
+// foot below, pinned separately to the rear tyre contact (source y43).
 export const WHEEL_ANCHORS_PX = [[-32,1],[32,1]] as const; // x right/y down from body's ground anchor.
+// Midpoint of each smoke frame's lowest nontransparent row, in pixel-edge coordinates.
+export const SMOKE_FOOT_PX = [[30.5,19],[30.5,19],[38,19],[38,19]] as const;
 export function poseRange(pose: number): { first: number; last: number; heldFirst: number; loop: boolean } {
   if (pose >= 0 && pose < 18) {
     const group = Math.floor(pose / 3), direction = pose % 3;

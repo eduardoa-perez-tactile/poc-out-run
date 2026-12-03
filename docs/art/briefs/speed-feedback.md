@@ -30,8 +30,13 @@ at low priority. Base wind gain is capped at0.12 (boost0.18), road at0.055 befor
 preparation, backgrounding, race ownership changes and disposal stop/reset the beds.
 No music-volume change or replacement source recording is introduced.
 
-Wheel attachment follow-up: source smoke canvas60×20 has its visible alpha foot at row18
-while its anchor is row20; the94×44 body has rear tyre pixels through row43 and anchor44.
-Move both wheel canvas anchors from y−3 to y+1 relative to the body ground anchor, a4-source-
-pixel drop. This compensates the smoke padding and places its visible base at the tyre/road
-contact. Keep body placement, upright effect art, lateral anchors, scale and lifetime unchanged.
+Smoke contact correction: the four source60×20 smoke frames have visible alpha feet at
+(30.5,19), (30.5,19), (38,19), (38,19) in pixel-edge coordinates. The frame bottom at20
+includes one transparent row. Pin that visible foot directly to the rear tyre contact:
+`left=contactX-footX*spriteUnit`, `top=contactY+footY*spriteUnit` in the Y-up mesh.
+
+The nominal contact lies at sourcex15/79, y43 edge, relative to the94×44 body's anchor47/44.
+It follows the drawn wheel's lean/kick laterally and downward acceleration compression,
+while `min(roadContactY,drawnContactY)` prevents upward chassis lift from lifting the plume.
+Remove age drift only from the smoke emitter root. Keep the plume upright and preserve
+source art/UVs, scale growth, frame timing, lifetime, body placement and other dust/snow effects.
