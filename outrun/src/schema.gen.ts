@@ -553,6 +553,116 @@ export const schemaIr = {
       "package": "OutRun"
     },
     {
+      "name": "CornerExitState",
+      "kind": "resource",
+      "sim": true,
+      "fields": [
+        {
+          "name": "initialized",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
+          "name": "raceEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "mapEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "lastStep",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "completedStep",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "lastImpactCount",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "slideTicks",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "peakSlip",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "recovering",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
+          "name": "lockedTurn",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "clearTicks",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "rewardCount",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "lastRewardStep",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "quality",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "boostTicks",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "extraSpeed",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "noticeTicks",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        }
+      ],
+      "package": "OutRun"
+    },
+    {
       "name": "CornerSlideState",
       "kind": "resource",
       "sim": true,
@@ -5150,6 +5260,47 @@ export interface ContactAcceptedValue {
 }
 /** ContactAccepted (event, sim) */
 export const ContactAccepted = typeToken<ContactAcceptedViews, ContactAcceptedValue>('ContactAccepted', 'event', { sig: 'kind:u32:1,mapId:u32:1,id:u32:1,epoch:u32:1,generation:u32:1,slot:u32:1,toi:f32:1,stage:u32:1,playerX:f32:1,playerZ:f32:1,otherX:f32:1,otherZ:f32:1,impactSpeed:f32:1,handlingCap:f32:1,collisionDir:f32:1,curve:f32:1', read: (v: ContactAcceptedViews, i: number, o: Record<string, unknown>) => { o.kind = v.kind[i]; o.mapId = v.mapId[i]; o.id = v.id[i]; o.epoch = v.epoch[i]; o.generation = v.generation[i]; o.slot = v.slot[i]; o.toi = v.toi[i]; o.stage = v.stage[i]; o.playerX = v.playerX[i]; o.playerZ = v.playerZ[i]; o.otherX = v.otherX[i]; o.otherZ = v.otherZ[i]; o.impactSpeed = v.impactSpeed[i]; o.handlingCap = v.handlingCap[i]; o.collisionDir = v.collisionDir[i]; o.curve = v.curve[i]; return o; } });
+
+export interface CornerExitStateViews {
+  initialized: Uint8Array;
+  raceEpoch: Uint32Array;
+  mapEpoch: Uint32Array;
+  lastStep: Uint32Array;
+  completedStep: Uint32Array;
+  lastImpactCount: Uint32Array;
+  slideTicks: Uint32Array;
+  peakSlip: Float32Array;
+  recovering: Uint8Array;
+  lockedTurn: Float32Array;
+  clearTicks: Uint32Array;
+  rewardCount: Uint32Array;
+  lastRewardStep: Uint32Array;
+  quality: Float32Array;
+  boostTicks: Uint32Array;
+  extraSpeed: Float32Array;
+  noticeTicks: Uint32Array;
+}
+export interface CornerExitStateValue {
+  initialized: boolean;
+  raceEpoch: number;
+  mapEpoch: number;
+  lastStep: number;
+  completedStep: number;
+  lastImpactCount: number;
+  slideTicks: number;
+  peakSlip: number;
+  recovering: boolean;
+  lockedTurn: number;
+  clearTicks: number;
+  rewardCount: number;
+  lastRewardStep: number;
+  quality: number;
+  boostTicks: number;
+  extraSpeed: number;
+  noticeTicks: number;
+}
+/** CornerExitState (resource, sim) */
+export const CornerExitState = typeToken<CornerExitStateViews, CornerExitStateValue>('CornerExitState', 'resource', { sig: 'initialized:bool:1,raceEpoch:u32:1,mapEpoch:u32:1,lastStep:u32:1,completedStep:u32:1,lastImpactCount:u32:1,slideTicks:u32:1,peakSlip:f32:1,recovering:bool:1,lockedTurn:f32:1,clearTicks:u32:1,rewardCount:u32:1,lastRewardStep:u32:1,quality:f32:1,boostTicks:u32:1,extraSpeed:f32:1,noticeTicks:u32:1', read: (v: CornerExitStateViews, i: number, o: Record<string, unknown>) => { o.initialized = v.initialized[i] !== 0; o.raceEpoch = v.raceEpoch[i]; o.mapEpoch = v.mapEpoch[i]; o.lastStep = v.lastStep[i]; o.completedStep = v.completedStep[i]; o.lastImpactCount = v.lastImpactCount[i]; o.slideTicks = v.slideTicks[i]; o.peakSlip = v.peakSlip[i]; o.recovering = v.recovering[i] !== 0; o.lockedTurn = v.lockedTurn[i]; o.clearTicks = v.clearTicks[i]; o.rewardCount = v.rewardCount[i]; o.lastRewardStep = v.lastRewardStep[i]; o.quality = v.quality[i]; o.boostTicks = v.boostTicks[i]; o.extraSpeed = v.extraSpeed[i]; o.noticeTicks = v.noticeTicks[i]; return o; } });
 
 export interface CornerSlideStateViews {
   initialized: Uint8Array;

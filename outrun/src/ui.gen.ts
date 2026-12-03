@@ -108,6 +108,7 @@ declare module '@gameengine/ui' {
      * Events: `music-down`, `music-up`, `sfx-down`, `sfx-up`, `mute`, `reduced-motion`, `resume`
      * Code areas: none
      * Refs: `music-down`, `music-up`, `sfx-down`, `sfx-up`, `mute`, `reduced-motion`, `resume`
+     * Samples (`view render doc:driving-pause --sample …`): `reducedMotion`
      */
     'driving-pause': {
       props: { musicLabel: string | { loc: string } | LocText; sfxLabel: string | { loc: string } | LocText; muteLabel: string | { loc: string } | LocText; motionLabel: string | { loc: string } | LocText };
