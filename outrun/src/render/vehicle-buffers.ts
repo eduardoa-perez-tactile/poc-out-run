@@ -1,7 +1,7 @@
 import type { MeshArrays } from '@gameengine/runtime';
 import {applySpeedProjection,type SpeedFeedbackVisual} from './speed-feedback-math.ts';
 import { FERRARI1 } from '../content/vehicles/ferrari1.manifest.ts';
-import { previewFrame, effectFrame, WHEEL_ANCHORS_PX, VISUAL_POOL_CAPACITY } from '../content/vehicles/vehicle-poses.ts';
+import { previewFrame, effectFrame, WHEEL_ANCHORS_PX, SMOKE_FOOT_PX, VISUAL_POOL_CAPACITY } from '../content/vehicles/vehicle-poses.ts';
 import {BUMP_FEEDBACK_SECONDS} from './car-feedback-math.ts';
 // Original body/two-wheel slots remain fixed. Small flat-color clusters share
 // this material/mesh, with unused geometry overwritten to degenerates each frame.
@@ -91,6 +91,10 @@ export function buildVehicleBuffers(pose:number,sample:number,effect:number,scal
   const sharedEffectId=placeholder?null:effectFrame(effect,sample);
   // Source crash/reaction/arrival frames own their silhouettes completely.
   const liveFeedback=!placeholder&&pose<18?feedback:undefined;
+  const lean=liveFeedback?Math.max(-.04,Math.min(.04,liveFeedback.lean)):0;
+  const c=Math.cos(lean),s=Math.sin(lean);
+  const lift=liveFeedback?Math.max(-1.5,Math.min(3.5,liveFeedback.lift))*unit:0;
+  const kick=liveFeedback?Math.max(-6,Math.min(6,liveFeedback.kick))*unit:0;
   for(let slot=0;slot<VISUAL_POOL_CAPACITY;slot++) {
     const age=liveFeedback?(slot===1?liveFeedback.leftAge:liveFeedback.rightAge):0;
     const type=liveFeedback?(slot===1?liveFeedback.leftType:liveFeedback.rightType):0;
@@ -102,13 +106,22 @@ export function buildVehicleBuffers(pose:number,sample:number,effect:number,scal
     const [w,h]=frame.sourceSizePx;const [ax,ay]=frame.groundAnchorPx;
     const puffAge=puff?Math.max(0,Math.min(1,age)):0;
     const size=puff?(.35+puffAge*1.6)*(1-puffAge):1;
-    const spriteUnit=unit*size;
-    const anchorX=slot===0?0:(WHEEL_ANCHORS_PX[slot-1]![0]+(puff?(slot===1?-1:1)*puffAge*.75:0))*unit;
-    // Keep the entire puff lifetime rooted at the lower tyre contact baseline.
-    // The catalog compensates source bottom padding; growth adds no lift.
+    const spriteUnit=unit*size,smoke=puff&&type===1;
+    const anchorX=slot===0?0:(WHEEL_ANCHORS_PX[slot-1]![0]+(puff&&!smoke?(slot===1?-1:1)*puffAge*.75:0))*unit;
+    // Dust/snow keep their existing canvas attachment. Source smoke instead
+    // pins its visible alpha foot, cancelling padding and growth around that foot.
     const anchorY=-.9-(slot===0?0:WHEEL_ANCHORS_PX[slot-1]![1]*unit);
-    const left=anchorX-ax*spriteUnit,right=left+w*spriteUnit;
-    const top=anchorY+ay*spriteUnit,bottom=top-h*spriteUnit;
+    let left=anchorX-ax*spriteUnit,top=anchorY+ay*spriteUnit;
+    if(smoke){
+      const foot=SMOKE_FOOT_PX[effectId!-1]!;
+      // Flat body tyre edge is source y43 relative to ground anchor y44.
+      // Follow drawn wheel lateral motion/compression, never lift smoke off road.
+      const wheelX=WHEEL_ANCHORS_PX[slot-1]![0]*unit,groundY=-.9+unit;
+      const contactX=wheelX*c-unit*s+kick;
+      const contactY=Math.min(groundY,-.9+wheelX*s+unit*c+lift);
+      left=contactX-foot[0]*spriteUnit;top=contactY+foot[1]*spriteUnit;
+    }
+    const right=left+w*spriteUnit,bottom=top-h*spriteUnit;
     const z=slot===0?.15:.14+slot*.001,p=slot*12;
     // Camera-facing XY source canvases retain their original aspect, including
     // baked underbody shadows. No ground-plane rotation is applied to wheel art.
@@ -117,12 +130,9 @@ export function buildVehicleBuffers(pose:number,sample:number,effect:number,scal
     positions[p+6]=right;positions[p+7]=top;positions[p+8]=z;
     positions[p+9]=left;positions[p+10]=top;positions[p+11]=z;
     if(slot===0&&liveFeedback){
-      const lean=Math.max(-.04,Math.min(.04,liveFeedback.lean));
-      const c=Math.cos(lean),s=Math.sin(lean);
-      const lift=Math.max(-1.5,Math.min(3.5,liveFeedback.lift))*unit;
-      const kick=Math.max(-6,Math.min(6,liveFeedback.kick))*unit;
       // Rotate the complete source canvas rigidly about the rear-axle anchor.
-      // Wheel puffs remain on the road and do not inherit body roll or lift.
+      // Smoke attachment follows wheel lateral motion and downward compression;
+      // its upright plume never inherits the chassis rotation or upward lift.
       for(let n=0;n<4;n++){
         const at=p+n*3,x=positions[at]!,y=positions[at+1]!+.9;
         positions[at]=x*c-y*s+kick;positions[at+1]=-.9+x*s+y*c+lift;
