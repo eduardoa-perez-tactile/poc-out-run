@@ -50,6 +50,8 @@
     "audio/race/sfx/menu-move",
     "audio/race/sfx/menu-error",
     "audio/race/sfx/hall-of-fame",
-    "audio/race/sfx/countdown"
+    "audio/race/sfx/countdown",
+    "audio/race/sfx/speed-wind",
+    "audio/race/sfx/speed-road"
   ]
 }

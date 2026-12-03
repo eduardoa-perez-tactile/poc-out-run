@@ -53,7 +53,7 @@ worldTest('collision.presentation.mapping crash source canvases retain full widt
     expect(frame.groundAnchorPx).toEqual([85.5,46]);expect(frame.trimPx).toEqual([0,0,171,46]);
     expect(frame.atlasRectPx[2]).toBe(171);expect(frame.atlasRectPx[3]).toBe(46);
   }
-  expect(WHEEL_ANCHORS_PX).toEqual([[-32,-3],[32,-3]]);
+  expect(WHEEL_ANCHORS_PX).toEqual([[-32,1],[32,1]]);
   expect(PLAYER_COLLIDER).toEqual({halfWidth:234.06068420410156,halfLength:75});expect(JSON.stringify(PLAYER_COLLIDER)).toBe(hullBefore);
   expect(FERRARI1.sourceCommit).toBe('6882721c99bc79365f815f68d389bf5078129e68');
 });

@@ -5,6 +5,8 @@ import {RouteDriver,RouteTrafficCoordinates,TerrainDriver,TrafficPool,CrashDrive
   RouteLiveSlot,RouteLiveVisual,VehiclePreview,RaceState,RaceMode} from '../schema.gen.ts';
 import {originalRouteSources} from '../content/route-boot.ts';
 import type {SourceBiomeId} from '../content/biome.ts';
+import {applySpeedProjection} from './speed-feedback-math.ts';
+import {getSpeedFeedback} from './speed-feedback.ts';
 import {SceneSpriteClock} from './scene-sprite-clock.ts';
 import {buildSourceRoad,sourceProjectionStats} from './source-projection.ts';
 import {buildTrafficComposite} from './traffic-buffers.ts';
@@ -31,6 +33,7 @@ const privateGroups=Object.freeze([SHARED,...Array.from({length:16},(_,index)=>g
 const remove=(slot:number)=>{const name=names[slot]!;if(meshes.info(name)!==null)meshes.destroy(name);};
 const clear=()=>{for(let slot=0;slot<names.length;slot++)remove(slot);};
 function upload(slot:number,arrays:MeshArrays){
+  if(slot!==4)applySpeedProjection(arrays,getSpeedFeedback().zoom);
   const name=names[slot]!;if(meshes.info(name)===null)meshes.create(name,arrays);else meshes.update(name,arrays);
   const bytes=arrays.positions.byteLength+(arrays.normals?.byteLength??0)+(arrays.tangents?.byteLength??0)+
     (arrays.uvs?.byteLength??0)+(arrays.uvs1?.byteLength??0)+(arrays.colors?.byteLength??0)+(arrays.indices?.byteLength??0);
