@@ -3,10 +3,11 @@ import {applySpeedProjection,type SpeedFeedbackVisual} from './speed-feedback-ma
 import { FERRARI1 } from '../content/vehicles/ferrari1.manifest.ts';
 import { previewFrame, effectFrame, WHEEL_ANCHORS_PX, SMOKE_FOOT_PX, VISUAL_POOL_CAPACITY } from '../content/vehicles/vehicle-poses.ts';
 import {BUMP_FEEDBACK_SECONDS} from './car-feedback-math.ts';
+import {emitOnCarSignals,ON_CAR_SIGNAL_QUADS,type OnCarSignalVisual} from './on-car-signal-geometry.ts';
 // Original body/two-wheel slots remain fixed. Small flat-color clusters share
 // this material/mesh, with unused geometry overwritten to degenerates each frame.
 export const VEHICLE_IMPACT_QUADS=12,VEHICLE_WARNING_QUADS=8,VEHICLE_SPEED_QUADS=16;
-export const VEHICLE_QUAD_CAPACITY=VISUAL_POOL_CAPACITY+VEHICLE_IMPACT_QUADS+VEHICLE_WARNING_QUADS+VEHICLE_SPEED_QUADS;
+export const VEHICLE_QUAD_CAPACITY=VISUAL_POOL_CAPACITY+VEHICLE_IMPACT_QUADS+VEHICLE_WARNING_QUADS+ON_CAR_SIGNAL_QUADS+VEHICLE_SPEED_QUADS;
 const positions=new Float32Array(VEHICLE_QUAD_CAPACITY*12);
 const normals=new Float32Array(VEHICLE_QUAD_CAPACITY*12);
 const tangents=new Float32Array(VEHICLE_QUAD_CAPACITY*16);
@@ -14,7 +15,7 @@ const uvs=new Float32Array(VEHICLE_QUAD_CAPACITY*8);
 const colors=new Uint8Array(VEHICLE_QUAD_CAPACITY*16);
 const indices=new Uint16Array(VEHICLE_QUAD_CAPACITY*6);
 const buffers:MeshArrays={positions,normals,tangents,uvs,colors,indices};
-export const vehicleBufferStats={visible:0,impact:0,warning:0,vertices:VEHICLE_QUAD_CAPACITY*4,indices:VEHICLE_QUAD_CAPACITY*6};
+export const vehicleBufferStats={visible:0,impact:0,warning:0,signals:0,vertices:VEHICLE_QUAD_CAPACITY*4,indices:VEHICLE_QUAD_CAPACITY*6};
 /** Small rigid-body motion, and two short-lived puffs using the original wheel art.
  * Distances are source pixels; wheel ages are normalized lifetimes, not render time. */
 export interface VehicleFeedbackTransform {
@@ -80,9 +81,9 @@ function warningCorners(warning:Readonly<VehicleWarningRectangle>):void {
   stroke(l,b,l+arm,b+thick);stroke(l,b,l+thick,b+arm);
   stroke(r-arm,b,r,b+thick);stroke(r-thick,b,r,b+arm);
 }
-export function buildVehicleBuffers(pose:number,sample:number,effect:number,scale:number,placeholder=false,wheelEffects?:readonly [number,number],hidden=false,feedback?:Readonly<VehicleFeedbackTransform>,warning?:Readonly<VehicleWarningRectangle>,speed?:Readonly<SpeedFeedbackVisual>):MeshArrays {
+export function buildVehicleBuffers(pose:number,sample:number,effect:number,scale:number,placeholder=false,wheelEffects?:readonly [number,number],hidden=false,feedback?:Readonly<VehicleFeedbackTransform>,warning?:Readonly<VehicleWarningRectangle>,speed?:Readonly<SpeedFeedbackVisual>,signals?:Readonly<OnCarSignalVisual>):MeshArrays {
   positions.fill(0);normals.fill(0);tangents.fill(0);uvs.fill(0);indices.fill(0);colors.fill(255);
-  vehicleBufferStats.visible=vehicleBufferStats.impact=vehicleBufferStats.warning=0;
+  vehicleBufferStats.visible=vehicleBufferStats.impact=vehicleBufferStats.warning=vehicleBufferStats.signals=0;
   // Keep the fixed pool and its asset pin alive. Alpha0 is the opaque loading
   // placeholder's control channel, so hiding uses degenerate geometry instead.
   if(hidden)return buffers;
@@ -150,6 +151,19 @@ export function buildVehicleBuffers(pose:number,sample:number,effect:number,scal
     if(placeholder){for(let n=0;n<4;n++){const at=(vertex+n)*4;colors[at]=180;colors[at+1]=8;colors[at+2]=12;colors[at+3]=0;}}
     vehicleBufferStats.visible++;
   }
+  if(signals&&!placeholder&&pose>=0&&pose<18){
+    let slot=VISUAL_POOL_CAPACITY+VEHICLE_IMPACT_QUADS+VEHICLE_WARNING_QUADS;
+    emitOnCarSignals(body.sourceFrame,signals,(left,top,right,bottom,z,rgb)=>{
+      const p=slot*12;
+      flatQuad(slot++,(left-body.groundAnchorPx[0])*unit,-.9+(body.groundAnchorPx[1]-bottom)*unit,
+        (right-body.groundAnchorPx[0])*unit,-.9+(body.groundAnchorPx[1]-top)*unit,z,rgb);
+      for(let n=0;n<4;n++){
+        const at=p+n*3,x=positions[at]!,y=positions[at+1]!+.9;
+        positions[at]=x*c-y*s+kick;positions[at+1]=-.9+x*s+y*c+lift;
+      }
+      vehicleBufferStats.signals++;
+    });
+  }
   if(liveFeedback)impactClusters(liveFeedback,unit);
   if(warning&&!placeholder&&pose<18)warningCorners(warning);
   if(speed?.enabled){
@@ -163,7 +177,7 @@ export function buildVehicleBuffers(pose:number,sample:number,effect:number,scal
  * They share the existing solid-colour channel and never cross road/traffic. */
 function speedStreaks(speed:Readonly<SpeedFeedbackVisual>):void {
   if(speed.streaks<.04)return;
-  let slot=VISUAL_POOL_CAPACITY+VEHICLE_IMPACT_QUADS+VEHICLE_WARNING_QUADS;
+  let slot=VISUAL_POOL_CAPACITY+VEHICLE_IMPACT_QUADS+VEHICLE_WARNING_QUADS+ON_CAR_SIGNAL_QUADS;
   const px=2/720;
   for(let side=-1;side<=1;side+=2)for(let i=0;i<8;i++){
     const phase=(speed.clock+i*.137)%1;

@@ -11,7 +11,7 @@ worldTest('corner.entry hud shows actual direction severity advice and yields to
   expect(right.cornerEntryLabel).toBe('MEDIUM RIGHT · LIFT');expect(right.cornerEntryRight).toBe(true);
   const model=(feedback?:Parameters<typeof raceHudModel>[3],choice?:Parameters<typeof raceHudModel>[7])=>
     raceHudModel(race,driver,0,feedback,undefined,undefined,undefined,choice,undefined,entry);
-  expect(model().showCornerEntry).toBe(true);
+  expect(model().showCornerEntry).toBe(false);
   const checkpoint={routeTree:'textures/hud/route-1',checkpointLap:'',showCheckpoint:true,timeReward:true,checkpointBonus:'+60 SEC',showCheckpointBonus:true,displayTime:undefined};
   expect(model(checkpoint).showCornerEntry).toBe(false);
   const choice={initialized:true,visible:true,locked:false,raceEpoch:2,routeEpoch:3,mapEpoch:1,mapId:1,leftMapId:2,rightMapId:3,selectedSide:0};

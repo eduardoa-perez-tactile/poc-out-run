@@ -10,7 +10,7 @@ import {RaceAudioController,type RaceAudioBackend,type RaceAudioSample} from '..
 import {RACE_SOUNDS} from '../../src/content/audio-catalog.ts';
 import {createEmptyTrafficPool} from '../../src/sim/traffic-math.ts';
 
-worldTest('rival.encounter.presentation marker follows only its live opponent and stays above the unchanged source bounds',({world})=>{
+worldTest('on.car.world rival marker follows only its live opponent and stays above the unchanged source bounds',({world})=>{
   const rival={...world.resource(RivalEncounter),initialized:true,phase:1,raceEpoch:2,routeEpoch:3,slot:0,poolEpoch:4,generation:5};
   const pool={...createEmptyTrafficPool(),initialized:true,epoch:4,population:9};
   pool.generation[0]=5;pool.active[0]=1;pool.parked[0]=0;
@@ -25,15 +25,15 @@ worldTest('rival.encounter.presentation marker follows only its live opponent an
   marker.reset();expect(appendRivalMarker(marker,{...p,top:p.bottom},94,44)).toBe(0);
   marker.reset();const tiny={left:-.001,right:.001,bottom:-.402,top:-.4,height:.002,depth:.03};
   expect(appendRivalMarker(marker,tiny,94,44)).toBe(2);
-  expect(marker.positions[6]!-marker.positions[9]!).toBeCloseTo(.036,6);
+  expect(marker.positions[3]!-marker.positions[9]!).toBeCloseTo(.036,6);
   expect(marker.positions[7]!-marker.positions[1]!).toBeCloseTo(.024,6);
   expect(marker.positions[1]!-tiny.top>.0059).toBe(true);
   // The inset stays visible even when source-space pixels become subpixel.
-  expect(marker.positions[6]!-marker.positions[18]!).toBeCloseTo(.003,6);
+  expect(marker.positions[3]!-marker.positions[15]!).toBeCloseTo(.003,6);
 
-  // Exactly one two-quad marker is reserved beyond the prior full scene bounds.
-  expect(TRAFFIC_COMPOSITE_CAPACITY).toBe(256+32+64+2);expect(TRAFFIC_COMPOSITE_BYTES).toBe(354*252);
-  expect(ENVIRONMENT_CAPACITY).toBe(1000+32+64+2);expect(ENVIRONMENT_BYTES).toBe(1098*252);
+  // Two marker quads and the bounded original roadside sign family are reserved.
+  expect(TRAFFIC_COMPOSITE_CAPACITY).toBe(256+32+64+2+654);expect(TRAFFIC_COMPOSITE_BYTES).toBe(1008*252);
+  expect(ENVIRONMENT_CAPACITY).toBe(1000+32+64+2+654);expect(ENVIRONMENT_BYTES).toBe(1752*252);
 });
 
 worldTest('rival.encounter.presentation original HUD explains the target and outcome without covering higher-priority race cues',({world})=>{
@@ -48,7 +48,7 @@ worldTest('rival.encounter.presentation original HUD explains the target and out
   for(const change of [{raceEpoch:3},{routeEpoch:4},{phase:0},{phase:2,noticeTicks:0}])expect(rivalHudModel(race,{...rival,...change}).showRival).toBe(false);
   for(const phase of [0,2,7,8,9])expect(rivalHudModel({...race,phase},rival).showRival).toBe(false);
   const model=(r=race,checkpoint?:Parameters<typeof raceHudModel>[3])=>raceHudModel(r,driver,0,checkpoint,undefined,undefined,undefined,undefined,rival);
-  expect(model().showRival).toBe(true);expect(model({...race,phaseTicks:0}).showRival).toBe(false);
+  expect(model().showRival).toBe(false);expect(model({...race,phaseTicks:0}).showRival).toBe(false);
   const checkpoint={routeTree:'textures/hud/route-1',checkpointLap:'',showCheckpoint:true,checkpointBonus:'+60 SEC',showCheckpointBonus:true,timeReward:true,displayTime:undefined};
   expect(model(race,checkpoint).showRival).toBe(false);
 });

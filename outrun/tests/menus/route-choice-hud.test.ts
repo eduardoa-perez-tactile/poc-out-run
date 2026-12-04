@@ -23,8 +23,8 @@ worldTest('route.choice.hud shows original destination art and static selection 
   expect(model({...race,phaseTicks:0}).showRouteChoice).toBe(false);
   const checkpoint={routeTree:'textures/hud/route-1',checkpointLap:'',showCheckpoint:true,checkpointBonus:'+60 SEC',showCheckpointBonus:true,timeReward:true,displayTime:undefined};
   expect(model(race,checkpoint).showRouteChoice).toBe(false);
-  // The compact exit bonus occupies another vertical band and need not hide a fork.
+  // Exit boost is on the car, so it leaves the fork cue unobstructed.
   const exit={initialized:true,raceEpoch:2,quality:1,boostTicks:45,extraSpeed:12,noticeTicks:60};
   const simultaneous=raceHudModel(race,driver,0,undefined,undefined,undefined,exit,choice);
-  expect(simultaneous.showBonus).toBe(true);expect(simultaneous.showRouteChoice).toBe(true);
+  expect(simultaneous.showBonus).toBe(false);expect(simultaneous.showRouteChoice).toBe(true);
 });

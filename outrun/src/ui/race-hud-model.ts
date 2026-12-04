@@ -165,15 +165,18 @@ export function raceHudModel(race:Readonly<RaceStateValue>,driving:Readonly<Driv
   const routeChoice=routeChoiceHudModel(race,mode,choice);
   const opponent=rivalHudModel(race,rival);
   const approach=cornerEntryHudModel(race,entry);
-  opponent.showRival=opponent.showRival&&notice.length===0&&!feedback?.showCheckpoint&&!feedback?.timeReward;
+  // Driving status now lives on the actual cars. Only a short rival outcome
+  // remains in the HUD; direction/brake guidance and boost use car signals.
+  draft.showDraft=false;draft.showBoost=false;
+  opponent.showRival=opponent.showRival&&rival?.phase!==1&&notice.length===0&&!feedback?.showCheckpoint&&!feedback?.timeReward;
   routeChoice.showRouteChoice=routeChoice.showRouteChoice&&notice.length===0&&!feedback?.showCheckpoint&&!feedback?.timeReward;
-  approach.showCornerEntry=approach.showCornerEntry&&notice.length===0&&!feedback?.showCheckpoint&&!feedback?.timeReward&&!routeChoice.showRouteChoice;
+  approach.showCornerEntry=false;
   return {...nearMissHudModel(race,combo),...draft,...routeChoice,...opponent,...approach,...(feedback??{routeTree:routeTreeArt(1),checkpointLap:'',showCheckpoint:false}),time:feedback?.displayTime??String(Math.ceil(race.remainingTicks/60)),score:formatRaceScore(race.score),lap:formatRaceTime(race.stageTicks),
     speed:String(Math.trunc(Math.fround(Math.fround(driving.legacySpeed+extraSpeed)*Math.fround(1.65)))),
     gear:`${driving.manual?'MANUAL':'AUTO'} · ${driving.gear===0?'LOW':'HIGH'}`,
     stage:race.mapId===16?'GOAL':`STAGE ${Math.min(mode!==0?15:5,race.stage+1)}/${mode!==0?15:5}`,notice,
     bonus:showExit?corner.exitLabel:`TIME BONUS ${Math.floor(race.bonusDeciseconds/10)}.${race.bonusDeciseconds%10} S`,
-    showNotice:notice.length>0,showBonus:finishing||showExit,urgent:race.remainingTicks<=10*60&&race.phase===1};
+    showNotice:notice.length>0,showBonus:finishing,urgent:race.remainingTicks<=10*60&&race.phase===1};
 }
 export function raceResultsModel(race:Readonly<RaceStateValue>,mode=0):RaceResultsModel{
   return {title:race.outcome===1?'FINISH!':race.outcome===3?'GAME OVER':'TIME UP',score:formatRaceScore(race.score),
