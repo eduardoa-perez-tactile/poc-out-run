@@ -19,7 +19,7 @@ export interface RaceAudioSample {
   rivalWins?:number;rivalPhase?:number;rivalNoticeTicks?:number;
   forkMapEpoch?:number;forkAvailable?:boolean;forkLocked?:boolean;forkSide?:number;
   heavyImpact?:boolean;
-  warningLevel?:number;
+  warningLevel?:number;cornerAdvice?:number;cornerAdviceMap?:number;cornerAdviceDirection?:number;
   roadSurface?:RoadSurfaceSample;surfaceStep?:number;
 }
 export interface RaceAudioBackend {
@@ -75,6 +75,7 @@ export class RaceAudioController {
   private foreground=true;
   private now=0;
   private lastWarningAt=-Infinity;
+  private lastCornerWarningAt=-Infinity;
   private speedAudioAt:number|null=null;
   private windGain=0;
   private roadGain=0;
@@ -146,7 +147,7 @@ export class RaceAudioController {
   }
   deactivate():void {
     this.stopSounds();if(this.musicKey&&musicOwners.get(this.backend)===this){this.backend.stopMusic({fade:0.1});musicOwners.delete(this.backend);}
-    this.musicKey='';this.musicVolume=-1;this.last=null;this.lastWarningAt=-Infinity;
+    this.musicKey='';this.musicVolume=-1;this.last=null;this.lastWarningAt=-Infinity;this.lastCornerWarningAt=-Infinity;
   }
   dispose():void {this.deactivate();}
   sample(sample:RaceAudioSample,nowSeconds:number):void {
@@ -162,6 +163,15 @@ export class RaceAudioController {
     // threat never loops, and pause/mute observations consume the transition.
     if(phase===1&&sample.crashPhase===0&&(sample.warningLevel??0)===2&&(previous?.warningLevel??0)<2&&this.now-this.lastWarningAt>=.65){
       this.cue('semaphorePrepare',32,.24,0,.12);this.lastWarningAt=this.now;
+    }
+    // One quiet original cue accompanies a NEW urgent on-car advisory. Actual
+    // collision danger wins; paused/background/historical states never replay it.
+    if(previous&&sample.phase===1&&previous.phase===1&&sample.crashPhase===0&&!sample.offRoad&&
+      (sample.warningLevel??0)<2&&sample.cornerAdvice===2&&(previous.cornerAdvice??0)<2&&
+      (sample.cornerAdviceMap??0)>0&&sample.cornerAdviceMap===previous.cornerAdviceMap&&
+      sample.impacts===previous.impacts&&this.now-this.lastCornerWarningAt>=1.2){
+      this.cue('semaphorePrepare',28,.14,clamp(sample.cornerAdviceDirection??0,-1,1)*.15,.12);
+      this.lastCornerWarningAt=this.now;
     }
     if(!previous&&phase===0)this.cue('showmanStart',70,0.9);
     if(phase===0){
@@ -353,6 +363,8 @@ export const RaceAudioPresentation=defineSystem({
       for(let slot=0;slot<pool.population;slot++)if(pool.active[slot]&&pool.moving[slot]){
         const distance=Math.abs(coordinates.rawZ[slot]!-playerZ);if(distance<gap){gap=distance;nearest=slot;}
       }
+      const entryOwned=cornerEntry.initialized&&cornerEntry.visible&&cornerEntry.raceEpoch===race.raceEpoch&&
+        cornerEntry.routeEpoch===route.routeEpoch&&cornerEntry.mapEpoch===route.mapEpoch&&cornerEntry.mapId===route.mapId;
       activeController.sample({active:route.initialized,mode:ctx.get(RaceMode).value,raceEpoch:race.raceEpoch,phase:race.phase,resumePhase:race.resumePhase,
         countdownTicks:race.countdownTicks,remainingTicks:race.remainingTicks,checkpoints:race.consumedCheckpoints,passes:route.passAwardCount,
         speed:driving.legacySpeed,gear:driving.gear,held:held.keyboard|held.ui,crashPhase:crash.phase,impacts:crash.consumedAcceptedCount,
@@ -364,6 +376,7 @@ export const RaceAudioPresentation=defineSystem({
         roadSurface,surfaceStep:ctx.step,skidding:terrain.skidding,offRoad:terrain.leftOutside||terrain.rightOutside,nearMisses:combo.raceEpoch===race.raceEpoch?combo.totalEvents:0,nearSide:combo.lastSide,
         sliding:(race.phase===1||((race.phase===8||race.phase===9)&&race.resumePhase===1))&&slide.initialized&&slide.raceEpoch===race.raceEpoch&&slide.active,
         slideGrip:slide.grip,
+        cornerAdvice:entryOwned?cornerEntry.advice:0,cornerAdviceMap:route.mapEpoch,cornerAdviceDirection:entryOwned?cornerEntry.direction:0,
         brakePressure:trail.initialized&&trail.raceEpoch===race.raceEpoch&&trail.mapEpoch===route.mapEpoch&&
           trail.lastStep===ctx.step&&trail.lastImpactCount===crash.consumedAcceptedCount?trail.pressure:undefined,
         trailTurnIn:trail.initialized&&trail.raceEpoch===race.raceEpoch&&trail.mapEpoch===route.mapEpoch&&

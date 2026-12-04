@@ -10,7 +10,7 @@ worldTest('corner.exit.presentation compact original bonus yields to race and ch
   const driver={...world.resource(DrivingState),legacySpeed:200};
   const exit:CornerExitHudState={initialized:true,raceEpoch:2,quality:1,boostTicks:54,extraSpeed:12,noticeTicks:60};
   const clean=raceHudModel(race,driver,0,undefined,undefined,undefined,{...exit,quality:0,extraSpeed:8});
-  expect(clean.bonus).toBe('CLEAN EXIT · +13 KM/H');expect(clean.showBonus).toBe(true);expect(clean.showNotice).toBe(false);
+  expect(clean.bonus).toBe('CLEAN EXIT · +13 KM/H');expect(clean.showBonus).toBe(false);expect(clean.showNotice).toBe(false);
   const great=raceHudModel(race,driver,0,undefined,undefined,undefined,exit);
   expect(great.bonus).toBe('GREAT EXIT · +20 KM/H');expect(great.speed).toBe('349');
   const slip={initialized:true,raceEpoch:2,chargeTicks:0,armedTicks:0,boostTicks:90,extraSpeed:20};

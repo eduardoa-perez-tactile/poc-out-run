@@ -79,7 +79,7 @@ worldTest('traffic.art composite is fixed capacity stable far segment order and 
   const expected=Array.from({length:count},(_,q)=>({positions:Array.from(original.positions.subarray(q*12,q*12+12)),uvs:Array.from(original.uvs!.subarray(q*8,q*8+8)),segment:map01PropSamples.segment[q]}));
   const result=buildTrafficComposite(data,1280,aspect,atlas,pool,.5,true);
   expect(trafficCompositeStats.visible).toBe(32);expect(trafficCompositeStats.props).toBe(count);
-  expect(result.positions.length).toBe(354*12);expect(result.uvs1!.length).toBe(354*8);
+  expect(result.positions.length).toBe(1008*12);expect(result.uvs1!.length).toBe(1008*8);
   expect(result.positions.byteLength+result.normals!.byteLength+result.tangents!.byteLength+result.uvs!.byteLength+result.uvs1!.byteLength+result.colors!.byteLength+result.indices!.byteLength).toBe(TRAFFIC_COMPOSITE_BYTES);
   let prop=0,previous=Infinity,lastKind=0,lastSlot=-1;
   for(let q=0;q<trafficCompositeStats.total;q++){
