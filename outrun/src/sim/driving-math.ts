@@ -1,5 +1,7 @@
 import { math } from '@gameengine/runtime';
 
+import {BALANCED_HANDLING,type VehicleHandlingProfile} from './vehicle-handling.ts';
+
 const f = math.fround;
 export const DRIVING_ACCELERATION = f(100 / 6.5);
 export const DRIVING_BRAKING = 50;
@@ -9,9 +11,9 @@ export interface DrivingSample { legacySpeed: number; gear: number; steering: nu
 export interface DrivingControls { throttle: boolean; brake: boolean; left: boolean; right: boolean; up: boolean; down: boolean }
 
 /** Nominal 60 Hz calibration; inputs and all authoritative outputs are recorded/f32. */
-export function advanceDriving(sample: DrivingSample, input: DrivingControls, manual: boolean, dt: number, clampLateral = true): DrivingSample {
+export function advanceDriving(sample: DrivingSample, input: DrivingControls, manual: boolean, dt: number, clampLateral = true, profile:Readonly<VehicleHandlingProfile> = BALANCED_HANDLING): DrivingSample {
   let { legacySpeed: speed, gear, steering, lateral } = sample;
-  const delta = f(DRIVING_ACCELERATION * dt);
+  const delta = f(profile.acceleration * dt);
   const cap = gear === 0 ? 100 : 200;
   if (input.brake) {
     speed = f(Math.max(0, f(speed - f(DRIVING_BRAKING * dt))));
@@ -32,9 +34,9 @@ export function advanceDriving(sample: DrivingSample, input: DrivingControls, ma
   }
   if (input.left || input.right) {
     const target = f(f(speed * dt) * (input.left ? -1 : 1));
-    steering = f(steering + Math.max(-0.3, Math.min(0.3, target - steering)));
+    steering = f(steering + Math.max(-profile.steeringStep, Math.min(profile.steeringStep, target - steering)));
   } else {
-    steering = f(steering - f(steering * 0.1));
+    steering = f(steering - f(steering * profile.steeringReturn));
     if (steering > -0.1 && steering < 0.1) steering = 0;
   }
   // The default branch preserves the legacy proof's exact arithmetic. Source

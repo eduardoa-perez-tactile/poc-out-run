@@ -7,11 +7,13 @@ worldTest('camera.feedback corners slides directed impacts freeze expire and res
   const hash=world.hash();
   let state=emptyCameraFeedback();
   for(let n=0;n<120;n++)state=advanceCameraFeedback(state,input,1/60,200,true,false,false,16/9);
-  expect(state.x<0).toBe(true);expect(Math.abs(state.x)<.017*16/9).toBe(true);
+  expect(state.x<0).toBe(true);expect(Math.abs(state.x)<=.005*16/9).toBe(true);
   const opposite=advanceCameraFeedback(emptyCameraFeedback(),{...input,curve:-3},.2,200,true,false,false,16/9);
   expect(opposite.x>0).toBe(true);
   const slide=advanceCameraFeedback(state,{...input,slip:1},.2,200,true,false,false,16/9);
-  expect(slide.x<state.x).toBe(true);
+  expect(slide.x<state.x).toBe(true);expect(Math.abs(slide.x)<=.007*16/9).toBe(true);
+  const reversed=advanceCameraFeedback(state,{...input,curve:-3},1/60,200,true,false,false,16/9);
+  expect(Math.abs(reversed.x-state.x)<.0005*16/9).toBe(true);
   const hit=advanceCameraFeedback(state,{...input,impactCount:1},1/60,200,true,false,false,16/9);
   const light=advanceCameraFeedback(state,{...input,impactCount:1,impactStrength:.3},1/60,200,true,false,false,16/9);
   expect(hit.x>light.x).toBe(true);expect(hit.y<0).toBe(true);

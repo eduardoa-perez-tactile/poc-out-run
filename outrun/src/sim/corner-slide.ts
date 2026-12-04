@@ -1,8 +1,9 @@
 import {defineSystem,query,read,write} from '@gameengine/runtime';
 import {CornerSlideState,RaceState,RaceMode,RaceOwner,RouteDriver,TerrainDriver,CrashDriver,
-  DrivingState,DrivingInput} from '../schema.gen.ts';
+  DrivingState,DrivingInput,PreRaceSelection} from '../schema.gen.ts';
 import {originalRouteSources} from '../content/route-boot.ts';
 import {advanceCornerSlide,cancelCornerSlide} from './corner-slide-math.ts';
+import {selectedVehicleHandling} from './vehicle-handling.ts';
 import {raceTimeFrozen} from './race-flow-math.ts';
 
 // Choose the lateral impulse before either route preparation reads it. Both
@@ -11,7 +12,7 @@ export const BeginCornerSlide=defineSystem({
   name:'BeginCornerSlide',after:['AdmitRace'],before:['AdvanceDriving','AdvanceRoute'],
   runIf:{query:query(read(RaceOwner),read(RouteDriver))},
   query:query(read(RaceOwner),read(RouteDriver),read(TerrainDriver),read(CrashDriver)),
-  resources:[write(CornerSlideState),read(RaceState),read(RaceMode),read(DrivingState),read(DrivingInput)],
+  resources:[write(CornerSlideState),read(RaceState),read(RaceMode),read(DrivingState),read(DrivingInput),read(PreRaceSelection)],
   run(ctx,owners){
     if(owners.count!==1)return;
     const race=ctx.get(RaceState),driving=ctx.get(DrivingState),input=ctx.get(DrivingInput),previous=ctx.get(CornerSlideState);
@@ -31,7 +32,7 @@ export const BeginCornerSlide=defineSystem({
         paused:raceTimeFrozen(race.phase,race.activeTick),
         blocked:crash.phase!==0||terrain.recentering||terrain.leftOutside||terrain.rightOutside,
         speed:driving.legacySpeed,steering:driving.steering,turn,held:(bits&4)!==0?-1:(bits&8)!==0?1:0,
-        throttle:(bits&1)!==0,brake:(bits&2)!==0}));
+        throttle:(bits&1)!==0,brake:(bits&2)!==0},selectedVehicleHandling(ctx.get(PreRaceSelection))));
     }
   },
 });

@@ -1,6 +1,6 @@
 import {defineSystem,query,read,write,math,pcg32} from '@gameengine/runtime';
 import {DrivingState,DrivingInput,RoadProofState,DrivingResetRequested,TrafficPool,TrafficResetRequested,TrafficRebaseRequested,TrafficPassed,CollisionDriver,CrashDriver,ContactAccepted,
-  RouteDriver,RouteTrafficCoordinates,TerrainDriver,RouteResetRequested,RouteTrafficPassed,RouteContactAccepted,RaceOwner,RaceState,RaceMode,NearMissFeed,SlipstreamState,CornerSlideState,CornerExitState,CollisionBumpState,RivalEncounter,type TrafficResetRequestedValue} from '../schema.gen.ts';
+  RouteDriver,RouteTrafficCoordinates,TerrainDriver,RouteResetRequested,RouteTrafficPassed,RouteContactAccepted,RaceOwner,RaceState,RaceMode,NearMissFeed,SlipstreamState,CornerSlideState,CornerExitState,CollisionBumpState,RivalEncounter,PreRaceSelection,type TrafficResetRequestedValue} from '../schema.gen.ts';
 import {loadMap01,sourcePlayerSample} from '../content/biome.ts';
 import {nearestTerrainRoad} from './terrain-math.ts';
 import {resetTrafficPool,rebaseTrafficPool,advanceTrafficPool,finalizeTrafficPool,startTrafficImpact,type TrafficPlayerSample} from './traffic-math.ts';
@@ -11,6 +11,7 @@ import {commitRouteActors} from './route-transaction.ts';
 import {originalRouteSources} from '../content/route-boot.ts';
 import {combinedCornerExitSpeed} from './corner-exit-math.ts';
 import {advanceRival} from './rival-encounter-math.ts';
+import {selectedVehicleHandling} from './vehicle-handling.ts';
 import {sampleRouteZ} from './route-space.ts';
 
 // Stable name owns creation, activation, AI ties and recycling in one native,
@@ -19,7 +20,7 @@ export const AdvanceTraffic=defineSystem({
   name:'AdvanceTraffic',after:['AdvanceDriving'],
   runIf:{query:query(read(TrafficPool))},queries:{owners:query(write(TrafficPool)),collisions:query(write(CollisionDriver)),crashes:query(write(CrashDriver)),
     routes:query(write(RouteDriver),write(TerrainDriver),write(RouteTrafficCoordinates)),raceOwners:query(read(RaceOwner))},
-  resources:[write(DrivingState),read(DrivingInput),write(RoadProofState),read(RaceState),read(RaceMode),write(NearMissFeed),read(SlipstreamState),read(CornerSlideState),read(CornerExitState),write(CollisionBumpState),write(RivalEncounter)],events:[TrafficResetRequested,TrafficRebaseRequested,DrivingResetRequested,RouteResetRequested],
+  resources:[write(DrivingState),read(DrivingInput),write(RoadProofState),read(RaceState),read(RaceMode),write(NearMissFeed),read(SlipstreamState),read(CornerSlideState),read(CornerExitState),write(CollisionBumpState),write(RivalEncounter),read(PreRaceSelection)],events:[TrafficResetRequested,TrafficRebaseRequested,DrivingResetRequested,RouteResetRequested],
   run(ctx,{owners,collisions,crashes,routes,raceOwners}){
     if(owners.count!==1)throw new Error('Source traffic requires exactly one TrafficPool');
     if(collisions.count>1)throw new Error('Source traffic supports one collision owner');
@@ -48,7 +49,7 @@ export const AdvanceTraffic=defineSystem({
       const bump=ctx.get(CollisionBumpState);
       const validBump=raceOwners.count===1&&race.initialized[0]!==0&&bump.raceEpoch===race.raceEpoch[0]&&bump.mapEpoch===route.pendingOldMapEpoch&&bump.lastStep===ctx.step;
       const bumpDelta=validBump?bump.delta:0,graceContact=validBump?bumpGraceContact(bump):undefined;
-      const result=commitRouteActors({route,boostSpeed,slideDelta,bumpDelta,graceContact,coordinates:r.get(RouteTrafficCoordinates,0),pool:t.get(TrafficPool,0),
+      const result=commitRouteActors({route,handling:selectedVehicleHandling(ctx.get(PreRaceSelection)),boostSpeed,slideDelta,bumpDelta,graceContact,coordinates:r.get(RouteTrafficCoordinates,0),pool:t.get(TrafficPool,0),
         terrain:r.get(TerrainDriver,0),collision:c.get(CollisionDriver,0),crash:k.get(CrashDriver,0),
         driving:{active:state.active[0]!==0,playing:state.playing[0]!==0,manual:state.manual[0]!==0,
           distance:state.distance[0]!,previousDistance:state.previousDistance[0]!,lateral:state.lateral[0]!,previousLateral:state.previousLateral[0]!,
