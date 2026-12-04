@@ -8,8 +8,9 @@ Reuse original full wheel-effect canvases, palettes, atlas rectangles and ground
 smoke c1–c4, sand c5–c10, grass c11–c16, snow c17–c22 and mud c23–c28. No new texture,
 recolor, glow, camera shake or sprite rotation. Keep the existing two wheel slots and rear
 wheel anchors (-32,1)/(32,1) source pixels. The lower baseline accounts for transparent
-padding below the visible smoke, keeping its foot at the tire/road contact. Roughness changes cadence and a small body-only
-rumble; the source effects remain attached to their own road contact.
+padding below the visible smoke, keeping its foot at the tire/road contact. Material roughness changes puff cadence. Continuous body rumble requires actual
+off-road depth or road-edge contact; driveable sand/mud roads stay calm after the
+short transition settles. The source effects remain attached to their own road contact.
 
 New convention: short, subtle suspension settle on surface change and asphalt re-entry.
 Body motion stays below a few source pixels and never changes controls, route state or
