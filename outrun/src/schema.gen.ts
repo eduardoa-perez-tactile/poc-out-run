@@ -2235,6 +2235,80 @@ export const schemaIr = {
       "package": "OutRun"
     },
     {
+      "name": "RouteChoiceFeedback",
+      "kind": "resource",
+      "sim": false,
+      "fields": [
+        {
+          "name": "initialized",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
+          "name": "approaching",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
+          "name": "visible",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
+          "name": "locked",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
+          "name": "raceEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "routeEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "mapEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "mapId",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "leftMapId",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "rightMapId",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "selectedSide",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        }
+      ],
+      "package": "OutRun"
+    },
+    {
       "name": "RouteLiveSlot",
       "kind": "component",
       "sim": false,
@@ -5947,6 +6021,35 @@ export interface RoadProofVisualCacheValue {
 }
 /** RoadProofVisualCache (resource, presentation-only) */
 export const RoadProofVisualCache = typeToken<RoadProofVisualCacheViews, RoadProofVisualCacheValue>('RoadProofVisualCache', 'resource', { sig: 'fixtureId:u32:1,distance:f32:1,lateral:f32:1,aspect:f32:1', read: (v: RoadProofVisualCacheViews, i: number, o: Record<string, unknown>) => { o.fixtureId = v.fixtureId[i]; o.distance = v.distance[i]; o.lateral = v.lateral[i]; o.aspect = v.aspect[i]; return o; } });
+
+export interface RouteChoiceFeedbackViews {
+  initialized: Uint8Array;
+  approaching: Uint8Array;
+  visible: Uint8Array;
+  locked: Uint8Array;
+  raceEpoch: Uint32Array;
+  routeEpoch: Uint32Array;
+  mapEpoch: Uint32Array;
+  mapId: Uint32Array;
+  leftMapId: Uint32Array;
+  rightMapId: Uint32Array;
+  selectedSide: Uint32Array;
+}
+export interface RouteChoiceFeedbackValue {
+  initialized: boolean;
+  approaching: boolean;
+  visible: boolean;
+  locked: boolean;
+  raceEpoch: number;
+  routeEpoch: number;
+  mapEpoch: number;
+  mapId: number;
+  leftMapId: number;
+  rightMapId: number;
+  selectedSide: number;
+}
+/** RouteChoiceFeedback (resource, presentation-only) */
+export const RouteChoiceFeedback = typeToken<RouteChoiceFeedbackViews, RouteChoiceFeedbackValue>('RouteChoiceFeedback', 'resource', { sig: 'initialized:bool:1,approaching:bool:1,visible:bool:1,locked:bool:1,raceEpoch:u32:1,routeEpoch:u32:1,mapEpoch:u32:1,mapId:u32:1,leftMapId:u32:1,rightMapId:u32:1,selectedSide:u32:1', read: (v: RouteChoiceFeedbackViews, i: number, o: Record<string, unknown>) => { o.initialized = v.initialized[i] !== 0; o.approaching = v.approaching[i] !== 0; o.visible = v.visible[i] !== 0; o.locked = v.locked[i] !== 0; o.raceEpoch = v.raceEpoch[i]; o.routeEpoch = v.routeEpoch[i]; o.mapEpoch = v.mapEpoch[i]; o.mapId = v.mapId[i]; o.leftMapId = v.leftMapId[i]; o.rightMapId = v.rightMapId[i]; o.selectedSide = v.selectedSide[i]; return o; } });
 
 export interface RouteLiveSlotViews {
   slot: Uint32Array;

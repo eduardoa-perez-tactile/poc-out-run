@@ -4,6 +4,7 @@ import {RaceState,RaceMode,DrivingState,DrivingInput,RouteDriver,RouteTrafficCoo
 import {originalRouteSources} from '../content/route-boot.ts';
 import type {SourceBiomeId} from '../content/biome.ts';
 import {sampleRoadSurface,type RoadSurfaceSample} from '../sim/road-surface-math.ts';
+import {hasRouteChoice} from '../ui/route-choice-math.ts';
 import {RADIO_TRACKS,RESULT_MUSIC,RACE_SOUNDS,RACE_SOUND_DURATIONS,type RaceSoundName} from '../content/audio-catalog.ts';
 
 export interface RaceAudioSettings {radio:number;muted:boolean;musicVolume:number;sfxVolume:number;}
@@ -15,6 +16,7 @@ export interface RaceAudioSample {
   draftCharge?:number;boosting?:boolean;boostCount?:number;
   sliding?:boolean;slideGrip?:number;
   cornerExits?:number;cornerExitNoticeTicks?:number;cornerExitQuality?:number;
+  forkMapEpoch?:number;forkAvailable?:boolean;forkLocked?:boolean;forkSide?:number;
   heavyImpact?:boolean;
   warningLevel?:number;
   roadSurface?:RoadSurfaceSample;surfaceStep?:number;
@@ -187,6 +189,15 @@ export class RaceAudioController {
     }else if(previous&&sample.crashPhase===0&&sample.impacts>previous.impacts){
       this.cue('crash',sample.heavyImpact?45:35,sample.heavyImpact?0.6:0.25);
     }
+    // The existing route latch is the authority. Observe its edge only within
+    // the same map/race, so first observation, handoff and paused/background
+    // samples cannot queue an old selection sound for later playback.
+    if(previous&&sample.phase===1&&previous.phase===1&&(sample.mode??0)===0&&(previous.mode??0)===0&&
+      sample.forkAvailable&&previous.forkAvailable&&(sample.forkMapEpoch??0)>0&&
+      sample.forkMapEpoch===previous.forkMapEpoch&&sample.forkLocked&&!previous.forkLocked&&
+      sample.crashPhase===0&&sample.impacts===previous.impacts){
+      this.cue('radioConfirm',30,.3,sample.forkSide===1?.2:-.2);
+    }
     // A compact original score tick rewards the completed clean exit once.
     // Baselines, expired/cancelled exits, pause, mute and background observations
     // consume counts without queuing a delayed celebration on return.
@@ -320,6 +331,7 @@ export const RaceAudioPresentation=defineSystem({
     for(const chunk of q.chunks())for(let row=0;row<chunk.length;row++){
       const route=chunk.get(RouteDriver,row),coordinates=chunk.get(RouteTrafficCoordinates,row),terrain=chunk.get(TerrainDriver,row),crash=chunk.get(CrashDriver,row),pool=chunk.get(TrafficPool,row);
       const biome=source.get(route.mapId as SourceBiomeId,route.gradient as -1|0|1);
+      const entry=source.catalog.entries[route.mapId-1]!;
       const playerZ=route.camera+biome.playerOffsetZ;
       const roadSurface=sampleRoadSurface(driving.lateral,terrain.previousGap,biome.terrain,biome.roadTerrain);
       let nearest=-1,gap=2000;
@@ -329,6 +341,8 @@ export const RaceAudioPresentation=defineSystem({
       activeController.sample({active:route.initialized,mode:ctx.get(RaceMode).value,raceEpoch:race.raceEpoch,phase:race.phase,resumePhase:race.resumePhase,
         countdownTicks:race.countdownTicks,remainingTicks:race.remainingTicks,checkpoints:race.consumedCheckpoints,passes:route.passAwardCount,
         speed:driving.legacySpeed,gear:driving.gear,held:held.keyboard|held.ui,crashPhase:crash.phase,impacts:crash.consumedAcceptedCount,
+        forkMapEpoch:route.mapEpoch,forkAvailable:hasRouteChoice(ctx.get(RaceMode).value,entry.links.left,entry.links.right),
+        forkLocked:route.choiceLatched,forkSide:route.chosenSide,
         heavyImpact:bump.initialized&&bump.raceEpoch===race.raceEpoch&&bump.mapEpoch===route.mapEpoch&&
           bump.impactCount>0&&bump.impactCount===crash.consumedAcceptedCount&&bump.heavy,
         warningLevel:warning.active&&warning.raceEpoch===race.raceEpoch&&warning.mapEpoch===route.mapEpoch?warning.level:0,
