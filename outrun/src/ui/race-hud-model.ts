@@ -169,7 +169,8 @@ export function raceHudModel(race:Readonly<RaceStateValue>,driving:Readonly<Driv
   // remains in the HUD; direction/brake guidance and boost use car signals.
   draft.showDraft=false;draft.showBoost=false;
   opponent.showRival=opponent.showRival&&rival?.phase!==1&&notice.length===0&&!feedback?.showCheckpoint&&!feedback?.timeReward;
-  routeChoice.showRouteChoice=routeChoice.showRouteChoice&&notice.length===0&&!feedback?.showCheckpoint&&!feedback?.timeReward;
+  // The actual fork now carries the choice; no reading task while driving.
+  routeChoice.showRouteChoice=false;
   approach.showCornerEntry=false;
   return {...nearMissHudModel(race,combo),...draft,...routeChoice,...opponent,...approach,...(feedback??{routeTree:routeTreeArt(1),checkpointLap:'',showCheckpoint:false}),time:feedback?.displayTime??String(Math.ceil(race.remainingTicks/60)),score:formatRaceScore(race.score),lap:formatRaceTime(race.stageTicks),
     speed:String(Math.trunc(Math.fround(Math.fround(driving.legacySpeed+extraSpeed)*Math.fround(1.65)))),

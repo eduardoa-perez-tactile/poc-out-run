@@ -74,10 +74,21 @@ function warningCorners(warning:Readonly<VehicleWarningRectangle>):void {
   const l=warning.left-pad,r=warning.right+pad,b=warning.bottom-pad,t=warning.top+pad;
   const arm=Math.max(4*px,Math.min(12*px,(r-l)*.24,(t-b)*.24));
   const color=warning.level===2?RED:AMBER;
+  // The target may approach behind the player sprite. This overlay shares the
+  // player's draw pass, so suppress any stroke that its actual posed canvas
+  // would occlude rather than drawing a warning through the player's car.
+  let playerLeft=Infinity,playerRight=-Infinity,playerBottom=Infinity,playerTop=-Infinity;
+  for(let n=0;n<4;n++){
+    playerLeft=Math.min(playerLeft,positions[n*3]!);playerRight=Math.max(playerRight,positions[n*3]!);
+    playerBottom=Math.min(playerBottom,positions[n*3+1]!);playerTop=Math.max(playerTop,positions[n*3+1]!);
+  }
   let slot=VISUAL_POOL_CAPACITY+VEHICLE_IMPACT_QUADS;
-  const stroke=(x0:number,y0:number,x1:number,y1:number)=>{flatQuad(slot++,x0,y0,x1,y1,.18,color);vehicleBufferStats.warning++;};
-  stroke(l,t-thick,l+arm,t);stroke(l,t-arm,l+thick,t);
-  stroke(r-arm,t-thick,r,t);stroke(r-thick,t-arm,r,t);
+  const stroke=(x0:number,y0:number,x1:number,y1:number)=>{
+    if(x1>playerLeft&&x0<playerRight&&y1>playerBottom&&y0<playerTop)return;
+    flatQuad(slot++,x0,y0,x1,y1,.18,color);vehicleBufferStats.warning++;
+  };
+  // Two quiet L-shaped rear corners leave the NPC silhouette unobstructed.
+  // Keep the existing eight-slot reserve, with its unused half degenerate.
   stroke(l,b,l+arm,b+thick);stroke(l,b,l+thick,b+arm);
   stroke(r-arm,b,r,b+thick);stroke(r-thick,b,r,b+arm);
 }
