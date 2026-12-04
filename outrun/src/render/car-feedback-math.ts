@@ -86,9 +86,11 @@ export function advanceCarFeedback(previous:Readonly<CarFeedbackState>,input:Rea
   const reentered=!reset&&base.surfaceDepth>.01&&surfaceDepth<=.01;
   const settleTime=(surfaceChanged||reentered) ? .24 : Math.max(0,base.settleTime-elapsed);
   const moving=clamp(input.speed/55,0,1),edge=clamp((input.leftEdge??0)+(input.rightEdge??0),0,1);
-  // Short crisp road vibration: body only, source wheel puffs keep their ground anchors.
+  // Driveable sand/mud describes the wheel material, not continuous obstacles.
+  // Chassis rumble grows with actual off-road penetration; road edges retain
+  // their own feedback. Wheel material, cadence and ground anchors stay intact.
   const phase=input.step%6<3?1:-1;
-  const rumble=(surfaceRoughness*.45+edge*.2)*moving;
+  const rumble=(surfaceRoughness*surfaceDepth*.45+edge*.2)*moving;
   const settle=settleTime>0?Math.sin((1-settleTime/.24)*Math.PI*2)*(settleTime/.24)*.8:0;
   const surfaceLift=phase*rumble+settle*moving;
   const surfaceLean=phase*((input.leftEdge??0)-(input.rightEdge??0))*.003*moving;
