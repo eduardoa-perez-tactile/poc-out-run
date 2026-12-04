@@ -39,6 +39,7 @@ export {SpeedFeedbackPresentation} from './render/speed-feedback.ts';
 export {AdmitRace,FinishRace} from './sim/race.ts';
 export {RaceHudOverlay,RaceResultsKeyboard} from './ui/race-hud.tsx';
 export {CheckpointFeedbackPresentation} from './ui/checkpoint-feedback.ts';
+export {RouteChoiceFeedbackPresentation} from './ui/route-choice-feedback.ts';
 export {RaceAudioLifecycle,RaceAudioPresentation} from './audio/race-audio.ts';
 export {CaptureRadioSelectionInput,RadioSelectionOverlay} from './ui/radio-selection.tsx';
 export {CapturePreRaceSelection,ApplyPreRaceConfiguration} from './sim/pre-race-selection.ts';

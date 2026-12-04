@@ -236,12 +236,20 @@ declare module '@gameengine/ui' {
      *   - `showCheckpointBonus`: yesno, default false
      *   - `timeReward`: yesno, default false
      *   - `urgent`: yesno, default false
+     *   - `showRouteChoice`: yesno, default false
+     *   - `routeChoiceTitle`: text, default "CHOOSE ROUTE"
+     *   - `routeChoiceLeftArt`: image, default {"guid":"0ba64862-8819-5a9c-ba4d-1f88282ae7e4"}
+     *   - `routeChoiceRightArt`: image, default {"guid":"50e76be5-d20e-53fc-a064-8715d440a857"}
+     *   - `routeChoiceLeftLabel`: text, default "ROUTE 2"
+     *   - `routeChoiceRightLabel`: text, default "ROUTE 3"
+     *   - `routeChoiceLeftSelected`: yesno, default false
+     *   - `routeChoiceRightSelected`: yesno, default false
      * Events: none
      * Code areas: none
      * Refs: none
      */
     'race-hud': {
-      props: { time: string | { loc: string } | LocText; score: string | { loc: string } | LocText; lap: string | { loc: string } | LocText; speed: string | { loc: string } | LocText; gear: string | { loc: string } | LocText; stage: string | { loc: string } | LocText; notice: string | { loc: string } | LocText; bonus: string | { loc: string } | LocText; showNotice: boolean; showBonus: boolean; routeTree: string; checkpointLap: string | { loc: string } | LocText; showCheckpoint: boolean; comboLabel: string | { loc: string } | LocText; showCombo: boolean; nearMissLabel: string | { loc: string } | LocText; showNearMiss: boolean; nearLeft: boolean; nearRight: boolean; slipstreamLabel: string | { loc: string } | LocText; showDraft: boolean; showBoost: boolean; checkpointBonus: string | { loc: string } | LocText; showCheckpointBonus: boolean; timeReward: boolean; urgent: boolean };
+      props: { time: string | { loc: string } | LocText; score: string | { loc: string } | LocText; lap: string | { loc: string } | LocText; speed: string | { loc: string } | LocText; gear: string | { loc: string } | LocText; stage: string | { loc: string } | LocText; notice: string | { loc: string } | LocText; bonus: string | { loc: string } | LocText; showNotice: boolean; showBonus: boolean; routeTree: string; checkpointLap: string | { loc: string } | LocText; showCheckpoint: boolean; comboLabel: string | { loc: string } | LocText; showCombo: boolean; nearMissLabel: string | { loc: string } | LocText; showNearMiss: boolean; nearLeft: boolean; nearRight: boolean; slipstreamLabel: string | { loc: string } | LocText; showDraft: boolean; showBoost: boolean; checkpointBonus: string | { loc: string } | LocText; showCheckpointBonus: boolean; timeReward: boolean; urgent: boolean; showRouteChoice: boolean; routeChoiceTitle: string | { loc: string } | LocText; routeChoiceLeftArt: string; routeChoiceRightArt: string; routeChoiceLeftLabel: string | { loc: string } | LocText; routeChoiceRightLabel: string | { loc: string } | LocText; routeChoiceLeftSelected: boolean; routeChoiceRightSelected: boolean };
       areas: never;
       refs: never;
     };

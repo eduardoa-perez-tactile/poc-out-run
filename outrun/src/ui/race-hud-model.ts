@@ -9,6 +9,27 @@ export interface RaceHudModel {
   comboLabel?:string;comboFill?:number;showCombo?:boolean;
   nearMissLabel?:string;showNearMiss?:boolean;nearLeft?:boolean;nearRight?:boolean;
   slipstreamLabel?:string;showDraft?:boolean;showBoost?:boolean;
+  showRouteChoice?:boolean;routeChoiceTitle?:string;routeChoiceLeftArt?:string;routeChoiceRightArt?:string;
+  routeChoiceLeftLabel?:string;routeChoiceRightLabel?:string;routeChoiceLeftSelected?:boolean;routeChoiceRightSelected?:boolean;
+}
+export interface RouteChoiceHudState {
+  initialized:boolean;visible:boolean;locked:boolean;raceEpoch:number;routeEpoch:number;mapEpoch:number;mapId:number;
+  leftMapId:number;rightMapId:number;selectedSide:number;
+}
+/** The two original route-tree sprites describe the actual graph destinations.
+ * Selection is already resolved by the route bridge; UI never predicts steering. */
+export function routeChoiceHudModel(race:Pick<RaceStateValue,'initialized'|'raceEpoch'|'routeEpoch'|'mapId'|'phase'>,
+  mode:number,choice?:Readonly<RouteChoiceHudState>){
+  const valid=mode===0&&race.initialized&&race.phase===1&&choice?.initialized===true&&choice.visible&&
+    choice.raceEpoch===race.raceEpoch&&choice.routeEpoch===race.routeEpoch&&choice.mapId===race.mapId&&
+    Number.isInteger(choice.leftMapId)&&Number.isInteger(choice.rightMapId)&&choice.leftMapId>=1&&choice.leftMapId<=15&&
+    choice.rightMapId>=1&&choice.rightMapId<=15&&choice.leftMapId!==choice.rightMapId&&
+    (choice.selectedSide===0||choice.selectedSide===1);
+  return {showRouteChoice:valid===true,routeChoiceTitle:choice?.locked?'ROUTE LOCKED':'CHOOSE ROUTE',
+    routeChoiceLeftArt:routeTreeArt(valid?choice!.leftMapId:1),routeChoiceRightArt:routeTreeArt(valid?choice!.rightMapId:1),
+    routeChoiceLeftLabel:`ROUTE ${valid?choice!.leftMapId:1}`,
+    routeChoiceRightLabel:`ROUTE ${valid?choice!.rightMapId:1}`,
+    routeChoiceLeftSelected:valid===true&&choice!.selectedSide===0,routeChoiceRightSelected:valid===true&&choice!.selectedSide===1};
 }
 export interface SlipstreamHudState {
   initialized:boolean;raceEpoch:number;chargeTicks:number;armedTicks:number;boostTicks:number;extraSpeed:number;
@@ -102,14 +123,16 @@ export function createRouteHudFeedback(){
   };
 }
 /** Source Globals.h HUD_SPEED_FACTOR1.65f; UI never feeds displayed values back. */
-export function raceHudModel(race:Readonly<RaceStateValue>,driving:Readonly<DrivingStateValue>,mode=0,feedback?:ReturnType<ReturnType<typeof createRouteHudFeedback>>,combo?:Readonly<NearMissHudState>,slipstream?:Readonly<SlipstreamHudState>,exit?:Readonly<CornerExitHudState>):RaceHudModel{
+export function raceHudModel(race:Readonly<RaceStateValue>,driving:Readonly<DrivingStateValue>,mode=0,feedback?:ReturnType<ReturnType<typeof createRouteHudFeedback>>,combo?:Readonly<NearMissHudState>,slipstream?:Readonly<SlipstreamHudState>,exit?:Readonly<CornerExitHudState>,choice?:Readonly<RouteChoiceHudState>):RaceHudModel{
   const draft=slipstreamHudModel(race,slipstream),corner=cornerExitHudModel(race,exit);
   const extraSpeed=Math.min(20,Math.max(draft.extraSpeed,corner.extraSpeed));
   const finishing=race.phase>=2&&race.phase<=5;
   const notice=race.phase===9?String(Math.max(1,Math.ceil(race.countdownTicks/60))):race.phase===0?(race.countdownTicks>180?'READY':String(Math.max(1,Math.ceil(race.countdownTicks/60)))):
     race.phase===1&&race.phaseTicks<45?'GO!':finishing?'GOAL!':race.phase===8?'PAUSED':'';
   const showExit=corner.showExit&&notice.length===0&&!feedback?.showCheckpoint&&!feedback?.timeReward;
-  return {...nearMissHudModel(race,combo),...draft,...(feedback??{routeTree:routeTreeArt(1),checkpointLap:'',showCheckpoint:false}),time:feedback?.displayTime??String(Math.ceil(race.remainingTicks/60)),score:formatRaceScore(race.score),lap:formatRaceTime(race.stageTicks),
+  const routeChoice=routeChoiceHudModel(race,mode,choice);
+  routeChoice.showRouteChoice=routeChoice.showRouteChoice&&notice.length===0&&!feedback?.showCheckpoint&&!feedback?.timeReward;
+  return {...nearMissHudModel(race,combo),...draft,...routeChoice,...(feedback??{routeTree:routeTreeArt(1),checkpointLap:'',showCheckpoint:false}),time:feedback?.displayTime??String(Math.ceil(race.remainingTicks/60)),score:formatRaceScore(race.score),lap:formatRaceTime(race.stageTicks),
     speed:String(Math.trunc(Math.fround(Math.fround(driving.legacySpeed+extraSpeed)*Math.fround(1.65)))),
     gear:`${driving.manual?'MANUAL':'AUTO'} · ${driving.gear===0?'LOW':'HIGH'}`,
     stage:race.mapId===16?'GOAL':`STAGE ${Math.min(mode!==0?15:5,race.stage+1)}/${mode!==0?15:5}`,notice,

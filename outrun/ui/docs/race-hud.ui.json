@@ -29,7 +29,8 @@
         "rh_draft",
         "rh_boost",
         "rh_boost_left",
-        "rh_boost_right"
+        "rh_boost_right",
+        "rh_choice"
       ]
     },
     "rh_top": {
@@ -1049,6 +1050,254 @@
         "bg": "#f7f700ff",
         "attach": true
       }
+    },
+    "rh_choice": {
+      "type": "element",
+      "name": "Element",
+      "children": [
+        "rh_choice_title",
+        "rh_choice_branches"
+      ],
+      "style": {
+        "pad": 10,
+        "position": "anchored",
+        "anchor": [
+          0.5,
+          0
+        ],
+        "pivot": [
+          0.5,
+          0
+        ],
+        "offset": [
+          0,
+          168
+        ],
+        "w": 520,
+        "h": 132,
+        "dir": "column",
+        "gap": 6,
+        "bg": "#101820e6"
+      },
+      "show": "showRouteChoice"
+    },
+    "rh_choice_title": {
+      "type": "label",
+      "name": "Label",
+      "text": "Label",
+      "property": "routeChoiceTitle",
+      "style": {
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 28,
+        "fitMin": 26,
+        "color": "#f7f700ff",
+        "textAlign": "center",
+        "w": "100%",
+        "h": 28,
+        "outline": 1,
+        "outlineColor": "#000000ff"
+      }
+    },
+    "rh_choice_branches": {
+      "type": "element",
+      "name": "Element",
+      "children": [
+        "rh_choice_left",
+        "rh_choice_right"
+      ],
+      "style": {
+        "pad": 0,
+        "w": "100%",
+        "h": 76,
+        "dir": "row",
+        "gap": 10
+      }
+    },
+    "rh_choice_left": {
+      "type": "element",
+      "name": "Element",
+      "children": [
+        "rh_choice_left_inside"
+      ],
+      "style": {
+        "pad": 3,
+        "w": 245,
+        "h": 76,
+        "bg": "#92c2baff"
+      }
+    },
+    "rh_choice_left_inside": {
+      "type": "element",
+      "name": "Element",
+      "children": [
+        "rh_choice_left_art",
+        "rh_choice_left_labels"
+      ],
+      "style": {
+        "pad": 7,
+        "w": 239,
+        "h": 70,
+        "dir": "row",
+        "align": "center",
+        "gap": 8,
+        "bg": "#101820ff"
+      }
+    },
+    "rh_choice_left_art": {
+      "type": "icon",
+      "name": "Icon",
+      "image": "ui/sprites/star",
+      "style": {
+        "size": 32,
+        "w": 56,
+        "h": 39,
+        "fit": "contain"
+      },
+      "property": "routeChoiceLeftArt"
+    },
+    "rh_choice_left_labels": {
+      "type": "element",
+      "name": "Element",
+      "children": [
+        "rh_choice_left_direction",
+        "rh_choice_left_name"
+      ],
+      "style": {
+        "pad": 0,
+        "w": 150,
+        "h": 56,
+        "dir": "column",
+        "gap": 0
+      }
+    },
+    "rh_choice_left_direction": {
+      "type": "label",
+      "name": "Label",
+      "text": "< LEFT",
+      "style": {
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 26,
+        "fitMin": 24,
+        "color": "#ffffffff",
+        "w": "100%",
+        "h": 28,
+        "outline": 1,
+        "outlineColor": "#000000ff"
+      }
+    },
+    "rh_choice_left_name": {
+      "type": "label",
+      "name": "Label",
+      "text": "Label",
+      "property": "routeChoiceLeftLabel",
+      "style": {
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 26,
+        "fitMin": 24,
+        "color": "#ffffffff",
+        "w": "100%",
+        "h": 28,
+        "outline": 1,
+        "outlineColor": "#000000ff"
+      }
+    },
+    "rh_choice_right": {
+      "type": "element",
+      "name": "Element",
+      "children": [
+        "rh_choice_right_inside"
+      ],
+      "style": {
+        "pad": 3,
+        "w": 245,
+        "h": 76,
+        "bg": "#92c2baff"
+      }
+    },
+    "rh_choice_right_inside": {
+      "type": "element",
+      "name": "Element",
+      "children": [
+        "rh_choice_right_art",
+        "rh_choice_right_labels"
+      ],
+      "style": {
+        "pad": 7,
+        "w": 239,
+        "h": 70,
+        "dir": "row",
+        "align": "center",
+        "gap": 8,
+        "bg": "#101820ff"
+      }
+    },
+    "rh_choice_right_art": {
+      "type": "icon",
+      "name": "Icon",
+      "image": "ui/sprites/star",
+      "style": {
+        "size": 32,
+        "w": 56,
+        "h": 39,
+        "fit": "contain"
+      },
+      "property": "routeChoiceRightArt"
+    },
+    "rh_choice_right_labels": {
+      "type": "element",
+      "name": "Element",
+      "children": [
+        "rh_choice_right_direction",
+        "rh_choice_right_name"
+      ],
+      "style": {
+        "pad": 0,
+        "w": 150,
+        "h": 56,
+        "dir": "column",
+        "gap": 0
+      }
+    },
+    "rh_choice_right_direction": {
+      "type": "label",
+      "name": "Label",
+      "text": "RIGHT >",
+      "style": {
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 26,
+        "fitMin": 24,
+        "color": "#ffffffff",
+        "w": "100%",
+        "h": 28,
+        "outline": 1,
+        "outlineColor": "#000000ff"
+      }
+    },
+    "rh_choice_right_name": {
+      "type": "label",
+      "name": "Label",
+      "text": "Label",
+      "property": "routeChoiceRightLabel",
+      "style": {
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 26,
+        "fitMin": 24,
+        "color": "#ffffffff",
+        "w": "100%",
+        "h": 28,
+        "outline": 1,
+        "outlineColor": "#000000ff"
+      }
     }
   },
   "view": {
@@ -1186,6 +1435,78 @@
             },
             "rh_time_rule": {
               "bg": "#ff5454ff"
+            }
+          }
+        }
+      }
+    },
+    "showRouteChoice": {
+      "type": "yesno",
+      "default": false
+    },
+    "routeChoiceTitle": {
+      "type": "text",
+      "default": "CHOOSE ROUTE"
+    },
+    "routeChoiceLeftArt": {
+      "type": "image",
+      "default": {
+        "guid": "0ba64862-8819-5a9c-ba4d-1f88282ae7e4"
+      }
+    },
+    "routeChoiceRightArt": {
+      "type": "image",
+      "default": {
+        "guid": "50e76be5-d20e-53fc-a064-8715d440a857"
+      }
+    },
+    "routeChoiceLeftLabel": {
+      "type": "text",
+      "default": "ROUTE 2"
+    },
+    "routeChoiceRightLabel": {
+      "type": "text",
+      "default": "ROUTE 3"
+    },
+    "routeChoiceLeftSelected": {
+      "type": "yesno",
+      "default": false,
+      "poses": {
+        "yes": {
+          "set": {
+            "rh_choice_left": {
+              "bg": "#f7f700ff"
+            },
+            "rh_choice_left_inside": {
+              "bg": "#123842ff"
+            },
+            "rh_choice_left_direction": {
+              "color": "#f7f700ff"
+            },
+            "rh_choice_left_name": {
+              "color": "#f7f700ff"
+            }
+          }
+        }
+      }
+    },
+    "routeChoiceRightSelected": {
+      "type": "yesno",
+      "default": false,
+      "poses": {
+        "yes": {
+          "set": {
+            "rh_choice_right": {
+              "bg": "#f7f700ff"
+            },
+            "rh_choice_right_inside": {
+              "bg": "#123842ff"
+            },
+            "rh_choice_right_direction": {
+              "color": "#f7f700ff"
+            },
+            "rh_choice_right_name": {
+              "color": "#f7f700ff"
             }
           }
         }
