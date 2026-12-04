@@ -8,7 +8,7 @@ export interface CarFeedbackState {
 export interface CarFeedbackInput {
   step:number;routeEpoch:number;acceptedCount:number;active:boolean;paused:boolean;crashing:boolean;
   speed:number;steering:number;braking:boolean;skidding:boolean;leftEffect:number;rightEffect:number;
-  impactDirection:number;impactStrength?:number;impactAxis?:number;slideSlip?:number;gripWarning?:number;
+  impactDirection:number;impactStrength?:number;impactAxis?:number;slideSlip?:number;gripWarning?:number;brakePressure?:number;trailTurnIn?:number;
   surfaceDepth?:number;surfaceRoughness?:number;leftEdge?:number;rightEdge?:number;leftSurface?:number;rightSurface?:number;surfaceEdgeEffect?:number;
 }
 export const WHEEL_PUFF_SECONDS=.28;
@@ -59,8 +59,13 @@ export function advanceCarFeedback(previous:Readonly<CarFeedbackState>,input:Rea
   // A small additional load into the actual steering direction precedes a
   // slide. The original sprite/ground anchor stays intact; no oscillating shake.
   const gripLoad=clamp(input.gripWarning??0,0,1)*(slideIntensity===0?1:0);
-  const rollTarget=clamp(clamp(input.steering/Math.max(.5,input.speed/60),-1,1)*(.035+gripLoad*.004)*clamp(input.speed/35,0,1)-slide*.012,-.04,.04);
-  const liftTarget=acceleration>=0?-clamp(acceleration/(100/6.5),0,1)*1.25:clamp(-acceleration/50,0,1)*1.5;
+  const trailLoad=slideIntensity===0?clamp((input.trailTurnIn??0)/.18,0,1):0;
+  const rollTarget=clamp(clamp(input.steering/Math.max(.5,input.speed/60),-1,1)*(.035+gripLoad*.004+trailLoad*.004)*clamp(input.speed/35,0,1)-slide*.012,-.04,.04);
+  const naturalLift=acceleration>=0?-clamp(acceleration/(100/6.5),0,1)*1.25:clamp(-acceleration/50,0,1)*1.5;
+  // The recorded pressure carries a small nose load through brake release.
+  // Existing pose smoothing settles it; wheel effects retain their road anchors.
+  const brakeLoad=clamp(input.brakePressure??0,0,1)*clamp(input.speed/35,0,1);
+  const liftTarget=brakeLoad>0?Math.max(naturalLift,brakeLoad*1.6):naturalLift;
   const bump=!reset&&input.acceptedCount>base.acceptedCount;
   const impactTime=bump?BUMP_FEEDBACK_SECONDS:Math.max(0,base.impactTime-elapsed);
   // Keep the accepted side and strength for the whole pulse, even if a later

@@ -57,3 +57,22 @@ worldTest('corner.entry body load precedes sliding with grounded wheels and free
   const slide=advanceCarFeedback(neutral,{...start,step:2,slideSlip:.5});
   expect(advanceCarFeedback(neutral,{...start,step:2,slideSlip:.5,gripWarning:1}).lean).toBe(slide.lean);
 });
+
+worldTest('braking.feedback body pressure builds settles and freezes without changing wheel effects',()=>{
+  const start={...sample,speed:180,steering:2.5,braking:true,brakePressure:.2,trailTurnIn:0};
+  const neutral=advanceCarFeedback(emptyCarFeedback(),{...start,braking:false,brakePressure:0});
+  const bite=advanceCarFeedback(neutral,{...start,step:2});
+  let held=bite;
+  for(let step=3;step<=20;step++)held=advanceCarFeedback(held,{...start,step,brakePressure:1,trailTurnIn:.18});
+  expect(held.lift>bite.lift).toBe(true);expect(held.lift<=1.6).toBe(true);
+  const released=advanceCarFeedback(held,{...start,step:21,braking:false,brakePressure:.3,trailTurnIn:.04});
+  expect(released.lift<held.lift&&released.lift>0).toBe(true);
+  expect(advanceCarFeedback(held,{...start,step:21,paused:true,brakePressure:0}).lift).toBe(held.lift);
+  const normal=advanceCarFeedback(neutral,{...start,step:2,brakePressure:.7});
+  const turn=advanceCarFeedback(neutral,{...start,step:2,brakePressure:.7,trailTurnIn:.18});
+  expect(turn.lean>normal.lean&&turn.lean-normal.lean<.004).toBe(true);
+  expect([turn.leftType,turn.rightType,turn.leftAge,turn.rightAge]).toEqual([normal.leftType,normal.rightType,normal.leftAge,normal.rightAge]);
+  expect(turn.kick).toBe(0);
+  const slide=advanceCarFeedback(neutral,{...start,step:2,slideSlip:.5});
+  expect(advanceCarFeedback(neutral,{...start,step:2,slideSlip:.5,trailTurnIn:.18}).lean).toBe(slide.lean);
+});
