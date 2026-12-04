@@ -553,6 +553,92 @@ export const schemaIr = {
       "package": "OutRun"
     },
     {
+      "name": "CornerEntryFeedback",
+      "kind": "resource",
+      "sim": false,
+      "fields": [
+        {
+          "name": "initialized",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
+          "name": "visible",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
+          "name": "raceEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "routeEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "mapEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "mapId",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "direction",
+          "kind": "i32",
+          "scalar": "i32",
+          "lanes": 1
+        },
+        {
+          "name": "severity",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "advice",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "gripWarning",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "bendRow",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "lastPlayerRow",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "targetSpeed",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        }
+      ],
+      "package": "OutRun"
+    },
+    {
       "name": "CornerExitState",
       "kind": "resource",
       "sim": true,
@@ -5456,6 +5542,39 @@ export interface ContactAcceptedValue {
 }
 /** ContactAccepted (event, sim) */
 export const ContactAccepted = typeToken<ContactAcceptedViews, ContactAcceptedValue>('ContactAccepted', 'event', { sig: 'kind:u32:1,mapId:u32:1,id:u32:1,epoch:u32:1,generation:u32:1,slot:u32:1,toi:f32:1,stage:u32:1,playerX:f32:1,playerZ:f32:1,otherX:f32:1,otherZ:f32:1,impactSpeed:f32:1,handlingCap:f32:1,collisionDir:f32:1,curve:f32:1', read: (v: ContactAcceptedViews, i: number, o: Record<string, unknown>) => { o.kind = v.kind[i]; o.mapId = v.mapId[i]; o.id = v.id[i]; o.epoch = v.epoch[i]; o.generation = v.generation[i]; o.slot = v.slot[i]; o.toi = v.toi[i]; o.stage = v.stage[i]; o.playerX = v.playerX[i]; o.playerZ = v.playerZ[i]; o.otherX = v.otherX[i]; o.otherZ = v.otherZ[i]; o.impactSpeed = v.impactSpeed[i]; o.handlingCap = v.handlingCap[i]; o.collisionDir = v.collisionDir[i]; o.curve = v.curve[i]; return o; } });
+
+export interface CornerEntryFeedbackViews {
+  initialized: Uint8Array;
+  visible: Uint8Array;
+  raceEpoch: Uint32Array;
+  routeEpoch: Uint32Array;
+  mapEpoch: Uint32Array;
+  mapId: Uint32Array;
+  direction: Int32Array;
+  severity: Uint32Array;
+  advice: Uint32Array;
+  gripWarning: Float32Array;
+  bendRow: Uint32Array;
+  lastPlayerRow: Uint32Array;
+  targetSpeed: Float32Array;
+}
+export interface CornerEntryFeedbackValue {
+  initialized: boolean;
+  visible: boolean;
+  raceEpoch: number;
+  routeEpoch: number;
+  mapEpoch: number;
+  mapId: number;
+  direction: number;
+  severity: number;
+  advice: number;
+  gripWarning: number;
+  bendRow: number;
+  lastPlayerRow: number;
+  targetSpeed: number;
+}
+/** CornerEntryFeedback (resource, presentation-only) */
+export const CornerEntryFeedback = typeToken<CornerEntryFeedbackViews, CornerEntryFeedbackValue>('CornerEntryFeedback', 'resource', { sig: 'initialized:bool:1,visible:bool:1,raceEpoch:u32:1,routeEpoch:u32:1,mapEpoch:u32:1,mapId:u32:1,direction:i32:1,severity:u32:1,advice:u32:1,gripWarning:f32:1,bendRow:u32:1,lastPlayerRow:u32:1,targetSpeed:f32:1', read: (v: CornerEntryFeedbackViews, i: number, o: Record<string, unknown>) => { o.initialized = v.initialized[i] !== 0; o.visible = v.visible[i] !== 0; o.raceEpoch = v.raceEpoch[i]; o.routeEpoch = v.routeEpoch[i]; o.mapEpoch = v.mapEpoch[i]; o.mapId = v.mapId[i]; o.direction = v.direction[i]; o.severity = v.severity[i]; o.advice = v.advice[i]; o.gripWarning = v.gripWarning[i]; o.bendRow = v.bendRow[i]; o.lastPlayerRow = v.lastPlayerRow[i]; o.targetSpeed = v.targetSpeed[i]; return o; } });
 
 export interface CornerExitStateViews {
   initialized: Uint8Array;

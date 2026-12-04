@@ -4,6 +4,7 @@ import {RIVAL_BONUS_POINTS} from '../sim/rival-encounter-math.ts';
 
 export interface RaceHudModel {
   time:string;score:string;lap:string;speed:string;gear:string;stage:string;
+  showCornerEntry?:boolean;cornerEntryLabel?:string;cornerEntryLeft?:boolean;cornerEntryRight?:boolean;
   showRival?:boolean;rivalLabel?:string;rivalGoal?:string;
   notice:string;bonus:string;showNotice:boolean;showBonus:boolean;urgent:boolean;
   routeTree:string;checkpointLap:string;showCheckpoint:boolean;
@@ -13,6 +14,21 @@ export interface RaceHudModel {
   slipstreamLabel?:string;showDraft?:boolean;showBoost?:boolean;
   showRouteChoice?:boolean;routeChoiceTitle?:string;routeChoiceLeftArt?:string;routeChoiceRightArt?:string;
   routeChoiceLeftLabel?:string;routeChoiceRightLabel?:string;routeChoiceLeftSelected?:boolean;routeChoiceRightSelected?:boolean;
+}
+export interface CornerEntryHudState {
+  initialized:boolean;visible:boolean;raceEpoch:number;routeEpoch:number;mapEpoch:number;mapId:number;
+  direction:number;severity:number;advice:number;
+}
+/** An advisory sign only: the route observer owns its direction and speed cue. */
+export function cornerEntryHudModel(race:Pick<RaceStateValue,'initialized'|'raceEpoch'|'routeEpoch'|'mapId'|'phase'>,entry?:Readonly<CornerEntryHudState>){
+  const valid=race.initialized&&race.phase===1&&entry?.initialized===true&&entry.visible&&
+    entry.raceEpoch===race.raceEpoch&&entry.routeEpoch===race.routeEpoch&&entry.mapId===race.mapId&&
+    (entry.direction===-1||entry.direction===1)&&entry.severity>=1&&entry.severity<=3;
+  const turn=entry?.direction===-1?'LEFT':'RIGHT';
+  const severity=entry?.severity===3?'SHARP':entry?.severity===2?'MEDIUM':'EASY';
+  const advice=entry?.advice===2?' · BRAKE':entry?.advice===1?' · LIFT':'';
+  return {showCornerEntry:valid===true,cornerEntryLabel:`${severity} ${turn}${advice}`,
+    cornerEntryLeft:valid===true&&entry!.direction===-1,cornerEntryRight:valid===true&&entry!.direction===1};
 }
 export interface RivalHudState {
   initialized:boolean;raceEpoch:number;routeEpoch:number;phase:number;gap:number;cruiseSpeed:number;noticeTicks:number;isFinal:boolean;
@@ -139,7 +155,7 @@ export function createRouteHudFeedback(){
   };
 }
 /** Source Globals.h HUD_SPEED_FACTOR1.65f; UI never feeds displayed values back. */
-export function raceHudModel(race:Readonly<RaceStateValue>,driving:Readonly<DrivingStateValue>,mode=0,feedback?:ReturnType<ReturnType<typeof createRouteHudFeedback>>,combo?:Readonly<NearMissHudState>,slipstream?:Readonly<SlipstreamHudState>,exit?:Readonly<CornerExitHudState>,choice?:Readonly<RouteChoiceHudState>,rival?:Readonly<RivalHudState>):RaceHudModel{
+export function raceHudModel(race:Readonly<RaceStateValue>,driving:Readonly<DrivingStateValue>,mode=0,feedback?:ReturnType<ReturnType<typeof createRouteHudFeedback>>,combo?:Readonly<NearMissHudState>,slipstream?:Readonly<SlipstreamHudState>,exit?:Readonly<CornerExitHudState>,choice?:Readonly<RouteChoiceHudState>,rival?:Readonly<RivalHudState>,entry?:Readonly<CornerEntryHudState>):RaceHudModel{
   const draft=slipstreamHudModel(race,slipstream),corner=cornerExitHudModel(race,exit);
   const extraSpeed=Math.min(20,Math.max(draft.extraSpeed,corner.extraSpeed));
   const finishing=race.phase>=2&&race.phase<=5;
@@ -148,9 +164,11 @@ export function raceHudModel(race:Readonly<RaceStateValue>,driving:Readonly<Driv
   const showExit=corner.showExit&&notice.length===0&&!feedback?.showCheckpoint&&!feedback?.timeReward;
   const routeChoice=routeChoiceHudModel(race,mode,choice);
   const opponent=rivalHudModel(race,rival);
+  const approach=cornerEntryHudModel(race,entry);
   opponent.showRival=opponent.showRival&&notice.length===0&&!feedback?.showCheckpoint&&!feedback?.timeReward;
   routeChoice.showRouteChoice=routeChoice.showRouteChoice&&notice.length===0&&!feedback?.showCheckpoint&&!feedback?.timeReward;
-  return {...nearMissHudModel(race,combo),...draft,...routeChoice,...opponent,...(feedback??{routeTree:routeTreeArt(1),checkpointLap:'',showCheckpoint:false}),time:feedback?.displayTime??String(Math.ceil(race.remainingTicks/60)),score:formatRaceScore(race.score),lap:formatRaceTime(race.stageTicks),
+  approach.showCornerEntry=approach.showCornerEntry&&notice.length===0&&!feedback?.showCheckpoint&&!feedback?.timeReward&&!routeChoice.showRouteChoice;
+  return {...nearMissHudModel(race,combo),...draft,...routeChoice,...opponent,...approach,...(feedback??{routeTree:routeTreeArt(1),checkpointLap:'',showCheckpoint:false}),time:feedback?.displayTime??String(Math.ceil(race.remainingTicks/60)),score:formatRaceScore(race.score),lap:formatRaceTime(race.stageTicks),
     speed:String(Math.trunc(Math.fround(Math.fround(driving.legacySpeed+extraSpeed)*Math.fround(1.65)))),
     gear:`${driving.manual?'MANUAL':'AUTO'} · ${driving.gear===0?'LOW':'HIGH'}`,
     stage:race.mapId===16?'GOAL':`STAGE ${Math.min(mode!==0?15:5,race.stage+1)}/${mode!==0?15:5}`,notice,

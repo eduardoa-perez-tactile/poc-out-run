@@ -31,7 +31,8 @@
         "rh_boost_left",
         "rh_boost_right",
         "rh_choice",
-        "rh_rival"
+        "rh_rival",
+        "rh_corner_entry"
       ]
     },
     "rh_top": {
@@ -1367,6 +1368,80 @@
         "outline": 1,
         "outlineColor": "#000000ff"
       }
+    },
+    "rh_corner_entry": {
+      "type": "element",
+      "name": "Element",
+      "children": [
+        "rh_corner_left",
+        "rh_corner_right",
+        "rh_corner_label"
+      ],
+      "style": {
+        "pad": 10,
+        "position": "anchored",
+        "anchor": [
+          0.5,
+          0
+        ],
+        "pivot": [
+          0.5,
+          0
+        ],
+        "offset": [
+          0,
+          168
+        ],
+        "w": 520,
+        "h": 74,
+        "dir": "row",
+        "align": "center",
+        "gap": 12,
+        "bg": "#101820e6"
+      },
+      "show": "showCornerEntry"
+    },
+    "rh_corner_left": {
+      "type": "icon",
+      "name": "Icon",
+      "image": {
+        "guid": "aa3568a4-379a-4621-be52-911abdf78c46"
+      },
+      "style": {
+        "size": 48
+      },
+      "show": "cornerEntryLeft"
+    },
+    "rh_corner_right": {
+      "type": "icon",
+      "name": "Icon",
+      "image": {
+        "guid": "2a8246ee-c77e-4c63-81f0-3eff8233914e"
+      },
+      "style": {
+        "size": 48,
+        "rotate": 0
+      },
+      "show": "cornerEntryRight"
+    },
+    "rh_corner_label": {
+      "type": "label",
+      "name": "Label",
+      "text": "CORNER",
+      "property": "cornerEntryLabel",
+      "style": {
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 30,
+        "fitMin": 26,
+        "color": "#f7f700ff",
+        "w": 430,
+        "h": 44,
+        "textAlign": "center",
+        "outline": 1,
+        "outlineColor": "#000000ff"
+      }
     }
   },
   "view": {
@@ -1592,6 +1667,22 @@
     "rivalGoal": {
       "type": "text",
       "default": "PASS BEFORE CHECKPOINT"
+    },
+    "showCornerEntry": {
+      "type": "yesno",
+      "default": false
+    },
+    "cornerEntryLabel": {
+      "type": "text",
+      "default": "SHARP LEFT · BRAKE"
+    },
+    "cornerEntryLeft": {
+      "type": "yesno",
+      "default": true
+    },
+    "cornerEntryRight": {
+      "type": "yesno",
+      "default": false
     }
   }
 }
