@@ -5,6 +5,10 @@ import { CAMERA_D,HORIZON_Y,ROAD_HALF_WIDTH,VISIBLE_SEGMENTS } from './road-proj
 import { visibleFraction } from './hill-objects.ts';
 import {appendSpatialRoadSegment,resetSpatialRoadStats,SPATIAL_ROAD_CAPACITY,type SpatialRoadFeedback} from './spatial-road-feedback.ts';
 const ordinaryRoad=new ProjectionBuffers(VISIBLE_SEGMENTS*9),spatialRoad=new ProjectionBuffers(SPATIAL_ROAD_CAPACITY);
+// Snow is textured above the asphalt. Its guidance uses the same clipped
+// ground geometry, submitted separately between snow and upright scenery.
+export const SNOW_SPATIAL_CAPACITY=600;
+export const snowSpatialOverlay=new ProjectionBuffers(SNOW_SPATIAL_CAPACITY);
 const props=new ProjectionBuffers(256);
 const left=new Float32Array(VISIBLE_SEGMENTS+1),right=new Float32Array(VISIBLE_SEGMENTS+1);
 const ground=new Float32Array(VISIBLE_SEGMENTS+1),scale=new Float32Array(VISIBLE_SEGMENTS+1),clip=new Float32Array(VISIBLE_SEGMENTS);
@@ -22,8 +26,11 @@ export const sourceProjectionBuffers={left,right,ground,scale,clip,farLeft,farRi
 // Full course data stays immutable; only this fixed 200-segment view is projected.
 // Canonical geometry has no viewport input. This adapter is presentation only.
 export function buildSourceRoad(data:ReadonlySourceBiomeData,cameraOriginZ:number,lateral:number,aspect:number,paletteOverride?:readonly number[]|Uint32Array,spatial?:Readonly<SpatialRoadFeedback>){
-  const road=spatial&&(spatial.braking||spatial.fork)?spatialRoad:ordinaryRoad;
+  const active=spatial&&(spatial.braking||spatial.fork||spatial.curve);
+  const transparentSpatial=data.id===5&&active;
+  const road=active&&!transparentSpatial?spatialRoad:ordinaryRoad;
   resetSpatialRoadStats();
+  snowSpatialOverlay.reset();
   road.reset();scale.fill(0);clip.fill(-1000);left.fill(0);right.fill(0);ground.fill(0);
   farLeft.fill(0);farRight.fill(0);farGround.fill(0);farScale.fill(0);
   if(paletteOverride){
@@ -78,9 +85,9 @@ export function buildSourceRoad(data:ReadonlySourceBiomeData,cameraOriginZ:numbe
     }
     if(spatial){
       const w1=ROAD_HALF_WIDTH*aspect*s1,w0=ROAD_HALF_WIDTH*aspect*s0;
-      appendSpatialRoadSegment(road,spatial,base+n,player.index,
+      appendSpatialRoadSegment(transparentSpatial?snowSpatialOverlay:road,spatial,base+n,player.index,
         left[n]!+(farLeft[n]!-left[n]!)*t,right[n]!+(farRight[n]!-right[n]!)*t,bottom,
-        farLeft[n]!,farRight[n]!,y1,w0+(w1-w0)*t,w1,lateral,player.gap,surface);
+        farLeft[n]!,farRight[n]!,y1,w0+(w1-w0)*t,w1,lateral,player.gap,surface,!!transparentSpatial);
     }
     sourceProjectionStats.visibleRoadSegments++;
   }
