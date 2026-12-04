@@ -1,6 +1,6 @@
 import {math} from '@gameengine/runtime';
 import type {ReadonlySourceBiomeData,TerrainDriverValue,CrashDriverValue} from '../schema.gen.ts';
-import {advanceDriving,type DrivingControls} from './driving-math.ts';
+import {advanceDriving,type DrivingControls,type DrivingBrakeFeel} from './driving-math.ts';
 import {nearestTerrainRoad,terrainWheelContact,terrainHandlingCap,terrainCentrifugalDelta,boundTerrainLateral,
   terrainSkidding,RECENTER_RATE,RECENTER_TOLERANCE,type TerrainDrivingSample,type TerrainDrivingResult} from './terrain-math.ts';
 import {finishCrashRecoveryAtCamera} from './crash-recovery-math.ts';
@@ -36,7 +36,7 @@ function sample(source:TerrainDrivingSample):TerrainDrivingResult['driving'] {
 /** Controls and exactly ONE source integer longitudinal assignment. No row-dependent
  * finish, route commit, RNG, contact, reaction clock or spin counter is advanced here. */
 export function prepareRoutePlayerTick(source:TerrainDrivingSample,terrain:TerrainDriverValue,crash:CrashDriverValue,
-  input:Readonly<DrivingControls>,dt:number,outgoing:ReadonlySourceBiomeData,boostSpeed=0,slideDelta=0,bumpDelta=0,profile:Readonly<VehicleHandlingProfile>=BALANCED_HANDLING):RoutePlayerPreparation {
+  input:Readonly<DrivingControls>,dt:number,outgoing:ReadonlySourceBiomeData,boostSpeed=0,slideDelta=0,bumpDelta=0,profile:Readonly<VehicleHandlingProfile>=BALANCED_HANDLING,brakeFeel?:Readonly<DrivingBrakeFeel>):RoutePlayerPreparation {
   need(Number.isFinite(bumpDelta)&&Math.abs(bumpDelta)<=BUMP_MAX_DELTA,'invalid collision bounce impulse');
   need(Number.isFinite(slideDelta)&&Math.abs(slideDelta)<=SLIDE_MAX_DELTA,'invalid corner slide impulse');
   need(terrain.mapId===outgoing.id&&crash.mapId===outgoing.id,'owner maps differ');
@@ -57,7 +57,7 @@ export function prepareRoutePlayerTick(source:TerrainDrivingSample,terrain:Terra
   }
   const outside=contact.leftOutside||contact.rightOutside;
   if(driver.recentering||(source.legacySpeed<=0&&outside))return {...base,driving:sample(source),mode:'recenter'};
-  const moved=advanceDriving(source,{...input,throttle:input.throttle&&!outside},source.manual,q(dt),false,profile);
+  const moved=advanceDriving(source,{...input,throttle:input.throttle&&!outside},source.manual,q(dt),false,profile,outside?undefined:brakeFeel);
   moved.legacySpeed=applyRoadSurfaceDrag(moved.legacySpeed,sampleRoadSurface(source.lateral,start.row.gap,outgoing.terrain,outgoing.roadTerrain),outgoing.terrain,q(dt));
   if(!outside&&slideDelta!==0)moved.lateral=q(moved.lateral+q(slideDelta));
   if(!outside&&bumpDelta!==0)moved.lateral=q(moved.lateral+q(bumpDelta));

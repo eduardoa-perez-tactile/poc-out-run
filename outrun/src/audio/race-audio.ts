@@ -1,6 +1,6 @@
 import {app,audio,gameengine,defineSystem,query,read,type AudioVoice,type SoundOptions} from '@gameengine/runtime';
 import {createEffect,defineUI,onCleanup,useResource} from '@gameengine/ui';
-import {RaceState,RaceMode,DrivingState,DrivingInput,RouteDriver,RouteTrafficCoordinates,TerrainDriver,CrashDriver,TrafficPool,NearMissCombo,SlipstreamState,CornerSlideState,CollisionBumpState,CollisionWarningState,CornerExitState,RivalEncounter,CornerEntryFeedback} from '../schema.gen.ts';
+import {RaceState,RaceMode,DrivingState,DrivingInput,RouteDriver,RouteTrafficCoordinates,TerrainDriver,CrashDriver,TrafficPool,NearMissCombo,SlipstreamState,CornerSlideState,CollisionBumpState,CollisionWarningState,CornerExitState,RivalEncounter,CornerEntryFeedback,TrailBrakeState} from '../schema.gen.ts';
 import {originalRouteSources} from '../content/route-boot.ts';
 import type {SourceBiomeId} from '../content/biome.ts';
 import {sampleRoadSurface,type RoadSurfaceSample} from '../sim/road-surface-math.ts';
@@ -14,7 +14,7 @@ export interface RaceAudioSample {
   skidding:boolean;offRoad:boolean;traffic:number;trafficPan:number;
   nearMisses?:number;nearSide?:number;
   draftCharge?:number;boosting?:boolean;boostCount?:number;
-  sliding?:boolean;slideGrip?:number;gripWarning?:number;
+  sliding?:boolean;slideGrip?:number;gripWarning?:number;brakePressure?:number;trailTurnIn?:number;
   cornerExits?:number;cornerExitNoticeTicks?:number;cornerExitQuality?:number;
   rivalWins?:number;rivalPhase?:number;rivalNoticeTicks?:number;
   forkMapEpoch?:number;forkAvailable?:boolean;forkLocked?:boolean;forkSide?:number;
@@ -237,10 +237,16 @@ export class RaceAudioController {
     if(driving&&accelerating&&(!previous||previous.speed<=0))this.cue('engineStart',50,0.5);
     const pitch=clamp((0.75+sample.speed/360+(sample.gear?0:0.1))*(sample.boosting?1.06:1),0.75,1.9);
     this.loop('engineRun',driving&&!crashing&&!braking,accelerating?0.38:0.24,pitch);
-    this.loop('brake',driving&&!crashing&&braking,0.35,pitch);
+    const pressure=sample.brakePressure===undefined?undefined:clamp(sample.brakePressure,0,1);
+    // Keep the original held brake voice, with a gentler bite and pressure-led
+    // release tail. Proof/ending samples without the new state retain source gain.
+    const brakeGain=pressure===undefined?.35:braking?.1+pressure*.3:pressure*.4;
+    this.loop('brake',driving&&!crashing&&(braking||(pressure??0)>.02),brakeGain,
+      pressure===undefined?pitch:pitch*(.9+pressure*.1));
     const slideIntensity=sample.sliding?clamp((1-(sample.slideGrip??1))/.35,0,1):0;
     // Ease the same original tire voice into a slide rather than stacking a new loop.
-    const grip=phase===1&&!sample.offRoad&&!sample.sliding?clamp(sample.gripWarning??0,0,1):0;
+    const trailLoad=clamp((sample.trailTurnIn??0)/.18,0,1)*.5;
+    const grip=phase===1&&!sample.offRoad&&!sample.sliding?clamp(Math.max(sample.gripWarning??0,trailLoad),0,1):0;
     this.loop('skid',driving&&!crashing&&(sample.skidding||slideIntensity>0||grip>.05),
       slideIntensity>0?.18+slideIntensity*.22:sample.skidding?.4:.06+grip*.08,1+slideIntensity*.06);
     const surface=sample.roadSurface;
@@ -332,10 +338,10 @@ export const RaceAudioPresentation=defineSystem({
   name:'RaceAudioPresentation',stage:'LateUpdate',after:['RaceAudioLifecycle','CollisionWarningPresentation','CornerEntryFeedbackPresentation'],
   query:query(read(RouteDriver),read(RouteTrafficCoordinates),read(TerrainDriver),read(CrashDriver),read(TrafficPool)),
   runIf:{any:[{query:query(read(RouteDriver))},{resource:RaceState,field:'initialized',value:true}]},
-  resources:[read(RaceState),read(RaceMode),read(DrivingState),read(DrivingInput),read(NearMissCombo),read(SlipstreamState),read(CornerSlideState),read(CollisionBumpState),read(CollisionWarningState),read(CornerExitState),read(RivalEncounter),read(CornerEntryFeedback)],
+  resources:[read(RaceState),read(RaceMode),read(DrivingState),read(DrivingInput),read(NearMissCombo),read(SlipstreamState),read(CornerSlideState),read(CollisionBumpState),read(CollisionWarningState),read(CornerExitState),read(RivalEncounter),read(CornerEntryFeedback),read(TrailBrakeState)],
   run(ctx,q){
     if(!activeController||ctx.step===0)return;
-    const race=ctx.get(RaceState),driving=ctx.get(DrivingState),held=ctx.get(DrivingInput),combo=ctx.get(NearMissCombo),slipstream=ctx.get(SlipstreamState),slide=ctx.get(CornerSlideState),bump=ctx.get(CollisionBumpState),warning=ctx.get(CollisionWarningState),exit=ctx.get(CornerExitState),rival=ctx.get(RivalEncounter),cornerEntry=ctx.get(CornerEntryFeedback),source=originalRouteSources(ctx.get(RaceMode).value);
+    const race=ctx.get(RaceState),driving=ctx.get(DrivingState),held=ctx.get(DrivingInput),combo=ctx.get(NearMissCombo),slipstream=ctx.get(SlipstreamState),slide=ctx.get(CornerSlideState),bump=ctx.get(CollisionBumpState),warning=ctx.get(CollisionWarningState),exit=ctx.get(CornerExitState),rival=ctx.get(RivalEncounter),cornerEntry=ctx.get(CornerEntryFeedback),trail=ctx.get(TrailBrakeState),source=originalRouteSources(ctx.get(RaceMode).value);
     if(!race.initialized||q.count!==1){activeController.deactivate();return;}
     for(const chunk of q.chunks())for(let row=0;row<chunk.length;row++){
       const route=chunk.get(RouteDriver,row),coordinates=chunk.get(RouteTrafficCoordinates,row),terrain=chunk.get(TerrainDriver,row),crash=chunk.get(CrashDriver,row),pool=chunk.get(TrafficPool,row);
@@ -358,6 +364,10 @@ export const RaceAudioPresentation=defineSystem({
         roadSurface,surfaceStep:ctx.step,skidding:terrain.skidding,offRoad:terrain.leftOutside||terrain.rightOutside,nearMisses:combo.raceEpoch===race.raceEpoch?combo.totalEvents:0,nearSide:combo.lastSide,
         sliding:(race.phase===1||((race.phase===8||race.phase===9)&&race.resumePhase===1))&&slide.initialized&&slide.raceEpoch===race.raceEpoch&&slide.active,
         slideGrip:slide.grip,
+        brakePressure:trail.initialized&&trail.raceEpoch===race.raceEpoch&&trail.mapEpoch===route.mapEpoch&&
+          trail.lastStep===ctx.step&&trail.lastImpactCount===crash.consumedAcceptedCount?trail.pressure:undefined,
+        trailTurnIn:trail.initialized&&trail.raceEpoch===race.raceEpoch&&trail.mapEpoch===route.mapEpoch&&
+          trail.lastStep===ctx.step&&trail.lastImpactCount===crash.consumedAcceptedCount?trail.turnIn:0,
         gripWarning:cornerEntry.initialized&&cornerEntry.raceEpoch===race.raceEpoch&&cornerEntry.routeEpoch===route.routeEpoch&&
           cornerEntry.mapEpoch===route.mapEpoch&&cornerEntry.mapId===route.mapId?cornerEntry.gripWarning:0,
         rivalWins:rival.initialized&&rival.raceEpoch===race.raceEpoch&&rival.routeEpoch===route.routeEpoch?rival.winCount:0,

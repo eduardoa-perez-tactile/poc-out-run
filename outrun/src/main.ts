@@ -52,3 +52,5 @@ export {CaptureKeyboardBindings} from './input/keyboard-bindings.ts';
 export {KeyboardBindingsOverlay,KeyboardBindingsPresentation} from './ui/keyboard-bindings.tsx';
 
 export {ReconcileRivalEncounter} from './sim/rival-encounter.ts';
+
+export {BeginTrailBraking,FinishTrailBraking} from './sim/trail-brake.ts';

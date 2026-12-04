@@ -3961,6 +3961,86 @@ export const schemaIr = {
       "package": "OutRun"
     },
     {
+      "name": "TrailBrakeState",
+      "kind": "resource",
+      "sim": true,
+      "fields": [
+        {
+          "name": "initialized",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
+          "name": "raceEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "mapEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "lastStep",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "lastImpactCount",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "held",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
+          "name": "heldTicks",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "turnTicks",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "rearmTicks",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "pressure",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "turnIn",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "deceleration",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        }
+      ],
+      "package": "OutRun"
+    },
+    {
       "name": "VehicleFeedback",
       "kind": "resource",
       "sim": false,
@@ -6896,6 +6976,37 @@ export interface TrafficResetRequestedValue {
 }
 /** TrafficResetRequested (event, sim) */
 export const TrafficResetRequested = typeToken<TrafficResetRequestedViews, TrafficResetRequestedValue>('TrafficResetRequested', 'event', { sig: 'mapId:u32:1,population:u32:1,seedLo:u32:1,seedHi:u32:1,originZ:f32:1', read: (v: TrafficResetRequestedViews, i: number, o: Record<string, unknown>) => { o.mapId = v.mapId[i]; o.population = v.population[i]; o.seedLo = v.seedLo[i]; o.seedHi = v.seedHi[i]; o.originZ = v.originZ[i]; return o; } });
+
+export interface TrailBrakeStateViews {
+  initialized: Uint8Array;
+  raceEpoch: Uint32Array;
+  mapEpoch: Uint32Array;
+  lastStep: Uint32Array;
+  lastImpactCount: Uint32Array;
+  held: Uint8Array;
+  heldTicks: Uint32Array;
+  turnTicks: Uint32Array;
+  rearmTicks: Uint32Array;
+  pressure: Float32Array;
+  turnIn: Float32Array;
+  deceleration: Float32Array;
+}
+export interface TrailBrakeStateValue {
+  initialized: boolean;
+  raceEpoch: number;
+  mapEpoch: number;
+  lastStep: number;
+  lastImpactCount: number;
+  held: boolean;
+  heldTicks: number;
+  turnTicks: number;
+  rearmTicks: number;
+  pressure: number;
+  turnIn: number;
+  deceleration: number;
+}
+/** TrailBrakeState (resource, sim) */
+export const TrailBrakeState = typeToken<TrailBrakeStateViews, TrailBrakeStateValue>('TrailBrakeState', 'resource', { sig: 'initialized:bool:1,raceEpoch:u32:1,mapEpoch:u32:1,lastStep:u32:1,lastImpactCount:u32:1,held:bool:1,heldTicks:u32:1,turnTicks:u32:1,rearmTicks:u32:1,pressure:f32:1,turnIn:f32:1,deceleration:f32:1', read: (v: TrailBrakeStateViews, i: number, o: Record<string, unknown>) => { o.initialized = v.initialized[i] !== 0; o.raceEpoch = v.raceEpoch[i]; o.mapEpoch = v.mapEpoch[i]; o.lastStep = v.lastStep[i]; o.lastImpactCount = v.lastImpactCount[i]; o.held = v.held[i] !== 0; o.heldTicks = v.heldTicks[i]; o.turnTicks = v.turnTicks[i]; o.rearmTicks = v.rearmTicks[i]; o.pressure = v.pressure[i]; o.turnIn = v.turnIn[i]; o.deceleration = v.deceleration[i]; return o; } });
 
 export interface VehicleFeedbackViews {
   enabled: Uint8Array;

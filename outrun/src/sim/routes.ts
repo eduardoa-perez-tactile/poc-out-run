@@ -1,9 +1,10 @@
 import {defineSystem,query,read,write} from '@gameengine/runtime';
 import {RouteDriver,RouteTrafficCoordinates,RouteResetRequested,RouteForkChosen,RouteBiomeEntered,
   RouteCheckpointPassed,RouteGoalEntered,TerrainDriver,CrashDriver,TrafficPool,CollisionDriver,DrivingState,DrivingInput,
-  RaceOwner,RaceState,RaceMode,PreRaceSelection,SlipstreamState,CornerSlideState,CornerExitState,CollisionBumpState,type RouteDriverValue} from '../schema.gen.ts';
+  RaceOwner,RaceState,RaceMode,PreRaceSelection,SlipstreamState,CornerSlideState,CornerExitState,CollisionBumpState,TrailBrakeState,type RouteDriverValue} from '../schema.gen.ts';
 import {originalRouteSources} from '../content/route-boot.ts';
 import {resetRouteDriver,advanceRouteState,type RouteDriverState,type RouteGradient} from './route-math.ts';
+import {trailBrakeFeel} from './trail-brake-math.ts';
 import {selectedVehicleHandling} from './vehicle-handling.ts';
 import {prepareRoutePlayerTick} from './route-driving-math.ts';
 import {prepareGoalPlayerTick} from './goal-driving.ts';
@@ -20,7 +21,7 @@ export const AdvanceRoute=defineSystem({
   name:'AdvanceRoute',after:['AdvanceDriving'],before:['AdvanceTraffic'],
   runIf:{query:query(read(RouteDriver))},
   queries:{owners:query(write(RouteDriver),read(TerrainDriver),read(CrashDriver),read(TrafficPool),read(CollisionDriver),read(RouteTrafficCoordinates)),raceOwners:query(read(RaceOwner))},
-  resources:[write(DrivingState),write(DrivingInput),read(RaceState),read(RaceMode),read(PreRaceSelection),read(SlipstreamState),read(CornerSlideState),read(CornerExitState),read(CollisionBumpState)],events:[RouteResetRequested],
+  resources:[write(DrivingState),write(DrivingInput),read(RaceState),read(RaceMode),read(PreRaceSelection),read(SlipstreamState),read(CornerSlideState),read(CornerExitState),read(CollisionBumpState),read(TrailBrakeState)],events:[RouteResetRequested],
   run(ctx,{owners,raceOwners}){
     if(owners.count!==1)throw new Error('Route requires one co-owned terrain/traffic/contact/crash/integer-coordinate entity');
     let request:import('../schema.gen.ts').RouteResetRequestedValue|undefined;
@@ -73,7 +74,7 @@ export const AdvanceRoute=defineSystem({
           raceOwners.count===1&&ctx.get(RaceState).initialized&&ctx.get(SlipstreamState).raceEpoch===ctx.get(RaceState).raceEpoch?ctx.get(SlipstreamState).extraSpeed:0,
           raceOwners.count===1&&ctx.get(RaceState).initialized&&ctx.get(CornerExitState).raceEpoch===ctx.get(RaceState).raceEpoch&&ctx.get(CornerExitState).mapEpoch===old.mapEpoch&&ctx.get(CornerExitState).lastStep===ctx.step?ctx.get(CornerExitState).extraSpeed:0),
         raceOwners.count===1&&ctx.get(RaceState).initialized&&ctx.get(CornerSlideState).raceEpoch===ctx.get(RaceState).raceEpoch&&ctx.get(CornerSlideState).lastStep===ctx.step?ctx.get(CornerSlideState).lateralDelta:0,
-        raceOwners.count===1&&ctx.get(RaceState).initialized&&ctx.get(CollisionBumpState).raceEpoch===ctx.get(RaceState).raceEpoch&&ctx.get(CollisionBumpState).lastStep===ctx.step?ctx.get(CollisionBumpState).delta:0,selectedVehicleHandling(ctx.get(PreRaceSelection)));
+        raceOwners.count===1&&ctx.get(RaceState).initialized&&ctx.get(CollisionBumpState).raceEpoch===ctx.get(RaceState).raceEpoch&&ctx.get(CollisionBumpState).lastStep===ctx.step?ctx.get(CollisionBumpState).delta:0,selectedVehicleHandling(ctx.get(PreRaceSelection)),raceOwners.count===1&&ctx.get(RaceState).initialized?trailBrakeFeel(ctx.get(TrailBrakeState),ctx.get(RaceState).raceEpoch,old.mapEpoch,ctx.step):undefined);
       if(terrain.roadSide!==0&&terrain.roadSide!==1)throw new Error('Invalid prior canonical road side');
       const transition=advanceRouteState(old,prepared.driving.distance,terrain.roadSide,true,content,ctx.rng,ctx.step,raceMode);
       ctx.set(DrivingState,{previousDistance:old.camera,previousLateral:driving.lateral[0]!});
