@@ -44,8 +44,9 @@ source art/UVs, scale growth, frame timing, lifetime, body placement and other d
 
 Camera feedback extends the same optical world transform, without new art or moving the HUD.
 Anticipation samples current/12/24-row road curves (25/45/30% weighting), respecting mirrored
-carriageways. At full speed, bend anticipation is bounded to0.8% of viewport width and slide
-sway to0.4%, with smooth settling. A side hit supplies a strength-scaled horizontal recoil;
+carriageways. At full speed, bend anticipation is bounded to0.25% of viewport width and slide
+sway to0.1%, with slower smooth settling (rates2.5/3.5). The original road projection
+already conveys the bend; these smaller offsets keep steering visually stable. A side hit supplies a strength-scaled horizontal recoil;
 a front/rear hit supplies the corresponding vertical recoil, with one small springback over
 0.24seconds. Total lateral movement is capped at1.9% of viewport width, vertical at0.6% of
 viewport height. No random continuous shake is added.
