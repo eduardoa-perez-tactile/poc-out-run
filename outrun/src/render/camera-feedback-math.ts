@@ -23,11 +23,11 @@ export function advanceCameraFeedback(previous:Readonly<CameraFeedbackVisual>,in
   const elapsed=Math.max(0,seconds),dt=Math.min(elapsed,.25),moving=clamp(speed/160,0,1);
   const ease=(rate:number)=>1-Math.exp(-rate*dt);
   // A positive source curve projects the road to the right: move the world left
-  // to look into that bend. Anticipation is less than 1% of viewport width.
-  const cornerTarget=racing?-clamp(input.curve/3,-1,1)*moving*.016:0;
-  const swayTarget=racing?-clamp(input.slip,-1,1)*moving*.008:0;
-  state.corner+=(cornerTarget-state.corner)*ease(4.5);
-  state.sway+=(swayTarget-state.sway)*ease(7);
+  // to look into that bend. Keep anticipation subtle beside the source road projection.
+  const cornerTarget=racing?-clamp(input.curve/3,-1,1)*moving*.005:0;
+  const swayTarget=racing?-clamp(input.slip,-1,1)*moving*.002:0;
+  state.corner+=(cornerTarget-state.corner)*ease(2.5);
+  state.sway+=(swayTarget-state.sway)*ease(3.5);
   const hit=!reset&&racing&&input.impactCount>state.impactCount;
   state.impactCount=input.impactCount;
   if(hit){

@@ -1,5 +1,7 @@
 import {math} from '@gameengine/runtime';
 
+import {BALANCED_HANDLING,type VehicleHandlingProfile} from './vehicle-handling.ts';
+
 const q=math.fround;
 export const SLIDE_MIN_SPEED=135,SLIDE_LOAD_TICKS=18,SLIDE_MAX_TICKS=45;
 export const SLIDE_MAX_DELTA=q(.0045);
@@ -23,7 +25,7 @@ const approach=(value:number,target:number,amount:number)=>q(value+Math.max(-amo
 /** turn is the signed curve on the occupied carriageway, held is -1/0/+1.
  * One short slide per sustained hard-turn episode; no periodic unattended drift.
  * Output is folded into the ordinary steering sweep, never applied afterwards. */
-export function advanceCornerSlide(previous:Readonly<CornerSlideValue>,input:Readonly<CornerSlideInput>):CornerSlideValue {
+export function advanceCornerSlide(previous:Readonly<CornerSlideValue>,input:Readonly<CornerSlideInput>,profile:Readonly<VehicleHandlingProfile>=BALANCED_HANDLING):CornerSlideValue {
   const reset=!previous.initialized||previous.raceEpoch!==input.raceEpoch||previous.mapEpoch!==input.mapEpoch||
     input.step<previous.lastStep||input.impactCount<previous.lastImpactCount;
   let next=reset?emptyCornerSlide(input.raceEpoch,input.mapEpoch,input.impactCount):{...previous};
@@ -39,8 +41,8 @@ export function advanceCornerSlide(previous:Readonly<CornerSlideValue>,input:Rea
   if(next.slip===0){
     next.slideTicks=0;
     if(hard&&!next.latched){
-      next.loadTicks=Math.min(SLIDE_LOAD_TICKS,next.loadTicks+1);
-      if(next.loadTicks===SLIDE_LOAD_TICKS){next.slip=q(-turnSign/24);next.slideTicks=1;next.latched=true;}
+      next.loadTicks=Math.min(profile.slideLoadTicks,next.loadTicks+1);
+      if(next.loadTicks===profile.slideLoadTicks){next.slip=q(-turnSign/24);next.slideTicks=1;next.latched=true;}
     }
   }else{
     const counter=input.held!==0&&input.held===(next.slip<0?-1:1);
@@ -48,7 +50,7 @@ export function advanceCornerSlide(previous:Readonly<CornerSlideValue>,input:Rea
     // the car rapidly. Lifting, braking or releasing steering also restores grip.
     if(!hard||counter||next.slideTicks>=SLIDE_MAX_TICKS){
       const recovery=input.brake ? .16 : counter ? .15 : !input.throttle ? .1 : .075;
-      next.slip=approach(next.slip,0,recovery);
+      next.slip=approach(next.slip,0,profile.slideRecovery===1?recovery:q(recovery*profile.slideRecovery));
     }else{
       next.slideTicks++;
       next.slip=approach(next.slip,-turnSign,1/24);

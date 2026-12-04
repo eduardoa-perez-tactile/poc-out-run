@@ -4,6 +4,7 @@ import {RouteDriver,RouteTrafficCoordinates,RouteResetRequested,RouteForkChosen,
   RaceOwner,RaceState,RaceMode,PreRaceSelection,SlipstreamState,CornerSlideState,CornerExitState,CollisionBumpState,type RouteDriverValue} from '../schema.gen.ts';
 import {originalRouteSources} from '../content/route-boot.ts';
 import {resetRouteDriver,advanceRouteState,type RouteDriverState,type RouteGradient} from './route-math.ts';
+import {selectedVehicleHandling} from './vehicle-handling.ts';
 import {prepareRoutePlayerTick} from './route-driving-math.ts';
 import {prepareGoalPlayerTick} from './goal-driving.ts';
 import {combinedCornerExitSpeed} from './corner-exit-math.ts';
@@ -72,7 +73,7 @@ export const AdvanceRoute=defineSystem({
           raceOwners.count===1&&ctx.get(RaceState).initialized&&ctx.get(SlipstreamState).raceEpoch===ctx.get(RaceState).raceEpoch?ctx.get(SlipstreamState).extraSpeed:0,
           raceOwners.count===1&&ctx.get(RaceState).initialized&&ctx.get(CornerExitState).raceEpoch===ctx.get(RaceState).raceEpoch&&ctx.get(CornerExitState).mapEpoch===old.mapEpoch&&ctx.get(CornerExitState).lastStep===ctx.step?ctx.get(CornerExitState).extraSpeed:0),
         raceOwners.count===1&&ctx.get(RaceState).initialized&&ctx.get(CornerSlideState).raceEpoch===ctx.get(RaceState).raceEpoch&&ctx.get(CornerSlideState).lastStep===ctx.step?ctx.get(CornerSlideState).lateralDelta:0,
-        raceOwners.count===1&&ctx.get(RaceState).initialized&&ctx.get(CollisionBumpState).raceEpoch===ctx.get(RaceState).raceEpoch&&ctx.get(CollisionBumpState).lastStep===ctx.step?ctx.get(CollisionBumpState).delta:0);
+        raceOwners.count===1&&ctx.get(RaceState).initialized&&ctx.get(CollisionBumpState).raceEpoch===ctx.get(RaceState).raceEpoch&&ctx.get(CollisionBumpState).lastStep===ctx.step?ctx.get(CollisionBumpState).delta:0,selectedVehicleHandling(ctx.get(PreRaceSelection)));
       if(terrain.roadSide!==0&&terrain.roadSide!==1)throw new Error('Invalid prior canonical road side');
       const transition=advanceRouteState(old,prepared.driving.distance,terrain.roadSide,true,content,ctx.rng,ctx.step,raceMode);
       ctx.set(DrivingState,{previousDistance:old.camera,previousLateral:driving.lateral[0]!});

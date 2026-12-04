@@ -94,7 +94,7 @@
           "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
         },
         "fontSize": 34,
-        "color": "#ff5555ff",
+        "color": "#00c594ff",
         "textAlign": "center",
         "outline": 1,
         "outlineColor": "#000000ff",
@@ -491,6 +491,9 @@
                 0.2
               ],
               "ty": 0
+            },
+            "pc_hint": {
+              "hide": true
             }
           }
         },
