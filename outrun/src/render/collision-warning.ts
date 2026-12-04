@@ -20,13 +20,18 @@ export const CollisionWarningPresentation=defineSystem({
     if(owners.count!==1||!race.initialized||!driving.active){clear();return;}
     for(const chunk of owners.chunks())for(let row=0;row<chunk.length;row++){
       const route=chunk.get(RouteDriver,row),pool=chunk.get(TrafficPool,row),terrain=chunk.get(TerrainDriver,row),crash=chunk.get(CrashDriver,row);
-      if(!chunk.get(RaceOwner,row).enabled||!route.initialized||route.goalEntered||route.routeEpoch!==race.routeEpoch||crash.phase!==0||terrain.recentering){clear();return;}
+      if(!chunk.get(RaceOwner,row).enabled||!route.initialized||route.pending||route.goalEntered||route.routeEpoch!==race.routeEpoch||crash.phase!==0||terrain.recentering){clear();return;}
+      const coordinates=chunk.get(RouteTrafficCoordinates,row);
+      if(!pool.initialized||pool.mapId!==route.mapId||!coordinates.initialized||
+        coordinates.mapEpoch!==route.mapEpoch||coordinates.routeEpoch!==route.routeEpoch){clear();return;}
       if((race.phase===RacePhase.Paused||race.phase===RacePhase.Resuming)){
-        if(previous.raceEpoch!==race.raceEpoch||previous.mapEpoch!==route.mapEpoch)clear();
+        if(previous.raceEpoch!==race.raceEpoch||previous.mapEpoch!==route.mapEpoch||
+          previous.slot>=pool.population||!pool.active[previous.slot]||pool.parked[previous.slot]||
+          pool.generation[previous.slot]!==previous.generation)clear();
         return;
       }
       if(race.phase!==RacePhase.Racing||!driving.playing){clear();return;}
-      const coordinates=chunk.get(RouteTrafficCoordinates,row),bump=ctx.get(CollisionBumpState),boost=ctx.get(SlipstreamState);
+      const bump=ctx.get(CollisionBumpState),boost=ctx.get(SlipstreamState);
       const data=originalRouteSources(ctx.get(RaceMode).value).get(route.mapId as SourceBiomeId,route.gradient as -1|0|1);
       const grace=bump.initialized&&bump.raceEpoch===race.raceEpoch&&bump.mapEpoch===route.mapEpoch&&bump.graceTicks>0&&bump.contactKind===2
         ?{mapId:bump.contactMapId,id:bump.contactId,epoch:bump.contactEpoch,generation:bump.contactGeneration}:undefined;
@@ -44,7 +49,9 @@ export const CollisionWarningPresentation=defineSystem({
         sourceProjectionStats.playerSampleZ,sourceProjectionStats.lateral,pool.motionTicks[threat.slot]!);
       const view=ctx.get(ViewInfo),projected=trafficProjection(data,z,offset,pool.side[threat.slot]!,model.frames[frame-1]!,model.scale,
         view.width/Math.max(1,view.height),TRAFFIC_SOURCE.atlas.sizePx);
-      if(!projected){clear();return;}
+      // Lower-corner brackets require the actual rear/ground contact to be
+      // visible. Do not invent a floating contact at a hill's clipping plane.
+      if(!projected||projected.fraction<.999){clear();return;}
       ctx.set(CollisionWarningState,{active:true,level:threat.level,slot:threat.slot,generation:threat.generation,seconds:threat.seconds,
         left:projected.left,right:projected.right,bottom:projected.bottom,top:projected.top,raceEpoch:race.raceEpoch,mapEpoch:route.mapEpoch});
     }

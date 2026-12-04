@@ -2,13 +2,14 @@
 import {defineSystem,query,read,write,meshes,assets,MaterialOverrides,MeshRenderer,ViewInfo,RenderTime,RenderStatus,
   entityIndex,entityGen,type MeshArrays} from '@gameengine/runtime';
 import {RouteDriver,RouteTrafficCoordinates,TerrainDriver,TrafficPool,CrashDriver,DrivingState,DrivingInput,
-  RouteLiveSlot,RouteLiveVisual,VehiclePreview,RaceState,RaceMode,RivalEncounter} from '../schema.gen.ts';
+  RouteLiveSlot,RouteLiveVisual,VehiclePreview,RaceState,RaceMode,RivalEncounter,CornerEntryFeedback,RouteChoiceFeedback} from '../schema.gen.ts';
 import {originalRouteSources} from '../content/route-boot.ts';
 import type {SourceBiomeId} from '../content/biome.ts';
 import {applySpeedProjection} from './speed-feedback-math.ts';
 import {getSpeedFeedback} from './speed-feedback.ts';
 import {rivalMarkerSlot} from './rival-marker.ts';
 import {SceneSpriteClock} from './scene-sprite-clock.ts';
+import type {SpatialRoadFeedback} from './spatial-road-feedback.ts';
 import {buildSourceRoad,sourceProjectionStats} from './source-projection.ts';
 import {buildTrafficComposite} from './traffic-buffers.ts';
 import {map01AtlasLookup} from './map01-art-buffers.ts';
@@ -50,7 +51,7 @@ function panorama(slot:number,layer:number,aspect:number,offset:number,size:read
 }
 
 export const RoutePresentation=defineSystem({
-  name:'RoutePresentation',stage:'LateUpdate',before:['VehiclePresentation'],
+  name:'RoutePresentation',stage:'LateUpdate',after:['CornerEntryFeedbackPresentation','RouteChoiceFeedbackPresentation'],before:['VehiclePresentation'],
   // Default resources exist before scheduling. Run once on each fresh world to
   // reconcile native private pins, then keep ownerless proof frames native-only.
   // Partial slot/actor loss and retained leases still enter the cleanup path.
@@ -65,10 +66,11 @@ export const RoutePresentation=defineSystem({
   ]},
   queries:{actors:query(read(RouteDriver),read(RouteTrafficCoordinates),read(TerrainDriver),read(TrafficPool),read(CrashDriver)),
     slots:query(read(RouteLiveSlot),write(MeshRenderer),write(MaterialOverrides))},
-  resources:[write(RouteLiveVisual),write(VehiclePreview),read(DrivingState),read(DrivingInput),read(RaceState),read(RaceMode),read(RivalEncounter),read(ViewInfo),read(RenderTime),read(RenderStatus)],
+  resources:[write(RouteLiveVisual),write(VehiclePreview),read(DrivingState),read(DrivingInput),read(RaceState),read(RaceMode),read(RivalEncounter),read(CornerEntryFeedback),read(RouteChoiceFeedback),read(ViewInfo),read(RenderTime),read(RenderStatus)],
   run(ctx,{actors,slots}){
     const source=originalRouteSources(ctx.get(RaceMode).value);
-    const sceneClock=ctx.local(()=>new SceneSpriteClock());
+    const local=ctx.local(()=>({sceneClock:new SceneSpriteClock(),spatial:undefined as SpatialRoadFeedback|undefined}));
+    const sceneClock=local.sceneClock;
     // Validate authored slots even when their actor is absent. An inactive
     // optional presenter must still report malformed/duplicate slot ownership.
     let slotMask=0;
@@ -109,7 +111,7 @@ export const RoutePresentation=defineSystem({
       clear();releaseAll();
       if(state.ownerValid)ctx.set(VehiclePreview,{enabled:false,useWheelEffects:false,hidden:false});
       state.ownerValid=false;state.ioReady=state.renderSettled=state.failed=false;state.swapping=false;
-      ctx.set(RouteLiveVisual,state);readinessInitialized=false;routePresentationStats.ready=false;return;
+      ctx.set(RouteLiveVisual,state);readinessInitialized=false;routePresentationStats.ready=false;local.spatial=undefined;return;
     }
     if(ctx.step===0)return;
     const time=ctx.get(RenderTime),view=ctx.get(ViewInfo),render=ctx.get(RenderStatus);
@@ -131,6 +133,7 @@ export const RoutePresentation=defineSystem({
         state.lastFrame=time.frame;state.lastStep=ctx.step;
       }
       if(handoff){
+        local.spatial=undefined;
         // Transfer exactly the acquired prefetch lease. An unobserved choice
         // cannot leave a third family pinned when the physical map changes.
         if(state.ownsActive&&state.active!==route.mapId){assets.release(group(state.active));state.ownsActive=false;}
@@ -192,13 +195,24 @@ export const RoutePresentation=defineSystem({
       const trafficSamples=traffic.sample(data,pool,coordinates,time.alpha,driving.playing);
       const race=ctx.get(RaceState),racing=race.phase===1||((race.phase===8||race.phase===9)&&race.resumePhase===1);
       const rivalSlot=racing?rivalMarkerSlot(ctx.get(RivalEncounter),pool,race.raceEpoch,route.routeEpoch):-1;
+      const guidanceValid=racing&&race.initialized&&driving.active&&race.routeEpoch===route.routeEpoch&&
+        !route.goalEntered&&crash.phase===0&&!terrain.recentering&&!terrain.leftOutside&&!terrain.rightOutside;
+      if(!guidanceValid)local.spatial=undefined;
+      else if(race.phase===1){
+        const entry=ctx.get(CornerEntryFeedback),choice=ctx.get(RouteChoiceFeedback);
+        const owns=(value:{initialized:boolean;raceEpoch:number;routeEpoch:number;mapEpoch:number;mapId:number})=>
+          value.initialized&&value.raceEpoch===race.raceEpoch&&value.routeEpoch===route.routeEpoch&&value.mapEpoch===route.mapEpoch&&value.mapId===route.mapId;
+        const fork=owns(choice)&&choice.approaching;
+        const braking=!fork&&owns(entry)&&entry.visible&&entry.advice>0;
+        local.spatial=fork||braking?{fork,braking,urgent:entry.advice===2,bendRow:entry.bendRow,side:terrain.roadSide}:undefined;
+      }
       let composite:MeshArrays;
       if(environment.kind==='map1'){
         // Root-owned optional palette override preserves the old default API.
-        upload(0,buildSourceRoad(data,currentView.cameraOriginZ,currentView.lateral,aspect,state.palette));
+        upload(0,buildSourceRoad(data,currentView.cameraOriginZ,currentView.lateral,aspect,state.palette,local.spatial));
         composite=buildTrafficComposite(data,width,aspect,atlas,traffic.map01Pool,1,false,sceneFrames,rivalSlot);
       }else{
-        composite=buffers.build(data,{...currentView,viewWidth:width,aspect},environment.manifest,trafficSamples,state.palette,sceneFrames,rivalSlot);
+        composite=buffers.build(data,{...currentView,viewWidth:width,aspect},environment.manifest,trafficSamples,state.palette,sceneFrames,rivalSlot,local.spatial);
         upload(0,buffers.road);
       }
       const stats=assets.stats(),required=[group(route.mapId),SHARED];

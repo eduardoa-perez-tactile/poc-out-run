@@ -24,6 +24,27 @@ source environment props remain authored. Rival identity is a small static sourc
 diamond tied to the actual NPC lifetime, replacing its persistent chase card. Core race HUD
 and unrelated checkpoint/route/results screens stay intact.
 
+## Spatial driving feedback (#207)
+
+Use the approved automotive-style spatial concept in the original coastal/biome road palette,
+with crisp geometry rather than a new texture family. Logical geometry anchors to each source
+road strip and its hill clip; the presentation follows the existing optical camera transform.
+Thin cyan corridor edges and three spaced, flat amber/orange/red braking bands prepare a bend
+only while the existing corner advice calls for slowing. Blend their colors over the local
+asphalt so its alternating surface and original lane marks remain readable. The bands lie on
+the road, never upright. No arrowheads, chevrons, labels, glow, flashing or camera changes.
+
+At a real ORIGINAL fork, quiet guides follow both actual paved arms, without crossing the
+median or recommending a destination. Fork guidance replaces the route-choice text card and
+takes priority over braking bands. Sequential modes and the shared goal do not invent a fork.
+Small amber/red lower-rear corner brackets identify only the existing closing-traffic threat;
+they do not box in every vehicle or cover the player. Original car art and actual brake lamps
+remain intact. Pause freezes guidance and map/owner changes clear its presentation cache.
+Reduced motion needs no extra animation: the geometry is attached to the existing road view.
+
+Review a native bend/traffic and fork frame at landscape gameplay scale. This approval concept
+defines shape and placement; it is not a runtime asset or proof of readability at full speed.
+
 Design adaptations from official driver-assistance HMI guidance: spatially align direction,
 keep routine states quiet, escalate only actionable advice, and distinguish requested action
 from actual vehicle state. These are arcade feedback conventions, not autonomous controls.
