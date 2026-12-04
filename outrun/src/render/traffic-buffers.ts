@@ -9,9 +9,10 @@ import {VISIBLE_SEGMENTS} from './road-projection.ts';
 import {trafficProjection,trafficSourceFrame} from './traffic-sprites.ts';
 import {appendTrafficIntentLight} from './traffic-intent-lights.ts';
 import {appendRivalMarker} from './rival-marker.ts';
+import {appendRoadsideChevrons,ROADSIDE_CHEVRON_QUADS,type RoadsideChevronCue} from './roadside-chevrons.ts';
 
-export const TRAFFIC_COMPOSITE_CAPACITY=354;
-export const TRAFFIC_COMPOSITE_BYTES=89208;
+export const TRAFFIC_COMPOSITE_CAPACITY=354+ROADSIDE_CHEVRON_QUADS;
+export const TRAFFIC_COMPOSITE_BYTES=TRAFFIC_COMPOSITE_CAPACITY*252;
 const composite=new ProjectionBuffers(TRAFFIC_COMPOSITE_CAPACITY),cars=new ProjectionBuffers(32),signal=new ProjectionBuffers(2);
 const uvs1=new Float32Array(TRAFFIC_COMPOSITE_CAPACITY*8);
 const arrays:MeshArrays={...composite.arrays,uvs1};
@@ -19,7 +20,7 @@ const heads=new Int16Array(VISIBLE_SEGMENTS),tails=new Int16Array(VISIBLE_SEGMEN
 const white=new Uint8Array([255,255,255]);
 export const trafficCompositeStats={capacity:TRAFFIC_COMPOSITE_CAPACITY,selected:0,candidates:0,visible:0,props:0,total:0,partial:0,hidden:0,
   // Full fixed typed-array API payload, not measured GPU upload bandwidth.
-  submittedBytes:TRAFFIC_COMPOSITE_BYTES};
+  submittedBytes:TRAFFIC_COMPOSITE_BYTES,chevrons:0};
 export const trafficCompositeSamples={
   kind:new Uint8Array(TRAFFIC_COMPOSITE_CAPACITY),segment:new Int32Array(TRAFFIC_COMPOSITE_CAPACITY),slot:new Int16Array(TRAFFIC_COMPOSITE_CAPACITY),
   frame:new Uint8Array(32),fraction:new Float32Array(32),left:new Float32Array(32),right:new Float32Array(32),bottom:new Float32Array(32),top:new Float32Array(32),
@@ -45,7 +46,7 @@ function appendQuad(source:MeshArrays,q:number,kind:number,segment:number,slot:n
 
 // The sole Map1 presenter calls this immediately after buildSourceRoad. All
 // storage is fixed presentation scratch; no supplied SIM array is mutated/kept.
-export function buildTrafficComposite(data:ReadonlySourceBiomeData,viewWidth:number,aspect:number,propAtlas:Map01Atlas,pool:TrafficPoolValue,alpha:number,playing:boolean,sceneFrames?:SceneSpriteFrames,rivalSlot=-1):MeshArrays{
+export function buildTrafficComposite(data:ReadonlySourceBiomeData,viewWidth:number,aspect:number,propAtlas:Map01Atlas,pool:TrafficPoolValue,alpha:number,playing:boolean,sceneFrames?:SceneSpriteFrames,rivalSlot=-1,chevrons?:Readonly<RoadsideChevronCue>):MeshArrays{
   if(pool.mapId!==1||!pool.initialized||![9,20,32].includes(pool.population))throw new Error('Traffic compositor requires initialized Map1 pool');
   const props=buildMap01ArtProps(data,viewWidth,aspect,propAtlas,sceneFrames),propCount=map01ArtStats.drawn;
   composite.reset();cars.reset();uvs1.fill(0);heads.fill(-1);tails.fill(-1);links.fill(-1);quadBySlot.fill(-1);
@@ -53,7 +54,7 @@ export function buildTrafficComposite(data:ReadonlySourceBiomeData,viewWidth:num
   trafficCompositeSamples.frame.fill(0);trafficCompositeSamples.fraction.fill(0);
   trafficCompositeSamples.left.fill(0);trafficCompositeSamples.right.fill(0);trafficCompositeSamples.bottom.fill(0);trafficCompositeSamples.top.fill(0);
   trafficCompositeStats.selected=pool.population;trafficCompositeStats.candidates=0;trafficCompositeStats.visible=0;
-  trafficCompositeStats.props=propCount;trafficCompositeStats.total=0;trafficCompositeStats.partial=0;trafficCompositeStats.hidden=0;
+  trafficCompositeStats.props=propCount;trafficCompositeStats.total=0;trafficCompositeStats.partial=0;trafficCompositeStats.hidden=0;trafficCompositeStats.chevrons=0;
   const t=playing?Math.max(0,Math.min(1,alpha)):1;
   const base=Math.floor(sourceProjectionStats.cameraOriginZ/data.segmentLength),playerZ=sourceProjectionStats.playerSampleZ;
   // The source projection publishes the exact player lateral passed to buildSourceRoad.
@@ -86,7 +87,9 @@ export function buildTrafficComposite(data:ReadonlySourceBiomeData,viewWidth:num
   }
   let prop=0;
   for(let n=VISIBLE_SEGMENTS-1;n>=0;n--){
-    const segment=base+n;
+    const segment=base+n,firstSign=composite.count;
+    trafficCompositeStats.chevrons+=appendRoadsideChevrons(composite,data,segment,aspect,chevrons);
+    for(let sign=firstSign;sign<composite.count;sign++)trafficCompositeSamples.segment[sign]=segment;
     while(prop<propCount){
       const propSegment=map01PropSamples.segment[prop]!;
       if(propSegment!==segment)break;

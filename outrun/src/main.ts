@@ -54,3 +54,5 @@ export {KeyboardBindingsOverlay,KeyboardBindingsPresentation} from './ui/keyboar
 export {ReconcileRivalEncounter} from './sim/rival-encounter.ts';
 
 export {BeginTrailBraking,FinishTrailBraking} from './sim/trail-brake.ts';
+
+export {OnCarSignalsPresentation} from './render/on-car-signals.ts';

@@ -10,7 +10,7 @@ export function rivalMarkerSlot(rival:Readonly<RivalEncounterValue>,pool:Readonl
     pool.initialized&&pool.epoch===rival.poolEpoch&&Number.isInteger(slot)&&slot>=0&&slot<pool.population&&
     pool.generation[slot]===rival.generation&&pool.active[slot]!==0&&pool.parked[slot]===0?slot:-1;
 }
-/** Two hard-edged triangles in the original yellow/navy palette. They share the
+/** A hard-edged yellow diamond with a dark rim in the original yellow/navy palette. They share the
  * car's painter slot and optical transform; the original car pixels stay intact. */
 export function appendRivalMarker(buffer:ProjectionBuffers,p:TrafficIntentBounds,sourceWidth:number,sourceHeight:number):number {
   const width=p.right-p.left;
@@ -22,7 +22,8 @@ export function appendRivalMarker(buffer:ProjectionBuffers,p:TrafficIntentBounds
     const insetX=layer===0?0:Math.max(ux*1.5,.003),insetY=layer===0?0:Math.max(uy*1.5,.003);
     const bottom=base+insetY,top=base+height-insetY,half=halfWidth-insetX;
     const q=buffer.count;
-    buffer.strip(center,center,bottom,center-half,center+half,top,p.depth,layer===0?dark:yellow);
+    const middle=(bottom+top)/2;
+    buffer.quad(center,bottom,center+half,middle,center,top,center-half,middle,p.depth,layer===0?dark:yellow);
     // Existing composite material alpha-zero convention selects opaque RGB.
     for(let vertex=0;vertex<4;vertex++)buffer.colors[q*16+vertex*4+3]=0;
   }
