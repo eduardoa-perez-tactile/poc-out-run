@@ -29,9 +29,12 @@ and unrelated checkpoint/route/results screens stay intact.
 Use the approved automotive-style spatial concept in the original coastal/biome road palette,
 with crisp geometry rather than a new texture family. Logical geometry anchors to each source
 road strip and its hill clip; the presentation follows the existing optical camera transform.
-Thin cyan corridor edges and three spaced, flat amber/orange/red braking bands prepare a bend
-only while the existing corner advice calls for slowing. Blend their colors over the local
-asphalt so its alternating surface and original lane marks remain readable. The bands lie on
+Thin cyan corridor edges prepare a bend and continue through its apex and exit, including at a
+safe speed. Three spaced, flat amber/orange/red braking bands appear only while the existing
+corner advice calls for slowing, with their forward anchor following the remaining bend.
+Blend their colors over the local asphalt so its alternating surface and original lane marks
+remain readable. On snow, use actual translucent color above the original ground patches and
+below upright scenery/traffic, keeping the snow detail visible through the guidance. The bands lie on
 the road, never upright. No arrowheads, chevrons, labels, glow, flashing or camera changes.
 
 At a real ORIGINAL fork, quiet guides follow both actual paved arms, without crossing the
@@ -53,5 +56,5 @@ References: [Chevrolet Super Cruise](https://www.chevrolet.com/support/vehicle/d
 and [Tesla Lane Assist](https://www.tesla.com/ownersmanual/model3/en_us/GUID-ADA05DFF-963D-477D-9A51-FA8C8F6429F1.html). No autonomy engagement colors, attention nags or automatic braking.
 
 Bounded delivery: twelve extra player signal quads (at most eleven used together).
-No new material, texture pin or draw pipeline. Road/world compositor capacities remain
-354 quads for Map1 traffic and1098 for destination environments.
+No new material, texture pin or draw pipeline. Map1 traffic retains354 quads; destination
+environments reserve1698 quads, including600 for translucent guidance over snow.

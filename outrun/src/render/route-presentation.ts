@@ -10,6 +10,7 @@ import {getSpeedFeedback} from './speed-feedback.ts';
 import {rivalMarkerSlot} from './rival-marker.ts';
 import {SceneSpriteClock} from './scene-sprite-clock.ts';
 import type {SpatialRoadFeedback} from './spatial-road-feedback.ts';
+import {spatialCurveFeedback} from './spatial-curve-feedback.ts';
 import {buildSourceRoad,sourceProjectionStats} from './source-projection.ts';
 import {buildTrafficComposite} from './traffic-buffers.ts';
 import {map01AtlasLookup} from './map01-art-buffers.ts';
@@ -203,8 +204,9 @@ export const RoutePresentation=defineSystem({
         const owns=(value:{initialized:boolean;raceEpoch:number;routeEpoch:number;mapEpoch:number;mapId:number})=>
           value.initialized&&value.raceEpoch===race.raceEpoch&&value.routeEpoch===route.routeEpoch&&value.mapEpoch===route.mapEpoch&&value.mapId===route.mapId;
         const fork=owns(choice)&&choice.approaching;
-        const braking=!fork&&owns(entry)&&entry.visible&&entry.advice>0;
-        local.spatial=fork||braking?{fork,braking,urgent:entry.advice===2,bendRow:entry.bendRow,side:terrain.roadSide}:undefined;
+        const playerRow=Math.floor((currentView.cameraOriginZ+data.playerOffsetZ)/data.segmentLength);
+        local.spatial=fork?{fork:true,braking:false,urgent:false,bendRow:0,side:terrain.roadSide}:
+          spatialCurveFeedback(data,playerRow,terrain.roadSide,owns(entry)?entry:undefined);
       }
       let composite:MeshArrays;
       if(environment.kind==='map1'){
