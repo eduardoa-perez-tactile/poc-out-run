@@ -49,3 +49,5 @@ export {RankingsOverlay,RankingsPresentation} from './ui/rankings.tsx';
 
 export {CaptureKeyboardBindings} from './input/keyboard-bindings.ts';
 export {KeyboardBindingsOverlay,KeyboardBindingsPresentation} from './ui/keyboard-bindings.tsx';
+
+export {ReconcileRivalEncounter} from './sim/rival-encounter.ts';

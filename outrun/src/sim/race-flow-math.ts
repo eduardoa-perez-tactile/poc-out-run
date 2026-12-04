@@ -44,7 +44,7 @@ export interface RaceAdmission {
  * producer counts and identities come from73; never infer a checkpoint from art
  * or apply an unverified pass that73's contact/recycle eligibility rejected. */
 export interface RaceObservation {
-  nearMissBonus?:number;
+  nearMissBonus?:number;rivalBonus?:number;
   routeEpoch:number;mapId:number;playerRow:number;crashPhase:number;legacySpeed:number;
   leftEffect:number;rightEffect:number;
   checkpointCount:number;checkpointStep:number;checkpointBonusSeconds:number;
@@ -152,6 +152,7 @@ export function finishRaceTick(admission:RaceAdmission,observation:RaceObservati
   if(admission.racingAdmitted){
     const nearMissBonus=observation.nearMissBonus??0;
     require(integer(nearMissBonus),'invalid near-miss bonus');state.score+=nearMissBonus;
+    const rivalBonus=observation.rivalBonus??0;require(integer(rivalBonus),'invalid rival bonus');state.score+=rivalBonus;
     const checkpoint=newBatch(observation.checkpointCount,state.consumedCheckpoints,observation.checkpointStep,admission.step,'checkpoint');
     const passes=newBatch(observation.passAwardCount,state.consumedPassBatches,observation.passAwardStep,admission.step,'pass');
     const arrival=newBatch(observation.arrivalCount,state.consumedArrivals,observation.arrivalStep,admission.step,'arrival');

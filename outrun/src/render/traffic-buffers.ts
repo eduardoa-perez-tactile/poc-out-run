@@ -8,9 +8,10 @@ import {sourceProjectionStats} from './source-projection.ts';
 import {VISIBLE_SEGMENTS} from './road-projection.ts';
 import {trafficProjection,trafficSourceFrame} from './traffic-sprites.ts';
 import {appendTrafficIntentLight} from './traffic-intent-lights.ts';
+import {appendRivalMarker} from './rival-marker.ts';
 
-export const TRAFFIC_COMPOSITE_CAPACITY=352;
-export const TRAFFIC_COMPOSITE_BYTES=88704;
+export const TRAFFIC_COMPOSITE_CAPACITY=354;
+export const TRAFFIC_COMPOSITE_BYTES=89208;
 const composite=new ProjectionBuffers(TRAFFIC_COMPOSITE_CAPACITY),cars=new ProjectionBuffers(32),signal=new ProjectionBuffers(2);
 const uvs1=new Float32Array(TRAFFIC_COMPOSITE_CAPACITY*8);
 const arrays:MeshArrays={...composite.arrays,uvs1};
@@ -44,7 +45,7 @@ function appendQuad(source:MeshArrays,q:number,kind:number,segment:number,slot:n
 
 // The sole Map1 presenter calls this immediately after buildSourceRoad. All
 // storage is fixed presentation scratch; no supplied SIM array is mutated/kept.
-export function buildTrafficComposite(data:ReadonlySourceBiomeData,viewWidth:number,aspect:number,propAtlas:Map01Atlas,pool:TrafficPoolValue,alpha:number,playing:boolean,sceneFrames?:SceneSpriteFrames):MeshArrays{
+export function buildTrafficComposite(data:ReadonlySourceBiomeData,viewWidth:number,aspect:number,propAtlas:Map01Atlas,pool:TrafficPoolValue,alpha:number,playing:boolean,sceneFrames?:SceneSpriteFrames,rivalSlot=-1):MeshArrays{
   if(pool.mapId!==1||!pool.initialized||![9,20,32].includes(pool.population))throw new Error('Traffic compositor requires initialized Map1 pool');
   const props=buildMap01ArtProps(data,viewWidth,aspect,propAtlas,sceneFrames),propCount=map01ArtStats.drawn;
   composite.reset();cars.reset();uvs1.fill(0);heads.fill(-1);tails.fill(-1);links.fill(-1);quadBySlot.fill(-1);
@@ -100,6 +101,14 @@ export function buildTrafficComposite(data:ReadonlySourceBiomeData,viewWidth:num
         height:(trafficCompositeSamples.top[slot]!-trafficCompositeSamples.bottom[slot]!)/trafficCompositeSamples.fraction[slot]!,
         depth:cars.positions[q*12+2]!},image.sourceSizePx[0]!,image.sourceSizePx[1]!,pool.intentDirection[slot]!,pool.intentTicks[slot]!);
       for(let light=0;light<signal.count;light++)appendQuad(signal.arrays,light,1,segment,slot);
+      if(slot===rivalSlot){
+        signal.reset();
+        appendRivalMarker(signal,{left:trafficCompositeSamples.left[slot]!,right:trafficCompositeSamples.right[slot]!,
+          bottom:trafficCompositeSamples.bottom[slot]!,top:trafficCompositeSamples.top[slot]!,
+          height:(trafficCompositeSamples.top[slot]!-trafficCompositeSamples.bottom[slot]!)/trafficCompositeSamples.fraction[slot]!,
+          depth:cars.positions[q*12+2]!},image.sourceSizePx[0]!,image.sourceSizePx[1]!);
+        for(let marker=0;marker<signal.count;marker++)appendQuad(signal.arrays,marker,1,segment,slot);
+      }
     }
   }
   if(prop!==propCount)throw new Error('Traffic composite did not consume ordered Map1 props');

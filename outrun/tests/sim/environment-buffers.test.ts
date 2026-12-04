@@ -86,8 +86,8 @@ worldTest('environment.geometry actual destination data reuse fixed storage and 
     const data=loadSourceBiome(id as SourceBiomeId),art=manifest(data),before=JSON.stringify(data);let emitted=0;
     for(const camera of [30450,100000,data.authoredCount*150]){
       const mesh=renderer.build(data,{...VIEW,cameraOriginZ:camera},art,[]);
-      expect(bytes(mesh)).toBe(ENVIRONMENT_BYTES);expect(bytes(mesh)).toBe(276192);
-      expect(mesh.positions.length).toBe(1096*12);expect(mesh.uvs1!.length).toBe(1096*8);
+      expect(bytes(mesh)).toBe(ENVIRONMENT_BYTES);expect(bytes(mesh)).toBe(276696);
+      expect(mesh.positions.length).toBe(1098*12);expect(mesh.uvs1!.length).toBe(1098*8);
       expect(mesh.positions.every(Number.isFinite)).toBe(true);expect(mesh.uvs!.every(Number.isFinite)).toBe(true);
       if(previous)expect(mesh.positions===previous).toBe(true);previous=mesh.positions;
       expect(renderer.stats.queriedWindow).toBeLessThanOrEqual(1000);
