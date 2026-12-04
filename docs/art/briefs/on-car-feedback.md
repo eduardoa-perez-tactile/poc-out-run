@@ -19,11 +19,10 @@ lean/lift/kick and optical camera transform. No glow, blur, new tire emitter or 
 Hidden/placeholder/crash/arrival poses do not show driving signals. Reduced motion uses steady
 lights and a fixed exhaust frame; pause freezes clocks, and map/race ownership clears old cues.
 
-Roadside chevrons reuse the original Map5 object011/right and012/left pixel silhouette and
-palette, projected beside the actual bend with normal hill clipping/painter order. Suppress
-nearby authored duplicates. Rival identity is a small static source-yellow/navy diamond tied
-to the actual NPC lifetime, replacing its persistent chase card. Core race HUD and unrelated
-checkpoint/route/results screens stay intact.
+Keep additional guidance chevrons and road-surface arrows out of the race track. Original
+source environment props remain authored. Rival identity is a small static source-yellow/navy
+diamond tied to the actual NPC lifetime, replacing its persistent chase card. Core race HUD
+and unrelated checkpoint/route/results screens stay intact.
 
 Design adaptations from official driver-assistance HMI guidance: spatially align direction,
 keep routine states quiet, escalate only actionable advice, and distinguish requested action
@@ -32,7 +31,6 @@ References: [Chevrolet Super Cruise](https://www.chevrolet.com/support/vehicle/d
 [Mercedes DRIVE PILOT](https://www.mbusa.com/en/owners/manuals/drive-pilot/steering-wheel-light),
 and [Tesla Lane Assist](https://www.tesla.com/ownersmanual/model3/en_us/GUID-ADA05DFF-963D-477D-9A51-FA8C8F6429F1.html). No autonomy engagement colors, attention nags or automatic braking.
 
-Bounded delivery: twelve extra player signal quads (at most eleven used together),
-plus three signs of218 exact source-pixel rectangles in the existing road/world compositor.
-No new material, texture pin or draw pipeline. Signs add654 reserved quads/164808 bytes
-to either active world compositor; existing fixed-capacity assertions reflect that feature cost.
+Bounded delivery: twelve extra player signal quads (at most eleven used together).
+No new material, texture pin or draw pipeline. Road/world compositor capacities remain
+354 quads for Map1 traffic and1098 for destination environments.
