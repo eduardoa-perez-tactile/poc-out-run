@@ -30,7 +30,8 @@
         "rh_boost",
         "rh_boost_left",
         "rh_boost_right",
-        "rh_choice"
+        "rh_choice",
+        "rh_rival"
       ]
     },
     "rh_top": {
@@ -1298,6 +1299,74 @@
         "outline": 1,
         "outlineColor": "#000000ff"
       }
+    },
+    "rh_rival": {
+      "type": "element",
+      "name": "Element",
+      "children": [
+        "rh_rival_title",
+        "rh_rival_goal"
+      ],
+      "style": {
+        "pad": 8,
+        "w": 520,
+        "h": 68,
+        "dir": "column",
+        "gap": 0,
+        "position": "anchored",
+        "anchor": [
+          0.5,
+          0
+        ],
+        "pivot": [
+          0.5,
+          0
+        ],
+        "offset": [
+          0,
+          316
+        ],
+        "bg": "#101820e6"
+      },
+      "show": "showRival"
+    },
+    "rh_rival_title": {
+      "type": "label",
+      "name": "Label",
+      "text": "RIVAL",
+      "property": "rivalLabel",
+      "style": {
+        "w": "100%",
+        "h": 28,
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 28,
+        "fitMin": 26,
+        "color": "#f7f700ff",
+        "textAlign": "center",
+        "outline": 1,
+        "outlineColor": "#000000ff"
+      }
+    },
+    "rh_rival_goal": {
+      "type": "label",
+      "name": "Label",
+      "text": "RIVAL",
+      "property": "rivalGoal",
+      "style": {
+        "w": "100%",
+        "h": 24,
+        "font": {
+          "guid": "59c873c7-5e2e-5253-aa4e-4fff3441f607"
+        },
+        "fontSize": 24,
+        "fitMin": 22,
+        "color": "#ffffffff",
+        "textAlign": "center",
+        "outline": 1,
+        "outlineColor": "#000000ff"
+      }
     }
   },
   "view": {
@@ -1511,6 +1580,18 @@
           }
         }
       }
+    },
+    "showRival": {
+      "type": "yesno",
+      "default": false
+    },
+    "rivalLabel": {
+      "type": "text",
+      "default": "RIVAL"
+    },
+    "rivalGoal": {
+      "type": "text",
+      "default": "PASS BEFORE CHECKPOINT"
     }
   }
 }

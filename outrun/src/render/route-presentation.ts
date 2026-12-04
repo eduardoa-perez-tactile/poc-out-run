@@ -2,11 +2,12 @@
 import {defineSystem,query,read,write,meshes,assets,MaterialOverrides,MeshRenderer,ViewInfo,RenderTime,RenderStatus,
   entityIndex,entityGen,type MeshArrays} from '@gameengine/runtime';
 import {RouteDriver,RouteTrafficCoordinates,TerrainDriver,TrafficPool,CrashDriver,DrivingState,DrivingInput,
-  RouteLiveSlot,RouteLiveVisual,VehiclePreview,RaceState,RaceMode} from '../schema.gen.ts';
+  RouteLiveSlot,RouteLiveVisual,VehiclePreview,RaceState,RaceMode,RivalEncounter} from '../schema.gen.ts';
 import {originalRouteSources} from '../content/route-boot.ts';
 import type {SourceBiomeId} from '../content/biome.ts';
 import {applySpeedProjection} from './speed-feedback-math.ts';
 import {getSpeedFeedback} from './speed-feedback.ts';
+import {rivalMarkerSlot} from './rival-marker.ts';
 import {SceneSpriteClock} from './scene-sprite-clock.ts';
 import {buildSourceRoad,sourceProjectionStats} from './source-projection.ts';
 import {buildTrafficComposite} from './traffic-buffers.ts';
@@ -64,7 +65,7 @@ export const RoutePresentation=defineSystem({
   ]},
   queries:{actors:query(read(RouteDriver),read(RouteTrafficCoordinates),read(TerrainDriver),read(TrafficPool),read(CrashDriver)),
     slots:query(read(RouteLiveSlot),write(MeshRenderer),write(MaterialOverrides))},
-  resources:[write(RouteLiveVisual),write(VehiclePreview),read(DrivingState),read(DrivingInput),read(RaceState),read(RaceMode),read(ViewInfo),read(RenderTime),read(RenderStatus)],
+  resources:[write(RouteLiveVisual),write(VehiclePreview),read(DrivingState),read(DrivingInput),read(RaceState),read(RaceMode),read(RivalEncounter),read(ViewInfo),read(RenderTime),read(RenderStatus)],
   run(ctx,{actors,slots}){
     const source=originalRouteSources(ctx.get(RaceMode).value);
     const sceneClock=ctx.local(()=>new SceneSpriteClock());
@@ -189,13 +190,15 @@ export const RoutePresentation=defineSystem({
       const sceneFrames=sceneClock.sample(route.mapId,ctx.get(RaceState));
       routePresentationStats.sceneFlagger=sceneFrames?.flagger??0;routePresentationStats.sceneSemaphore=sceneFrames?.semaphore??0;
       const trafficSamples=traffic.sample(data,pool,coordinates,time.alpha,driving.playing);
+      const race=ctx.get(RaceState),racing=race.phase===1||((race.phase===8||race.phase===9)&&race.resumePhase===1);
+      const rivalSlot=racing?rivalMarkerSlot(ctx.get(RivalEncounter),pool,race.raceEpoch,route.routeEpoch):-1;
       let composite:MeshArrays;
       if(environment.kind==='map1'){
         // Root-owned optional palette override preserves the old default API.
         upload(0,buildSourceRoad(data,currentView.cameraOriginZ,currentView.lateral,aspect,state.palette));
-        composite=buildTrafficComposite(data,width,aspect,atlas,traffic.map01Pool,1,false,sceneFrames);
+        composite=buildTrafficComposite(data,width,aspect,atlas,traffic.map01Pool,1,false,sceneFrames,rivalSlot);
       }else{
-        composite=buffers.build(data,{...currentView,viewWidth:width,aspect},environment.manifest,trafficSamples,state.palette,sceneFrames);
+        composite=buffers.build(data,{...currentView,viewWidth:width,aspect},environment.manifest,trafficSamples,state.palette,sceneFrames,rivalSlot);
         upload(0,buffers.road);
       }
       const stats=assets.stats(),required=[group(route.mapId),SHARED];

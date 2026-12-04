@@ -79,7 +79,7 @@ worldTest('traffic.art composite is fixed capacity stable far segment order and 
   const expected=Array.from({length:count},(_,q)=>({positions:Array.from(original.positions.subarray(q*12,q*12+12)),uvs:Array.from(original.uvs!.subarray(q*8,q*8+8)),segment:map01PropSamples.segment[q]}));
   const result=buildTrafficComposite(data,1280,aspect,atlas,pool,.5,true);
   expect(trafficCompositeStats.visible).toBe(32);expect(trafficCompositeStats.props).toBe(count);
-  expect(result.positions.length).toBe(352*12);expect(result.uvs1!.length).toBe(352*8);
+  expect(result.positions.length).toBe(354*12);expect(result.uvs1!.length).toBe(354*8);
   expect(result.positions.byteLength+result.normals!.byteLength+result.tangents!.byteLength+result.uvs!.byteLength+result.uvs1!.byteLength+result.colors!.byteLength+result.indices!.byteLength).toBe(TRAFFIC_COMPOSITE_BYTES);
   let prop=0,previous=Infinity,lastKind=0,lastSlot=-1;
   for(let q=0;q<trafficCompositeStats.total;q++){
@@ -112,4 +112,8 @@ worldTest('traffic.art full composite capacity emits 256 props 32 cars and 64 in
   const buffers=buildTrafficComposite(data,1280,16/9,{sizePx:[1024,1024],byObjectId:map01AtlasLookup([{objectId:1,sourceSizePx:[2,2],atlasRectPx:[2,2,2,2]}])},pool,1,true);
   expect(trafficCompositeStats.props).toBe(256);expect(trafficCompositeStats.visible).toBe(32);expect(trafficCompositeStats.total).toBe(352);
   expect(buffers.indices![352*6-1]).toBe(352*4-1);
+  const marked=buildTrafficComposite(data,1280,16/9,{sizePx:[1024,1024],byObjectId:map01AtlasLookup([{objectId:1,sourceSizePx:[2,2],atlasRectPx:[2,2,2,2]}])},pool,1,true,undefined,0);
+  expect(trafficCompositeStats.props).toBe(256);expect(trafficCompositeStats.visible).toBe(32);expect(trafficCompositeStats.total).toBe(354);
+  expect(marked.indices![354*6-1]).toBe(354*4-1);
+
 });
