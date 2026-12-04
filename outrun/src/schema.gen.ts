@@ -2105,6 +2105,128 @@ export const schemaIr = {
       "package": "OutRun"
     },
     {
+      "name": "RivalEncounter",
+      "kind": "resource",
+      "sim": true,
+      "fields": [
+        {
+          "name": "initialized",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
+          "name": "raceEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "routeEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "lastStep",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "originMapEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "lastStartedMapEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "phase",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "slot",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "poolEpoch",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "generation",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "winCount",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "lastWinStep",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "bonusStep",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "bonusPoints",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "noticeTicks",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "deadlineCheckpoint",
+          "kind": "u32",
+          "scalar": "u32",
+          "lanes": 1
+        },
+        {
+          "name": "isFinal",
+          "kind": "bool",
+          "scalar": "u8",
+          "lanes": 1
+        },
+        {
+          "name": "gap",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        },
+        {
+          "name": "cruiseSpeed",
+          "kind": "f32",
+          "scalar": "f32",
+          "lanes": 1
+        }
+      ],
+      "package": "OutRun"
+    },
+    {
       "name": "RoadFixtureRequested",
       "kind": "event",
       "sim": true,
@@ -5968,6 +6090,51 @@ export interface RadioSelectionInputValue {
 }
 /** RadioSelectionInput (resource, sim) */
 export const RadioSelectionInput = typeToken<RadioSelectionInputViews, RadioSelectionInputValue>('RadioSelectionInput', 'resource', { sig: 'enabled:bool:1,left:u32:1,right:u32:1,confirm:u32:1,held:u32:1', read: (v: RadioSelectionInputViews, i: number, o: Record<string, unknown>) => { o.enabled = v.enabled[i] !== 0; o.left = v.left[i]; o.right = v.right[i]; o.confirm = v.confirm[i]; o.held = v.held[i]; return o; } });
+
+export interface RivalEncounterViews {
+  initialized: Uint8Array;
+  raceEpoch: Uint32Array;
+  routeEpoch: Uint32Array;
+  lastStep: Uint32Array;
+  originMapEpoch: Uint32Array;
+  lastStartedMapEpoch: Uint32Array;
+  phase: Uint32Array;
+  slot: Uint32Array;
+  poolEpoch: Uint32Array;
+  generation: Uint32Array;
+  winCount: Uint32Array;
+  lastWinStep: Uint32Array;
+  bonusStep: Uint32Array;
+  bonusPoints: Uint32Array;
+  noticeTicks: Uint32Array;
+  deadlineCheckpoint: Uint32Array;
+  isFinal: Uint8Array;
+  gap: Float32Array;
+  cruiseSpeed: Float32Array;
+}
+export interface RivalEncounterValue {
+  initialized: boolean;
+  raceEpoch: number;
+  routeEpoch: number;
+  lastStep: number;
+  originMapEpoch: number;
+  lastStartedMapEpoch: number;
+  phase: number;
+  slot: number;
+  poolEpoch: number;
+  generation: number;
+  winCount: number;
+  lastWinStep: number;
+  bonusStep: number;
+  bonusPoints: number;
+  noticeTicks: number;
+  deadlineCheckpoint: number;
+  isFinal: boolean;
+  gap: number;
+  cruiseSpeed: number;
+}
+/** RivalEncounter (resource, sim) */
+export const RivalEncounter = typeToken<RivalEncounterViews, RivalEncounterValue>('RivalEncounter', 'resource', { sig: 'initialized:bool:1,raceEpoch:u32:1,routeEpoch:u32:1,lastStep:u32:1,originMapEpoch:u32:1,lastStartedMapEpoch:u32:1,phase:u32:1,slot:u32:1,poolEpoch:u32:1,generation:u32:1,winCount:u32:1,lastWinStep:u32:1,bonusStep:u32:1,bonusPoints:u32:1,noticeTicks:u32:1,deadlineCheckpoint:u32:1,isFinal:bool:1,gap:f32:1,cruiseSpeed:f32:1', read: (v: RivalEncounterViews, i: number, o: Record<string, unknown>) => { o.initialized = v.initialized[i] !== 0; o.raceEpoch = v.raceEpoch[i]; o.routeEpoch = v.routeEpoch[i]; o.lastStep = v.lastStep[i]; o.originMapEpoch = v.originMapEpoch[i]; o.lastStartedMapEpoch = v.lastStartedMapEpoch[i]; o.phase = v.phase[i]; o.slot = v.slot[i]; o.poolEpoch = v.poolEpoch[i]; o.generation = v.generation[i]; o.winCount = v.winCount[i]; o.lastWinStep = v.lastWinStep[i]; o.bonusStep = v.bonusStep[i]; o.bonusPoints = v.bonusPoints[i]; o.noticeTicks = v.noticeTicks[i]; o.deadlineCheckpoint = v.deadlineCheckpoint[i]; o.isFinal = v.isFinal[i] !== 0; o.gap = v.gap[i]; o.cruiseSpeed = v.cruiseSpeed[i]; return o; } });
 
 export interface RoadFixtureRequestedViews {
   fixtureId: Uint32Array;

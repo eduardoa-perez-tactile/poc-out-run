@@ -9,6 +9,7 @@ import {ROAD_HALF_WIDTH,VISIBLE_SEGMENTS} from './road-projection.ts';
 import {map01ClippedQuad} from './map01-art-buffers.ts';
 import {trafficProjection,trafficSourceFrame} from './traffic-sprites.ts';
 import {appendTrafficIntentLight} from './traffic-intent-lights.ts';
+import {appendRivalMarker} from './rival-marker.ts';
 import {projectGroundPatch} from './ground-patches.ts';
 
 export interface EnvironmentTrafficSnapshot {
@@ -16,8 +17,8 @@ export interface EnvironmentTrafficSnapshot {
   readonly side:number;readonly motionTicks:number;readonly intentTicks?:number;readonly intentDirection?:number;
 }
 export interface EnvironmentView {readonly cameraOriginZ:number;readonly lateral:number;readonly viewWidth:number;readonly aspect:number;}
-export const ENVIRONMENT_CAPACITY=1096;
-export const ENVIRONMENT_BYTES=276192;
+export const ENVIRONMENT_CAPACITY=1098;
+export const ENVIRONMENT_BYTES=276696;
 const PIN='6882721c99bc79365f815f68d389bf5078129e68';
 const white=new Uint8Array([255,255,255]);
 function require(condition:boolean,message:string):asserts condition{if(!condition)throw new Error(message);}
@@ -87,7 +88,7 @@ export function createEnvironmentBuffers(){
     samples.objectId[q]=objectId;samples.frame[q]=frame;samples.fraction[q]=fraction;samples.fullHeight[q]=height;
   }
   const result={arrays,stats,samples,road:EMPTY_MESH as MeshArrays,
-    build(data:ReadonlySourceBiomeData,view:EnvironmentView,manifest:EnvironmentArtManifest,traffic:readonly EnvironmentTrafficSnapshot[],paletteOverride?:readonly number[]|Uint32Array,sceneFrames?:SceneSpriteFrames):MeshArrays{
+    build(data:ReadonlySourceBiomeData,view:EnvironmentView,manifest:EnvironmentArtManifest,traffic:readonly EnvironmentTrafficSnapshot[],paletteOverride?:readonly number[]|Uint32Array,sceneFrames?:SceneSpriteFrames,rivalSlot=-1):MeshArrays{
       if(data!==previousData||manifest!==previousManifest)validate(data,manifest);
       require(Number.isFinite(view.cameraOriginZ)&&view.cameraOriginZ>=0&&Number.isFinite(view.lateral)&&Number.isFinite(view.viewWidth)&&view.viewWidth>0&&Number.isFinite(view.aspect)&&view.aspect>0,'Environment view invalid');
       require(traffic.length<=32,'Environment traffic exceeds32 slots');
@@ -173,6 +174,15 @@ export function createEnvironmentBuffers(){
           for(let light=firstLight;light<composite.count;light++){
             for(let vertex=0;vertex<4;vertex++)uvs1[light*8+vertex*2]=2;
             samples.kind[light]=2;samples.segment[light]=segment;samples.slot[light]=slot;samples.objectId[light]=t.modelId;
+          }
+          if(slot===rivalSlot){
+            const firstMarker=composite.count;
+            appendRivalMarker(composite,{left:carValues[k]!,right:carValues[k+1]!,bottom:carValues[k+2]!,top:carValues[k+3]!,
+              height:carValues[k+10]!,depth:carValues[k+4]!},image.sourceSizePx[0]!,image.sourceSizePx[1]!);
+            for(let marker=firstMarker;marker<composite.count;marker++){
+              for(let vertex=0;vertex<4;vertex++)uvs1[marker*8+vertex*2]=2;
+              samples.kind[marker]=2;samples.segment[marker]=segment;samples.slot[marker]=slot;samples.objectId[marker]=t.modelId;
+            }
           }
           stats.trafficVisible++;
         }

@@ -1,6 +1,6 @@
 import {defineSystem,query,read,write,math,pcg32} from '@gameengine/runtime';
 import {DrivingState,DrivingInput,RoadProofState,DrivingResetRequested,TrafficPool,TrafficResetRequested,TrafficRebaseRequested,TrafficPassed,CollisionDriver,CrashDriver,ContactAccepted,
-  RouteDriver,RouteTrafficCoordinates,TerrainDriver,RouteResetRequested,RouteTrafficPassed,RouteContactAccepted,RaceOwner,RaceState,RaceMode,NearMissFeed,SlipstreamState,CornerSlideState,CornerExitState,CollisionBumpState,type TrafficResetRequestedValue} from '../schema.gen.ts';
+  RouteDriver,RouteTrafficCoordinates,TerrainDriver,RouteResetRequested,RouteTrafficPassed,RouteContactAccepted,RaceOwner,RaceState,RaceMode,NearMissFeed,SlipstreamState,CornerSlideState,CornerExitState,CollisionBumpState,RivalEncounter,type TrafficResetRequestedValue} from '../schema.gen.ts';
 import {loadMap01,sourcePlayerSample} from '../content/biome.ts';
 import {nearestTerrainRoad} from './terrain-math.ts';
 import {resetTrafficPool,rebaseTrafficPool,advanceTrafficPool,finalizeTrafficPool,startTrafficImpact,type TrafficPlayerSample} from './traffic-math.ts';
@@ -10,6 +10,8 @@ import {minorBumpSpeed,heavyImpactSpeed} from './collision-response.ts';
 import {commitRouteActors} from './route-transaction.ts';
 import {originalRouteSources} from '../content/route-boot.ts';
 import {combinedCornerExitSpeed} from './corner-exit-math.ts';
+import {advanceRival} from './rival-encounter-math.ts';
+import {sampleRouteZ} from './route-space.ts';
 
 // Stable name owns creation, activation, AI ties and recycling in one native,
 // hashed RNG stream. Absent-owner worlds never dispatch or seed this system.
@@ -17,7 +19,7 @@ export const AdvanceTraffic=defineSystem({
   name:'AdvanceTraffic',after:['AdvanceDriving'],
   runIf:{query:query(read(TrafficPool))},queries:{owners:query(write(TrafficPool)),collisions:query(write(CollisionDriver)),crashes:query(write(CrashDriver)),
     routes:query(write(RouteDriver),write(TerrainDriver),write(RouteTrafficCoordinates)),raceOwners:query(read(RaceOwner))},
-  resources:[write(DrivingState),read(DrivingInput),write(RoadProofState),read(RaceState),read(RaceMode),write(NearMissFeed),read(SlipstreamState),read(CornerSlideState),read(CornerExitState),write(CollisionBumpState)],events:[TrafficResetRequested,TrafficRebaseRequested,DrivingResetRequested,RouteResetRequested],
+  resources:[write(DrivingState),read(DrivingInput),write(RoadProofState),read(RaceState),read(RaceMode),write(NearMissFeed),read(SlipstreamState),read(CornerSlideState),read(CornerExitState),write(CollisionBumpState),write(RivalEncounter)],events:[TrafficResetRequested,TrafficRebaseRequested,DrivingResetRequested,RouteResetRequested],
   run(ctx,{owners,collisions,crashes,routes,raceOwners}){
     if(owners.count!==1)throw new Error('Source traffic requires exactly one TrafficPool');
     if(collisions.count>1)throw new Error('Source traffic supports one collision owner');
@@ -65,6 +67,23 @@ export const AdvanceTraffic=defineSystem({
         }
         const close=race.racingAdmitted[0]!==0?(result.nearMisses??[]):[];
         ctx.set(NearMissFeed,{raceEpoch:race.raceEpoch[0]!,step:ctx.step,count:close.length,side:close.at(-1)?.side??0});
+        const rival=ctx.get(RivalEncounter);
+        if(race.racingAdmitted[0]!==0||rival.initialized){
+          const raceMode=ctx.get(RaceMode).value,content=originalRouteSources(raceMode);
+          const data=content.get(result.route.mapId as import('../content/biome.ts').SourceBiomeId,result.route.gradient as -1|0|1);
+          const player=sampleRouteZ(data,result.route.camera+data.playerOffsetZ),catalog=content.catalog.entries[result.route.mapId-1]!;
+          const lives=Array.from({length:result.pool.population},(_,slot)=>({slot,poolEpoch:result.pool.epoch,
+            generation:result.pool.generation[slot]!,gap:sampleRouteZ(data,result.coordinates.rawZ[slot]!).canonicalZ-player.canonicalZ,
+            speed:result.pool.speed[slot]!,side:result.pool.side[slot]!,active:result.pool.active[slot]!==0,
+            parked:result.pool.parked[slot]!==0,impactTicks:result.pool.impactTicks[slot]!}));
+          ctx.set(RivalEncounter,advanceRival(rival,{step:ctx.step,raceEpoch:race.raceEpoch[0]!,routeEpoch:result.route.routeEpoch,
+            mapEpoch:result.route.mapEpoch,active:race.racingAdmitted[0]!==0,paused:race.phase[0]===8||race.phase[0]===9,
+            eligible:result.route.mapId===1||result.route.checkpointAwarded,checkpointCount:result.route.checkpointCount,
+            goal:result.route.goalEntered,isFinal:raceMode===0?catalog.links.left===16&&catalog.links.right===16:result.route.mapId===15,
+            room:player.row<data.swapLine-200,speed:result.driving.legacySpeed,side:result.terrain.roadSide,
+            blocked:result.crash.phase!==0||result.terrain.recentering||result.terrain.leftOutside||result.terrain.rightOutside,
+            hit:result.hit!==null,poolEpoch:result.pool.epoch,lives,passes:result.awards}));
+        }
       }
       ctx.set(DrivingState,result.driving);
       ctx.set(RoadProofState,{distance:result.driving.distance,previousDistance:result.driving.previousDistance,

@@ -1,8 +1,10 @@
 import type {RaceStateValue,DrivingStateValue} from '../schema.gen.ts';
 import {routeTreeArt} from '../content/race-hud-art.ts';
+import {RIVAL_BONUS_POINTS} from '../sim/rival-encounter-math.ts';
 
 export interface RaceHudModel {
   time:string;score:string;lap:string;speed:string;gear:string;stage:string;
+  showRival?:boolean;rivalLabel?:string;rivalGoal?:string;
   notice:string;bonus:string;showNotice:boolean;showBonus:boolean;urgent:boolean;
   routeTree:string;checkpointLap:string;showCheckpoint:boolean;
   checkpointBonus?:string;showCheckpointBonus?:boolean;timeReward?:boolean;
@@ -11,6 +13,20 @@ export interface RaceHudModel {
   slipstreamLabel?:string;showDraft?:boolean;showBoost?:boolean;
   showRouteChoice?:boolean;routeChoiceTitle?:string;routeChoiceLeftArt?:string;routeChoiceRightArt?:string;
   routeChoiceLeftLabel?:string;routeChoiceRightLabel?:string;routeChoiceLeftSelected?:boolean;routeChoiceRightSelected?:boolean;
+}
+export interface RivalHudState {
+  initialized:boolean;raceEpoch:number;routeEpoch:number;phase:number;gap:number;cruiseSpeed:number;noticeTicks:number;isFinal:boolean;
+}
+/** Fixed race authority supplies the outcome; display headway uses the marked
+ * car's normal source units per tick, without inventing world-distance units. */
+export function rivalHudModel(race:Pick<RaceStateValue,'initialized'|'raceEpoch'|'routeEpoch'|'phase'>,rival?:Readonly<RivalHudState>){
+  const valid=race.initialized&&race.phase===1&&rival?.initialized===true&&rival.raceEpoch===race.raceEpoch&&rival.routeEpoch===race.routeEpoch;
+  const active=valid&&rival.phase===1,won=valid&&rival.phase===2&&rival.noticeTicks>0,lost=valid&&rival.phase===3&&rival.noticeTicks>0;
+  const seconds=active?Math.max(0,rival.gap)/Math.max(60,rival.cruiseSpeed*60):0;
+  return {showRival:active||won||lost,
+    rivalLabel:won?`RIVAL BEATEN +${formatRaceScore(RIVAL_BONUS_POINTS)}`:lost?'RIVAL GOT AWAY':
+      active&&rival.gap<=0?'RIVAL · SIDE BY SIDE':`RIVAL · ${seconds.toFixed(1)} S AHEAD`,
+    rivalGoal:won?'NICE OVERTAKE!':lost?(rival?.isFinal?'TRY AGAIN NEXT RACE':'TRY THE NEXT STAGE'):rival?.isFinal?'PASS BEFORE FINISH':'PASS BEFORE CHECKPOINT'};
 }
 export interface RouteChoiceHudState {
   initialized:boolean;visible:boolean;locked:boolean;raceEpoch:number;routeEpoch:number;mapEpoch:number;mapId:number;
@@ -123,7 +139,7 @@ export function createRouteHudFeedback(){
   };
 }
 /** Source Globals.h HUD_SPEED_FACTOR1.65f; UI never feeds displayed values back. */
-export function raceHudModel(race:Readonly<RaceStateValue>,driving:Readonly<DrivingStateValue>,mode=0,feedback?:ReturnType<ReturnType<typeof createRouteHudFeedback>>,combo?:Readonly<NearMissHudState>,slipstream?:Readonly<SlipstreamHudState>,exit?:Readonly<CornerExitHudState>,choice?:Readonly<RouteChoiceHudState>):RaceHudModel{
+export function raceHudModel(race:Readonly<RaceStateValue>,driving:Readonly<DrivingStateValue>,mode=0,feedback?:ReturnType<ReturnType<typeof createRouteHudFeedback>>,combo?:Readonly<NearMissHudState>,slipstream?:Readonly<SlipstreamHudState>,exit?:Readonly<CornerExitHudState>,choice?:Readonly<RouteChoiceHudState>,rival?:Readonly<RivalHudState>):RaceHudModel{
   const draft=slipstreamHudModel(race,slipstream),corner=cornerExitHudModel(race,exit);
   const extraSpeed=Math.min(20,Math.max(draft.extraSpeed,corner.extraSpeed));
   const finishing=race.phase>=2&&race.phase<=5;
@@ -131,8 +147,10 @@ export function raceHudModel(race:Readonly<RaceStateValue>,driving:Readonly<Driv
     race.phase===1&&race.phaseTicks<45?'GO!':finishing?'GOAL!':race.phase===8?'PAUSED':'';
   const showExit=corner.showExit&&notice.length===0&&!feedback?.showCheckpoint&&!feedback?.timeReward;
   const routeChoice=routeChoiceHudModel(race,mode,choice);
+  const opponent=rivalHudModel(race,rival);
+  opponent.showRival=opponent.showRival&&notice.length===0&&!feedback?.showCheckpoint&&!feedback?.timeReward;
   routeChoice.showRouteChoice=routeChoice.showRouteChoice&&notice.length===0&&!feedback?.showCheckpoint&&!feedback?.timeReward;
-  return {...nearMissHudModel(race,combo),...draft,...routeChoice,...(feedback??{routeTree:routeTreeArt(1),checkpointLap:'',showCheckpoint:false}),time:feedback?.displayTime??String(Math.ceil(race.remainingTicks/60)),score:formatRaceScore(race.score),lap:formatRaceTime(race.stageTicks),
+  return {...nearMissHudModel(race,combo),...draft,...routeChoice,...opponent,...(feedback??{routeTree:routeTreeArt(1),checkpointLap:'',showCheckpoint:false}),time:feedback?.displayTime??String(Math.ceil(race.remainingTicks/60)),score:formatRaceScore(race.score),lap:formatRaceTime(race.stageTicks),
     speed:String(Math.trunc(Math.fround(Math.fround(driving.legacySpeed+extraSpeed)*Math.fround(1.65)))),
     gear:`${driving.manual?'MANUAL':'AUTO'} · ${driving.gear===0?'LOW':'HIGH'}`,
     stage:race.mapId===16?'GOAL':`STAGE ${Math.min(mode!==0?15:5,race.stage+1)}/${mode!==0?15:5}`,notice,

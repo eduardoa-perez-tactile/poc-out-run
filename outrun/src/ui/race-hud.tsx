@@ -3,7 +3,7 @@ import {scenes,gameengine,defineSystem,KeyEvent,Keys} from '@gameengine/runtime'
 import {routeTreeArt} from '../content/race-hud-art.ts';
 import {showRankings} from './rankings.tsx';
 import {MenuAction} from '../sim/pre-race-selection.ts';
-import {RaceState,RaceMode,DrivingState,RaceRestartRequested,PreRaceAction,NearMissCombo,SlipstreamState,CheckpointFeedback,CornerExitState,RouteChoiceFeedback} from '../schema.gen.ts';
+import {RaceState,RaceMode,DrivingState,RaceRestartRequested,PreRaceAction,NearMissCombo,SlipstreamState,CheckpointFeedback,CornerExitState,RouteChoiceFeedback,RivalEncounter} from '../schema.gen.ts';
 import {createRouteHudFeedback,raceHudModel,raceResultsModel,type RaceHudModel,type RaceResultsModel} from './race-hud-model.ts';
 
 let resultsKeyboardOwner:((keys:Iterable<{code:number;down:boolean}>)=>void)|null=null;
@@ -13,6 +13,8 @@ export const RaceHudView=defineView<RaceHudModel>({
   name:'RaceHud',layer:'overlay',blockInput:false,
   description:'Live race time, score, lap, speed, gear, stage and countdown; keeps the road clear.',
   samples:{start:starting,checkpoint:{...starting,notice:'',showNotice:false,showCheckpoint:true,checkpointBonus:'+60 SEC',showCheckpointBonus:true,timeReward:true,checkpointLap:"00 '42 ''36"},racing:{...starting,time:'98',score:'1,250,000',lap:'00:57.25',speed:'288',gear:'AUTO · HIGH',notice:'',showNotice:false},
+    rivalActive:{...starting,time:'72',speed:'288',notice:'',showNotice:false,showRival:true,rivalLabel:'RIVAL · 0.8 S AHEAD',rivalGoal:'PASS BEFORE CHECKPOINT'},
+    rivalWon:{...starting,time:'68',score:'2,350,000',speed:'288',notice:'',showNotice:false,showRival:true,rivalLabel:'RIVAL BEATEN +50,000',rivalGoal:'NICE OVERTAKE!'},
     approachLeft:{...starting,time:'72',speed:'288',notice:'',showNotice:false,showRouteChoice:true,routeChoiceTitle:'CHOOSE ROUTE',routeChoiceLeftArt:routeTreeArt(2),routeChoiceRightArt:routeTreeArt(3),routeChoiceLeftLabel:'ROUTE 2',routeChoiceRightLabel:'ROUTE 3',routeChoiceLeftSelected:true,routeChoiceRightSelected:false},
     lockedRight:{...starting,time:'68',speed:'288',notice:'',showNotice:false,showRouteChoice:true,routeChoiceTitle:'ROUTE LOCKED',routeChoiceLeftArt:routeTreeArt(2),routeChoiceRightArt:routeTreeArt(3),routeChoiceLeftLabel:'ROUTE 2',routeChoiceRightLabel:'ROUTE 3',routeChoiceLeftSelected:false,routeChoiceRightSelected:true},
     urgent:{...starting,time:'9',score:'36,256,000',speed:'330',notice:'',showNotice:false,urgent:true},
@@ -31,6 +33,7 @@ export const RaceHudView=defineView<RaceHudModel>({
     notice:()=>model().notice,bonus:()=>model().bonus,showNotice:()=>model().showNotice,showBonus:()=>model().showBonus,urgent:()=>model().urgent,
     comboLabel:()=>model().comboLabel??'COMBO x1 · 0%',showCombo:()=>model().showCombo===true,
     nearMissLabel:()=>model().nearMissLabel??'',showNearMiss:()=>model().showNearMiss===true,nearLeft:()=>model().nearLeft===true,nearRight:()=>model().nearRight===true,
+    showRival:()=>model().showRival===true,rivalLabel:()=>model().rivalLabel??'RIVAL',rivalGoal:()=>model().rivalGoal??'PASS BEFORE CHECKPOINT',
     showRouteChoice:()=>model().showRouteChoice===true,routeChoiceTitle:()=>model().routeChoiceTitle??'CHOOSE ROUTE',
     routeChoiceLeftArt:()=>model().routeChoiceLeftArt??routeTreeArt(2),routeChoiceRightArt:()=>model().routeChoiceRightArt??routeTreeArt(3),
     routeChoiceLeftLabel:()=>model().routeChoiceLeftLabel??'ROUTE 2',routeChoiceRightLabel:()=>model().routeChoiceRightLabel??'ROUTE 3',
@@ -48,7 +51,7 @@ export const RaceResultsView=defineView<RaceResultsModel>({
 export const RaceHudOverlay=defineUI({
   name:'RaceHudOverlay',
   root(){
-    const mode=useResource(RaceMode),race=useResource(RaceState),driving=useResource(DrivingState),combo=useResource(NearMissCombo),slipstream=useResource(SlipstreamState),checkpoint=useResource(CheckpointFeedback),cornerExit=useResource(CornerExitState),routeChoice=useResource(RouteChoiceFeedback);
+    const mode=useResource(RaceMode),race=useResource(RaceState),driving=useResource(DrivingState),combo=useResource(NearMissCombo),slipstream=useResource(SlipstreamState),checkpoint=useResource(CheckpointFeedback),cornerExit=useResource(CornerExitState),routeChoice=useResource(RouteChoiceFeedback),rival=useResource(RivalEncounter);
     let handledWin=0;
     const routeFeedback=createRouteHudFeedback();
     const home=()=>{emit(PreRaceAction,{action:MenuAction.Home,value:0});scenes.enter('scenes/pre-race.scene.json');};
@@ -74,7 +77,7 @@ export const RaceHudOverlay=defineUI({
     resultsKeyboardOwner=keyboard;
     createEffect(()=>{
       const current=race(),driver=driving(),active=current?.initialized===true&&driver?.active===true;
-      const model=active&&driver?raceHudModel(current,driver,mode()?.value??0,routeFeedback(current,checkpoint()),combo(),slipstream(),cornerExit(),routeChoice()):null;
+      const model=active&&driver?raceHudModel(current,driver,mode()?.value??0,routeFeedback(current,checkpoint()),combo(),slipstream(),cornerExit(),routeChoice(),rival()):null;
       const terminal=active&&(current.phase===6||current.phase===7),result=terminal?raceResultsModel(current,mode()?.value??0):null;
       untrack(()=>{
         if(model&&!hud)hud=views.push(RaceHudView,model);else if(!model&&hud){hud.close({immediate:true});hud=null;}
