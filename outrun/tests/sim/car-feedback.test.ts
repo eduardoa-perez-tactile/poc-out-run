@@ -44,3 +44,16 @@ worldTest('car.feedback presentation resource is excluded from the simulation ha
   world.setResource(VehicleFeedback,{lean:.03,lift:1,kick:2,leftType:4,leftAge:.3});
   expect(world.hash()).toBe(before);
 });
+
+worldTest('corner.entry body load precedes sliding with grounded wheels and freezes during pause',()=>{
+  const start={...sample,speed:180,steering:3};
+  const neutral=advanceCarFeedback(emptyCarFeedback(),start);
+  const normal=advanceCarFeedback(neutral,{...start,step:2});
+  const warning=advanceCarFeedback(neutral,{...start,step:2,gripWarning:1});
+  expect(warning.lean>normal.lean).toBe(true);expect(warning.lean-normal.lean<.004).toBe(true);
+  expect(warning.lift).toBe(normal.lift);expect(warning.kick).toBe(0);
+  expect([warning.leftType,warning.rightType]).toEqual([0,0]);
+  expect(advanceCarFeedback(warning,{...start,step:3,paused:true,gripWarning:0}).lean).toBe(warning.lean);
+  const slide=advanceCarFeedback(neutral,{...start,step:2,slideSlip:.5});
+  expect(advanceCarFeedback(neutral,{...start,step:2,slideSlip:.5,gripWarning:1}).lean).toBe(slide.lean);
+});
