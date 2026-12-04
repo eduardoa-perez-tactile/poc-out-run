@@ -2,7 +2,8 @@ import {worldTest,expect} from '@gameengine/test';
 import type {ReadonlySourceBiomeData} from '../../src/schema.gen.ts';
 import {loadMap01} from '../../src/content/biome.ts';
 import {buildSourceRoad,sourceProjectionBuffers as projection} from '../../src/render/source-projection.ts';
-import {SPATIAL_ROAD_CAPACITY,spatialRoadStats,type SpatialRoadFeedback} from '../../src/render/spatial-road-feedback.ts';
+import {SPATIAL_ROAD_CAPACITY,spatialRoadStats,appendSpatialRoadSegment,type SpatialRoadFeedback} from '../../src/render/spatial-road-feedback.ts';
+import {ProjectionBuffers} from '../../src/render/projection-buffers.ts';
 
 function flat(gap=0):ReadonlySourceBiomeData {
   return {...loadMap01(),totalCount:1000,lastLine:900,
@@ -72,4 +73,17 @@ worldTest('spatial.road guidance obeys the actual hill crest and clears after th
   }
   buildSourceRoad(original,60000,0,16/9,undefined,braking);
   expect(spatialRoadStats.quads).toBe(0);
+});
+
+worldTest('spatial.road sustained curve corridor survives onset without braking and emits transparent snow colors',()=>{
+  const data=flat(),feedback={...braking,braking:false,curve:true,bendRow:250,endRow:450};
+  buildSourceRoad(data,45000,0,16/9,undefined,feedback);
+  expect(spatialRoadStats.rails).toBeGreaterThan(0);expect(spatialRoadStats.bands).toBe(0);
+  const buffer=new ProjectionBuffers(3);
+  appendSpatialRoadSegment(buffer,{...feedback,braking:true,bendRow:380},324,304,-1,1,-.8,-.5,.5,-.7,1,.5,0,0,[40,40,40],true);
+  expect(buffer.count).toBe(3);
+  const railAlpha=buffer.colors[3]!,bandAlpha=buffer.colors[2*16+3]!;
+  expect(railAlpha).toBe(Math.round(.58*255));expect(bandAlpha).toBe(Math.round(.7*255));
+  expect(buffer.colors[2*16]).toBe(255);
+  expect(buffer.colors[1]!).toBeGreaterThan(buffer.colors[0]!);
 });

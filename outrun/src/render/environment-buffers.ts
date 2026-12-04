@@ -4,7 +4,7 @@ import type {ReadonlySourceBiomeData} from '../schema.gen.ts';
 import type {EnvironmentArtManifest,EnvironmentAtlasImage} from '../content/environments/environment-art.ts';
 import {TRAFFIC_SOURCE} from '../content/vehicles/traffic-source.manifest.ts';
 import {ProjectionBuffers,EMPTY_MESH} from './projection-buffers.ts';
-import {buildSourceRoad,sourceProjectionBuffers,sourceProjectionStats} from './source-projection.ts';
+import {buildSourceRoad,sourceProjectionBuffers,sourceProjectionStats,snowSpatialOverlay,SNOW_SPATIAL_CAPACITY} from './source-projection.ts';
 import {ROAD_HALF_WIDTH,VISIBLE_SEGMENTS} from './road-projection.ts';
 import {map01ClippedQuad} from './map01-art-buffers.ts';
 import {trafficProjection,trafficSourceFrame} from './traffic-sprites.ts';
@@ -18,8 +18,8 @@ export interface EnvironmentTrafficSnapshot {
   readonly side:number;readonly motionTicks:number;readonly intentTicks?:number;readonly intentDirection?:number;
 }
 export interface EnvironmentView {readonly cameraOriginZ:number;readonly lateral:number;readonly viewWidth:number;readonly aspect:number;}
-export const ENVIRONMENT_CAPACITY=1098;
-export const ENVIRONMENT_BYTES=276696;
+export const ENVIRONMENT_CAPACITY=1098+SNOW_SPATIAL_CAPACITY;
+export const ENVIRONMENT_BYTES=ENVIRONMENT_CAPACITY*252;
 const PIN='6882721c99bc79365f815f68d389bf5078129e68';
 const white=new Uint8Array([255,255,255]);
 function require(condition:boolean,message:string):asserts condition{if(!condition)throw new Error(message);}
@@ -139,9 +139,33 @@ export function createEnvironmentBuffers(){
           const image=byId[object.id]!,page=manifest.pages[image.page]!,rect=image.atlasRectPx;
           const u0=rect[0]/page.sizePx[0],u1=(rect[0]+rect[2])/page.sizePx[0];
           const v0=(rect[1]+rect[3]*p.farV)/page.sizePx[1],v1=(rect[1]+rect[3]*p.nearV)/page.sizePx[1];
-          emit(p.left,p.right,p.bottom,p.top,.02+(VISIBLE_SEGMENTS-n)*.0001,u0,u1,v0,v1,image.page+3,segment,-1,placement.id,object.id,0,p.fraction,p.height,p.farLeft,p.farRight);
+          emit(p.left,p.right,p.bottom,p.top,.005+(VISIBLE_SEGMENTS-n)*.00001,u0,u1,v0,v1,image.page+3,segment,-1,placement.id,object.id,0,p.fraction,p.height,p.farLeft,p.farRight);
           stats.props++;if(p.fraction<1)stats.partial++;
         }
+      }
+      // True translucent vertex colors tint the snow that was just drawn,
+      // rather than painting preblended asphalt over its original cutouts.
+      // All upright scenery and traffic retain their higher existing depths.
+      for(let source=0;source<snowSpatialOverlay.count;source++){
+        const q=composite.count++,p=source*12,target=q*12,v=q*4,k=q*6;
+        require(q<ENVIRONMENT_CAPACITY,'Environment spatial overlay capacity exceeded');
+        for(let lane=0;lane<12;lane++){
+          composite.positions[target+lane]=snowSpatialOverlay.positions[p+lane]!;
+          composite.normals[target+lane]=snowSpatialOverlay.normals[p+lane]!;
+        }
+        // Bands sit just above the rails while both remain below all objects.
+        const depth=snowSpatialOverlay.positions[p+2]!>.00425?.011:.01;
+        for(let vertex=0;vertex<4;vertex++){
+          composite.positions[target+vertex*3+2]=depth;
+          uvs1[q*8+vertex*2]=5;
+        }
+        for(let lane=0;lane<16;lane++){
+          composite.tangents[q*16+lane]=snowSpatialOverlay.tangents[source*16+lane]!;
+          composite.colors[q*16+lane]=snowSpatialOverlay.colors[source*16+lane]!;
+        }
+        composite.indices[k]=v;composite.indices[k+1]=v+1;composite.indices[k+2]=v+2;
+        composite.indices[k+3]=v;composite.indices[k+4]=v+2;composite.indices[k+5]=v+3;
+        samples.kind[q]=5;
       }
       for(let segment=end-1;segment>=base;segment--){
         const n=segment-base,s=b.scale[n]!;

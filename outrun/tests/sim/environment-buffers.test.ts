@@ -3,7 +3,7 @@ import type {ReadonlySourceBiomeData} from '../../src/schema.gen.ts';
 import {loadSourceBiome,trackHeight,type SourceBiomeId} from '../../src/content/biome.ts';
 import type {EnvironmentArtManifest} from '../../src/content/environments/environment-art.ts';
 import {createEnvironmentBuffers,ENVIRONMENT_BYTES,type EnvironmentTrafficSnapshot} from '../../src/render/environment-buffers.ts';
-import {sourceProjectionBuffers,sourceProjectionStats} from '../../src/render/source-projection.ts';
+import {sourceProjectionBuffers,sourceProjectionStats,snowSpatialOverlay} from '../../src/render/source-projection.ts';
 import {TRAFFIC_SOURCE} from '../../src/content/vehicles/traffic-source.manifest.ts';
 import {buildSourceRoad} from '../../src/render/source-projection.ts';
 import {projectGroundPatch} from '../../src/render/ground-patches.ts';
@@ -80,14 +80,55 @@ worldTest('environment.snow crest clipping trims the road footprint without turn
   expect(projectGroundPatch(data,segment,false,0,0,0,151,30,1,VIEW.aspect)).toBe(null);
 },SCENE);
 
+worldTest('spatial.snow translucent guidance lies above source snow and below upright scenery and clears without stale geometry',({world})=>{
+  const data=loadSourceBiome(5),art=manifest(data),renderer=createEnvironmentBuffers(),view={...VIEW,cameraOriginZ:55000};
+  const hash=world.hash(),before=JSON.stringify(data),snow:Array<{id:number;positions:number[];uvs:number[]}>=[];
+  const plain=renderer.build(data,view,art,[]);
+  for(let q=0;q<renderer.stats.total;q++)if(renderer.samples.kind[q]!>=3){
+    snow.push({id:renderer.samples.placementId[q]!,positions:Array.from(plain.positions.subarray(q*12,q*12+12)),uvs:Array.from(plain.uvs!.subarray(q*8,q*8+8))});
+  }
+  const spatial={braking:true,urgent:true,bendRow:440,fork:false,side:0};
+  const mesh=renderer.build(data,view,art,[],undefined,undefined,-1,spatial);
+  expect(mesh.positions===plain.positions).toBe(true);expect(snowSpatialOverlay.count).toBeGreaterThan(0);
+  expect(renderer.road.positions.length).toBe(1800*12);
+  let snowCount=0,guidanceCount=0,uprightCount=0,phase=0;
+  for(let q=0;q<renderer.stats.total;q++){
+    const kind=renderer.samples.kind[q]!,depth=mesh.positions[q*12+2]!;
+    if(kind===3||kind===4){
+      expect(phase).toBe(0);expect(depth).toBeGreaterThan(.003);expect(depth).toBeLessThan(.008);
+      const original=snow[snowCount++]!;
+      expect(renderer.samples.placementId[q]).toBe(original.id);
+      expect(Array.from(mesh.positions.subarray(q*12,q*12+12))).toEqual(original.positions);
+      expect(Array.from(mesh.uvs!.subarray(q*8,q*8+8))).toEqual(original.uvs);
+    }else if(kind===5){
+      expect(phase).toBeLessThan(2);phase=1;guidanceCount++;
+      expect(depth).toBeGreaterThan(.008);expect(depth).toBeLessThan(.02);
+      for(let vertex=0;vertex<4;vertex++){
+        const alpha=mesh.colors![q*16+vertex*4+3]!;
+        expect(alpha).toBeGreaterThan(0);expect(alpha).toBeLessThan(255);
+        expect(mesh.uvs1![q*8+vertex*2]).toBe(5);
+      }
+    }else {phase=2;uprightCount++;expect(depth).toBeGreaterThanOrEqual(.02);}
+  }
+  expect(snowCount).toBe(snow.length);expect(snowCount).toBeGreaterThan(0);
+  expect(guidanceCount).toBe(snowSpatialOverlay.count);expect(uprightCount).toBeGreaterThan(0);
+  expect(mesh.indices!.subarray(renderer.stats.total*6).every(v=>v===0)).toBe(true);
+  renderer.build(data,view,art,[]);
+  expect(snowSpatialOverlay.count).toBe(0);
+  expect(Array.from(renderer.samples.kind.subarray(0,renderer.stats.total)).includes(5)).toBe(false);
+  buildSourceRoad(loadSourceBiome(2),55000,0,VIEW.aspect,undefined,spatial);
+  expect(snowSpatialOverlay.count).toBe(0);
+  expect(JSON.stringify(data)).toBe(before);expect(world.hash()).toBe(hash);
+},SCENE);
+
 worldTest('environment.geometry actual destination data reuse fixed storage and preserve source inputs',()=>{
   const renderer=createEnvironmentBuffers();let previous:Float32Array|undefined;
   for(let id=2;id<=16;id++){
     const data=loadSourceBiome(id as SourceBiomeId),art=manifest(data),before=JSON.stringify(data);let emitted=0;
     for(const camera of [30450,100000,data.authoredCount*150]){
       const mesh=renderer.build(data,{...VIEW,cameraOriginZ:camera},art,[]);
-      expect(bytes(mesh)).toBe(ENVIRONMENT_BYTES);expect(bytes(mesh)).toBe(276696);
-      expect(mesh.positions.length).toBe(1098*12);expect(mesh.uvs1!.length).toBe(1098*8);
+      expect(bytes(mesh)).toBe(ENVIRONMENT_BYTES);expect(bytes(mesh)).toBe(427896);
+      expect(mesh.positions.length).toBe(1698*12);expect(mesh.uvs1!.length).toBe(1698*8);
       expect(mesh.positions.every(Number.isFinite)).toBe(true);expect(mesh.uvs!.every(Number.isFinite)).toBe(true);
       if(previous)expect(mesh.positions===previous).toBe(true);previous=mesh.positions;
       expect(renderer.stats.queriedWindow).toBeLessThanOrEqual(1000);
