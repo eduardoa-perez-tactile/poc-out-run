@@ -14,7 +14,7 @@ import {evaluateRouteCollisionDriver,queryRouteCollisionContacts} from './route-
 import {readCollisionLedger} from './collision-state.ts';
 import {minorBumpSpeed,heavyImpactSpeed} from './collision-response.ts';
 import {nearMissCandidates,eligibleNearMisses,type NearMissCandidate} from './near-miss-math.ts';
-import type {DrivingControls} from './driving-math.ts';
+import type {DrivingControls,DrivingBrakeFeel} from './driving-math.ts';
 import type {CollisionPlayerMotion} from './collision-motion.ts';
 import type {CollisionKey} from './collision-contacts.ts';
 import type {SourceBiomeId} from '../content/biome.ts';
@@ -24,7 +24,7 @@ import type {VehicleHandlingProfile} from './vehicle-handling.ts';
 
 export interface RouteActorSnapshot {
   route:RouteDriverValue;coordinates:RouteTrafficCoordinatesValue;driving:DrivingStateValue;
-  terrain:TerrainDriverValue;crash:CrashDriverValue;collision:CollisionDriverValue;pool:TrafficPoolValue;boostSpeed?:number;slideDelta?:number;bumpDelta?:number;graceContact?:CollisionKey;handling?:Readonly<VehicleHandlingProfile>;
+  terrain:TerrainDriverValue;crash:CrashDriverValue;collision:CollisionDriverValue;pool:TrafficPoolValue;boostSpeed?:number;slideDelta?:number;bumpDelta?:number;graceContact?:CollisionKey;handling?:Readonly<VehicleHandlingProfile>;brakeFeel?:Readonly<DrivingBrakeFeel>;
 }
 export interface RouteActorResult extends RouteActorSnapshot {
   hit:ContactAcceptedValue|null;bump?:boolean;bumpStrength?:number;heavy?:boolean;contactAxis?:0|1;contactDirection?:number;bumpSuppressed?:boolean;awards:TrafficPassCandidate[];nearMisses?:NearMissCandidate[];
@@ -69,7 +69,7 @@ export function commitRouteActors(before:RouteActorSnapshot,controls:DrivingCont
   const rawPool=hydrateRouteTrafficPool(before.pool,before.coordinates,oldIdentity,outgoing);
   const prepared=endingMode!==null&&outgoing.id===16
     ?prepareGoalPlayerTick({...before.driving,distance:route.pendingPreviousCamera},before.terrain,before.crash,endingMode,dt,outgoing)
-    :prepareRoutePlayerTick({...before.driving,distance:route.pendingPreviousCamera},before.terrain,before.crash,controls,dt,outgoing,before.boostSpeed??0,before.slideDelta??0,before.bumpDelta??0,before.handling);
+    :prepareRoutePlayerTick({...before.driving,distance:route.pendingPreviousCamera},before.terrain,before.crash,controls,dt,outgoing,before.boostSpeed??0,before.slideDelta??0,before.bumpDelta??0,before.handling,before.brakeFeel);
   need(prepared.driving.distance===route.pendingOutgoingCamera&&prepared.unwrappedCamera===route.pendingRawCamera,'preparation differs from route intent');
   need(route.camera===(route.pendingHandoff?0:prepared.driving.distance),'route commit camera mismatch');
   const player={previousZ:route.pendingPreviousCamera+702,z:prepared.unwrappedCamera+702,
@@ -102,7 +102,7 @@ export function commitRouteActors(before:RouteActorSnapshot,controls:DrivingCont
   // route's prior-road-side decision, so its longitudinal intent stays exact.
   if(!route.pendingHandoff&&before.bumpDelta&&physical.motion&&!physical.lockedThisTick){
     const ordinary=prepareRoutePlayerTick({...before.driving,distance:route.pendingPreviousCamera},before.terrain,before.crash,
-      controls,dt,outgoing,before.boostSpeed??0,before.slideDelta??0,0,before.handling);
+      controls,dt,outgoing,before.boostSpeed??0,before.slideDelta??0,0,before.handling,before.brakeFeel);
     need(ordinary.driving.distance===prepared.driving.distance&&ordinary.unwrappedCamera===prepared.unwrappedCamera,'bounce guard changed route movement');
     const base=finishRoutePlayerTick(ordinary,destination,null);
     if(base.motion){
